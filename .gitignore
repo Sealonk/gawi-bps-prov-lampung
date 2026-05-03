@@ -1,0 +1,109 @@
+# ========================================
+# GAWI — Root .gitignore
+# ========================================
+
+# Environment Files
+.env
+.env.backup
+.env.production
+env.production
+
+# ========================================
+# Backend (Laravel)
+# ========================================
+
+# Dependencies
+backend/vendor/
+backend/node_modules/
+
+# Build artifacts
+backend/public/build/
+backend/public/hot/
+backend/public/storage/
+
+# Storage
+backend/storage/*.key
+backend/storage/pail/
+backend/storage/logs/
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/views/
+
+# IDE & Editor
+backend/.fleet/
+backend/.idea/
+backend/.nova/
+backend/.vscode/
+backend/.zed/
+
+# PHP
+backend/*.log
+backend/.phpactor.json
+backend/.phpunit.result.cache
+backend/.phpunit.cache/
+backend/auth.json
+
+# OS
+backend/.DS_Store
+backend/Thumbs.db
+
+# Homestead
+backend/Homestead.json
+backend/Homestead.yaml
+
+# ========================================
+# Frontend (React + Vite)
+# ========================================
+
+# Dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Logs
+frontend/logs/
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+frontend/bun-error.log*
+frontend/bun-debug.log*
+
+# Editor
+frontend/.vscode/*
+!frontend/.vscode/extensions.json
+frontend/.idea/
+frontend/.DS_Store
+frontend/*.suo
+frontend/*.ntvs*
+frontend/*.njsproj
+frontend/*.sln
+frontend/*.sw?
+frontend/*.local
+
+# ========================================
+# Root Level
+# ========================================
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.fleet/
+.idea/
+.nova/
+.vscode/
+.zed/
+
+# Node (if root-level npm is used)
+node_modules/
+package-lock.json
+
+# Git
+.git/
