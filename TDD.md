@@ -4,6 +4,12 @@
 
 Dokumen ini menjelaskan desain teknis secara detail untuk aplikasi **GAWI (Gerakan Administrasi Wujudkan Integrasi)**. Dokumen ini menjadi panduan implementasi berdasarkan PRD, mencakup arsitektur sistem, desain database, API specification, struktur komponen frontend, alur data, dan detail teknis lainnya.
 
+Perubahan baseline terbaru:
+- Modul `zoom_bookings` dihapus dari skema dan API.
+- Booking rapat online/hybrid tetap memakai referensi `zoom_accounts` di modul `rapat`.
+- Modul dokumentasi menggunakan relasi natural key `user_email -> users.email`.
+- Halaman login frontend mengambil identitas aplikasi dari endpoint Pengaturan Aplikasi backend.
+
 ## 2. System Architecture
 
 ### 2.1 High-Level Architecture
@@ -118,8 +124,7 @@ graph LR
     end
 
     subgraph ZOOM["Zoom"]
-        Z1[Booking]
-        Z2[Approval]
+        Z1[Master Akun Zoom]
     end
 
     subgraph DOKS["Dokumentasi"]
@@ -135,7 +140,6 @@ graph LR
 
     MASTER --> PERJADIN
     MASTER --> RAPAT
-    MASTER --> ZOOM
     PERJADIN --> DOKS
     RAPAT --> ZOOM
     SETTINGS --> MASTER
@@ -595,22 +599,7 @@ REFERENSI ke mitras         → kolom: mitra_nik_nip (VARCHAR 18)
 | created_at | TIMESTAMP | YES | - |
 | updated_at | TIMESTAMP | YES | - |
 
-#### 3.2.5 Zoom
-
-**zoom_bookings**
-| Kolom | Tipe | Nullable | Keterangan |
-|-------|------|----------|------------|
-| id | BIGINT UNSIGNED | NO | Primary key (internal) |
-| zoom_account_email | VARCHAR(255) | NO | FK ke zoom_accounts.email |
-| judul | VARCHAR(255) | NO | Judul meeting |
-| tanggal | DATE | NO | Tanggal |
-| waktu_mulai | TIME | NO | Waktu mulai |
-| waktu_selesai | TIME | NO | Waktu selesai |
-| status | ENUM | NO | 'pending' | pending/approved/rejected |
-| created_at | TIMESTAMP | YES | - |
-| updated_at | TIMESTAMP | YES | - |
-
-#### 3.2.6 Dokumentasi
+#### 3.2.5 Dokumentasi
 
 **panduans**
 | Kolom | Tipe | Nullable | Keterangan |
@@ -644,7 +633,7 @@ REFERENSI ke mitras         → kolom: mitra_nik_nip (VARCHAR 18)
 | created_at | TIMESTAMP | YES | - |
 | updated_at | TIMESTAMP | YES | - |
 
-#### 3.2.7 Pengaturan
+#### 3.2.6 Pengaturan
 
 **app_settings**
 | Kolom | Tipe | Nullable | Keterangan |
@@ -689,8 +678,6 @@ erDiagram
     rapat_bookings }o--|| zoom_accounts : "zoom_account_email → email"
     rapat_bookings ||--o{ rapat_approvals : "has many"
     rapat_bookings ||--o{ rapat_documents : "has many"
-
-    zoom_bookings }o--|| zoom_accounts : "zoom_account_email → email"
 
     diskusis }o--|| users : "user_email → email"
     diskusis ||--o{ diskusis : "self-referential replies"
@@ -1416,19 +1403,7 @@ Setiap modul master memiliki endpoint standar:
 | GET | `/api/rapat/monitoring/stats` | Sanctum | Statistik monitoring |
 | GET | `/api/rapat/monitoring/tindak-lanjut` | Sanctum | Rekap tindak lanjut |
 
-### 5.6 Zoom
-
-| Method | Endpoint | Auth | Deskripsi |
-|--------|----------|------|-----------|
-| GET | `/api/zoom/booking` | Sanctum | List booking |
-| POST | `/api/zoom/booking` | Sanctum | Create booking |
-| GET | `/api/zoom/booking/{id}` | Sanctum | Detail booking |
-| PUT | `/api/zoom/booking/{id}` | Sanctum | Update booking |
-| DELETE | `/api/zoom/booking/{id}` | Sanctum | Delete booking |
-| POST | `/api/zoom/booking/{id}/approve` | Sanctum | Approve booking |
-| POST | `/api/zoom/booking/{id}/reject` | Sanctum | Reject booking |
-
-### 5.7 Dokumentasi
+### 5.6 Dokumentasi
 
 | Method | Endpoint | Auth | Deskripsi |
 |--------|----------|------|-----------|
@@ -1444,7 +1419,7 @@ Setiap modul master memiliki endpoint standar:
 | POST | `/api/dokumentasi/diskusi/{id}/reply` | Sanctum | Reply diskusi |
 | POST | `/api/dokumentasi/diskusi/{id}/vote` | Sanctum | Vote diskusi |
 
-### 5.8 Pengaturan
+### 5.7 Pengaturan
 
 | Method | Endpoint | Auth | Deskripsi |
 |--------|----------|------|-----------|
@@ -1463,6 +1438,10 @@ Setiap modul master memiliki endpoint standar:
 | POST | `/api/pengaturan/backup/restore` | Sanctum | Restore backup |
 | GET | `/api/pengaturan/backup/{filename}/download` | Sanctum | Download backup |
 | DELETE | `/api/pengaturan/backup/{filename}` | Sanctum | Delete backup |
+
+Catatan integrasi:
+- Frontend menggunakan endpoint Pengaturan Aplikasi sebagai sumber data identitas aplikasi.
+- Halaman login hanya menampilkan nama aplikasi, kepanjangan/tagline, deskripsi, dan versi; link source code tidak ditampilkan.
 
 ## 6. Frontend Architecture
 

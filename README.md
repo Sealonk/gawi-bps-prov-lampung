@@ -21,7 +21,6 @@ gawi-app/
 | **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
 | **Rapat** | Booking ruangan, Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
-| **Zoom** | Booking akun Zoom Meeting, Approval |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting |
 | **Pengaturan** | Konfigurasi aplikasi, Role & Permission, Backup & Restore |
 
@@ -38,7 +37,16 @@ gawi-app/
 
 - **Natural Keys**: Seluruh tabel master data menggunakan `satuan_kerja_kode` (bukan `satuan_kerja_id`) sebagai foreign key ke `satuan_kerjas.kode`.
 - **User-Pegawai Relation**: `users` table tidak memiliki `pegawai_id`. Relasi ke pegawai dilakukan via `users.email` = `pegawais.email_bps`.
+- **Dokumentasi Relation Key**: `panduans.user_email`, `diskusis.user_email`, dan `diskusi_votes.user_email` mereferensikan `users.email` (bukan `users.id`).
 - **Import/Export**: Seluruh master data dan modul utama (Permohonan, Surat Tugas) mendukung import/export Excel. Import Permohonan dan Surat Tugas hanya dapat dilakukan oleh superadmin.
+
+## Perubahan Terbaru
+
+- Modul `zoom_bookings` dihapus. Booking rapat online/hybrid dipusatkan di modul `rapat_bookings`.
+- Urutan migration dinormalisasi: master data di awal, modul lainnya setelahnya, `add_relations_to_tables` paling akhir.
+- Relasi dokumentasi dipindahkan ke natural key user email (`users.email`) untuk stabilitas import lintas environment.
+- Pengaturan aplikasi backend (`/api/pengaturan/aplikasi`) menjadi sumber identitas aplikasi untuk frontend.
+- Halaman login frontend menampilkan identitas aplikasi dinamis (nama, kepanjangan/tagline, deskripsi, versi) dari API Pengaturan Aplikasi dan tidak menampilkan link source code.
 
 ## Dokumentasi
 
@@ -46,6 +54,56 @@ gawi-app/
 - [TDD (Test Driven Development)](./TDD.md) — Strategi pengujian dan test cases
 - [Backend README](./backend/README.md) — Panduan instalasi dan penggunaan backend
 - [Frontend README](./frontend/README.md) — Panduan frontend dan fitur UI
+
+## Git Submodules
+
+Proyek ini menggunakan **Git Submodules** untuk mengelola repository backend dan frontend secara terpisah. Direktori `backend/` dan `frontend/` merupakan submodule yang menunjuk ke repository masing-masing.
+
+### Clone dengan Submodules
+
+Untuk meng-clone repository beserta seluruh submodule:
+
+```bash
+git clone --recurse-submodules https://github.com/bps1800/gawi-app.git
+```
+
+Atau jika sudah di-clone tanpa submodule:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Update Submodules
+
+Untuk mengupdate semua submodule ke commit terbaru:
+
+```bash
+git submodule update --remote
+```
+
+Atau update submodule tertentu:
+
+```bash
+git submodule update --remote backend
+git submodule update --remote frontend
+```
+
+### Menambah Perubahan di Submodule
+
+Jika Anda melakukan perubahan di dalam direktori submodule, lakukan commit dan push dari dalam direktori submodule tersebut, lalu update referensi submodule di repository utama:
+
+```bash
+cd backend
+# lakukan perubahan, commit, dan push
+git add .
+git commit -m "deskripsi perubahan"
+git push
+
+cd ..
+git add backend
+git commit -m "update backend submodule"
+git push
+```
 
 ## Quick Start
 

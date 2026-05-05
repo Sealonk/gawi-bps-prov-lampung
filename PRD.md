@@ -12,6 +12,11 @@ Masalah utama yang ingin diselesaikan:
 
 Tujuan utama aplikasi adalah menyediakan platform terintegrasi bagi seluruh pegawai BPS Provinsi Lampung untuk mengelola modul-modul administratif dalam satu sistem yang terpadu.
 
+Perubahan baseline terbaru:
+- Booking Zoom standalone (`zoom_bookings`) tidak digunakan lagi; kebutuhan rapat online/hybrid dipusatkan di modul `Rapat`.
+- Relasi pengguna pada modul Dokumentasi memakai natural key `users.email` (bukan `users.id`) untuk stabilitas data saat import/migrasi besar.
+- Pengaturan Aplikasi backend menjadi source of truth identitas aplikasi di frontend, termasuk informasi yang tampil pada halaman login.
+
 ## 2. Requirements
 
 Berikut adalah persyaratan tingkat tinggi untuk pengembangan sistem:
@@ -29,7 +34,7 @@ Berikut adalah persyaratan tingkat tinggi untuk pengembangan sistem:
 Fitur-fitur kunci yang harus ada dalam versi pertama (MVP):
 
 ### 3.1 Dashboard Utama
-- Ringkasan statistik kegiatan (Perjalanan Dinas, Rapat, Zoom).
+- Ringkasan statistik kegiatan (Perjalanan Dinas, Rapat).
 - Panel kegiatan hari ini (Perjalanan Dinas aktif, Rapat hari ini).
 - Chart visualisasi data penggunaan.
 
@@ -101,10 +106,9 @@ Fitur-fitur kunci yang harus ada dalam versi pertama (MVP):
   - Export Excel.
 
 ### 3.5 Modul Zoom
-- **Booking Zoom:**
-  - CRUD booking akun Zoom.
-  - Approval dan reject booking.
-  - Integrasi dengan modul Rapat (untuk rapat online/hybrid).
+- **Master Akun Zoom:**
+  - CRUD akun Zoom/lisensi.
+  - Digunakan sebagai referensi pada booking rapat online/hybrid.
 
 ### 3.6 Modul Dokumentasi
 - **Panduan:**
@@ -114,6 +118,7 @@ Fitur-fitur kunci yang harus ada dalam versi pertama (MVP):
   - CRUD topik diskusi.
   - Reply/threaded discussion.
   - Voting pada diskusi.
+  - Relasi user menggunakan `user_email -> users.email`.
 
 ### 3.7 Modul Pengaturan
 - **Konfigurasi Aplikasi:** Pengaturan nama aplikasi, logo, dan parameter umum.
@@ -129,6 +134,7 @@ Fitur-fitur kunci yang harus ada dalam versi pertama (MVP):
 ### 3.8 Autentikasi & Profil
 - Login dengan email dan password.
 - Integrasi SSO BPS (Keycloak).
+- Halaman login menampilkan informasi identitas aplikasi (nama, kepanjangan/tagline, deskripsi, versi) dari Pengaturan Aplikasi backend.
 - Logout.
 - Lihat dan update profil pegawai.
 
@@ -154,9 +160,8 @@ Fitur-fitur kunci yang harus ada dalam versi pertama (MVP):
 6. **Monitoring:** Admin memantau jadwal rapat melalui kalender.
 
 ### 4.3 Alur Zoom
-1. **Booking Zoom:** Pegawai mengajukan peminjaman akun Zoom.
-2. **Approval:** Admin Zoom menyetujui atau menolak booking.
-3. **Penggunaan:** Pegawai menggunakan akun Zoom sesuai jadwal.
+1. **Kelola Master Akun Zoom:** Admin mengelola akun/lisensi Zoom.
+2. **Penggunaan pada Rapat:** Saat booking rapat online/hybrid, operator TI memverifikasi ketersediaan akun Zoom.
 
 ## 5. Architecture
 
@@ -340,17 +345,6 @@ erDiagram
         datetime created_at
     }
 
-    zoom_bookings {
-        int id PK
-        string satuan_kerja_kode FK
-        int zoom_account_id FK
-        string judul
-        date tanggal
-        time waktu_mulai
-        time waktu_selesai
-        string status
-        datetime created_at
-    }
 
     panduans {
         int id PK
@@ -364,7 +358,7 @@ erDiagram
         int id PK
         string judul
         string konten
-        int user_id FK
+        string user_email FK
         int votes
         datetime created_at
     }
@@ -386,8 +380,6 @@ erDiagram
     rapat_bookings }o--|| rapat_rooms : "uses"
     rapat_bookings }o--|| zoom_accounts : "uses"
     rapat_bookings ||--o{ rapat_approvals : "has many"
-    zoom_bookings }o--|| zoom_accounts : "belongs to"
-    zoom_bookings }o--|| satuan_kerjas : "belongs to via kode"
     zoom_accounts }o--|| satuan_kerjas : "belongs to via kode"
     rapat_rooms }o--|| satuan_kerjas : "belongs to via kode"
 ```
@@ -409,10 +401,9 @@ erDiagram
 | **rapat_approvals** | Approval workflow untuk booking rapat. |
 | **rapat_documents** | Dokumen terkait rapat (undangan, notulensi, daftar hadir). |
 | **zoom_accounts** | Data akun Zoom Meeting. Menggunakan `satuan_kerja_kode`. |
-| **zoom_bookings** | Booking peminjaman akun Zoom. Menggunakan `satuan_kerja_kode`. |
 | **panduans** | Dokumen panduan/SOP. |
-| **diskusis** | Topik diskusi internal. |
-| **diskusi_votes** | Voting pada diskusi. |
+| **diskusis** | Topik diskusi internal (relasi user via `user_email`). |
+| **diskusi_votes** | Voting pada diskusi (relasi user via `user_email`). |
 | **app_settings** | Pengaturan konfigurasi aplikasi. |
 | **roles & permissions** | Role dan permission (Spatie). |
 | **bank_accounts** | Rekening bank pegawai. Menggunakan `satuan_kerja_kode`. |
