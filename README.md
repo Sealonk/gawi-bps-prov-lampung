@@ -39,16 +39,19 @@ gawi-app/
 
 - **Natural Keys**: Seluruh tabel master data menggunakan `satuan_kerja_kode` (bukan `satuan_kerja_id`) sebagai foreign key ke `satuan_kerjas.kode`.
 - **User-Pegawai Relation**: `users` table tidak memiliki `pegawai_id`. Relasi ke pegawai dilakukan via `users.email` = `pegawais.email_bps`.
+- **Pelaksana & Identitas**: Modul Perjalanan Dinas menggunakan `nip_nik` tunggal dengan pembeda `tipe_pelaksana` (Organik/Mitra) untuk menyederhanakan struktur data dan integrasi.
+- **Snapshot Histori**: Data `jabatan`, `pangkat_golongan`, dan `satuan_kerja_kode` disimpan sebagai snapshot pada tabel pelaksana saat penugasan dibuat untuk menjaga histori data meskipun pegawai mengalami mutasi atau kenaikan pangkat.
 - **Dokumentasi Relation Key**: `panduans.user_email`, `diskusis.user_email`, dan `diskusi_votes.user_email` mereferensikan `users.email` (bukan `users.id`).
 - **Import/Export**: Seluruh master data dan modul utama (Permohonan, Surat Tugas) mendukung import/export Excel. Import Permohonan dan Surat Tugas hanya dapat dilakukan oleh superadmin.
 
 ## Perubahan Terbaru
 
+- **Refaktor Database Perjadin**: Migrasi menggunakan kolom `nip_nik` tunggal dan menyimpan histori snapshot pegawai (jabatan/pangkat) pada saat penugasan.
+- **Peningkatan run.sh**: Mendukung lintas platform (Windows/macOS/Linux), perbaikan *PowerShell Execution Policy*, dan deteksi otomatis package manager (`bun`/`npm`).
+- **Otorisasi Self-Update**: Pegawai organik kini dapat mengupdate status kehadiran mereka sendiri pada daftar pelaksana surat tugas.
+- **Dashboard Kumulatif**: Statistik dashboard (Surat Tugas, Laporan, Booking Rapat) kini dihitung berdasarkan akumulasi tahun berjalan (YTD).
+- **Cleanup**: Tabel dan modul `perjadin_tindak_lanjuts` dihapus karena tidak digunakan.
 - Modul `zoom_bookings` dihapus. Booking rapat online/hybrid dipusatkan di modul `rapat_bookings`.
-- Urutan migration dinormalisasi: master data di awal, modul lainnya setelahnya, `add_relations_to_tables` paling akhir.
-- Relasi dokumentasi dipindahkan ke natural key user email (`users.email`) untuk stabilitas import lintas environment.
-- Pengaturan aplikasi backend (`/api/pengaturan/aplikasi`) menjadi sumber identitas aplikasi untuk frontend.
-- Halaman login frontend menampilkan identitas aplikasi dinamis (nama, kepanjangan/tagline, deskripsi, versi) dari API Pengaturan Aplikasi dan tidak menampilkan link source code.
 
 ## Dokumentasi
 

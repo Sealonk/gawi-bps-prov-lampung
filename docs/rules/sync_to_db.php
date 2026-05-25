@@ -88,6 +88,14 @@ function normalizeDate(?string $value, string $default = '1970-01-01'): string
     return $value;
 }
 
+function normalizeNullableDate(?string $value): ?string
+{
+    if ($value === null || $value === '' || $value === '0000-00-00' || $value === '0000-00-00 00:00:00' || !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$/', $value)) {
+        return null;
+    }
+    return $value;
+}
+
 function truncate(?string $value, int $max): ?string
 {
     if ($value === null) {
@@ -191,10 +199,20 @@ $files = [
             $sql = <<<'SQL'
 INSERT INTO perjadin_permohonans (
   id, satuan_kerja_kode, slug, judul, tujuan_kegiatan, output_kegiatan,
-  sumber_anggaran, kode_anggaran, pembuat_nip_baru, status, created_at, updated_at
+  sumber_anggaran, kode_anggaran, pembuat_nip_baru, status,
+  submitted_by_nip_baru, submitted_at,
+  approved_by_nip_baru, approved_at,
+  generated_by_nip_baru, generated_at,
+  menimbang, mengingat,
+  created_at, updated_at
 ) VALUES (
   :id, :satuan_kerja_kode, :slug, :judul, :tujuan_kegiatan, :output_kegiatan,
-  :sumber_anggaran, :kode_anggaran, :pembuat_nip_baru, :status, :created_at, :updated_at
+  :sumber_anggaran, :kode_anggaran, :pembuat_nip_baru, :status,
+  :submitted_by_nip_baru, :submitted_at,
+  :approved_by_nip_baru, :approved_at,
+  :generated_by_nip_baru, :generated_at,
+  :menimbang, :mengingat,
+  :created_at, :updated_at
 ) ON DUPLICATE KEY UPDATE
   satuan_kerja_kode = VALUES(satuan_kerja_kode),
   slug = VALUES(slug),
@@ -205,6 +223,14 @@ INSERT INTO perjadin_permohonans (
   kode_anggaran = VALUES(kode_anggaran),
   pembuat_nip_baru = VALUES(pembuat_nip_baru),
   status = VALUES(status),
+  submitted_by_nip_baru = VALUES(submitted_by_nip_baru),
+  submitted_at = VALUES(submitted_at),
+  approved_by_nip_baru = VALUES(approved_by_nip_baru),
+  approved_at = VALUES(approved_at),
+  generated_by_nip_baru = VALUES(generated_by_nip_baru),
+  generated_at = VALUES(generated_at),
+  menimbang = VALUES(menimbang),
+  mengingat = VALUES(mengingat),
   created_at = VALUES(created_at),
   updated_at = VALUES(updated_at)
 SQL;
@@ -224,6 +250,14 @@ SQL;
                     ':kode_anggaran' => truncate($row['kode_anggaran'], 100),
                     ':pembuat_nip_baru' => truncate($row['pembuat_nip_baru'], 50),
                     ':status' => $row['status'] ?? 'draft',
+                    ':submitted_by_nip_baru' => truncate($row['submitted_by_nip_baru'] ?? null, 50),
+                    ':submitted_at' => normalizeNullableDate($row['submitted_at'] ?? null),
+                    ':approved_by_nip_baru' => truncate($row['approved_by_nip_baru'] ?? null, 50),
+                    ':approved_at' => normalizeNullableDate($row['approved_at'] ?? null),
+                    ':generated_by_nip_baru' => truncate($row['generated_by_nip_baru'] ?? null, 50),
+                    ':generated_at' => normalizeNullableDate($row['generated_at'] ?? null),
+                    ':menimbang' => $row['menimbang'] ?? null,
+                    ':mengingat' => $row['mengingat'] ?? null,
                     ':created_at' => normalizeDate($row['created_at'] ?? null, date('Y-m-d H:i:s')),
                     ':updated_at' => normalizeDate($row['updated_at'] ?? null, date('Y-m-d H:i:s')),
                 ]);
@@ -249,8 +283,8 @@ SQL;
 
             $delete = $pdo->prepare('DELETE FROM perjadin_permohonan_pelaksanas WHERE permohonan_id = ?');
             $insert = $pdo->prepare(
-                'INSERT INTO perjadin_permohonan_pelaksanas (permohonan_id, pegawai_nip_baru, mitra_nik_nip, is_ketua_tim, tgl_berangkat, tgl_pulang, lokasi_tujuan, created_at, updated_at)
-                 VALUES (:permohonan_id, :pegawai_nip_baru, :mitra_nik_nip, :is_ketua_tim, :tgl_berangkat, :tgl_pulang, :lokasi_tujuan, :created_at, :updated_at)'
+                'INSERT INTO perjadin_permohonan_pelaksanas (permohonan_id, nip_nik, tipe_pelaksana, jabatan, pangkat_golongan, satuan_kerja_kode, is_ketua_tim, tgl_berangkat, tgl_pulang, lokasi_tujuan, created_at, updated_at)
+                 VALUES (:permohonan_id, :nip_nik, :tipe_pelaksana, :jabatan, :pangkat_golongan, :satuan_kerja_kode, :is_ketua_tim, :tgl_berangkat, :tgl_pulang, :lokasi_tujuan, :created_at, :updated_at)'
             );
 
             $pdo->beginTransaction();
@@ -267,8 +301,11 @@ SQL;
                 foreach ($buffer as $row) {
                     $insert->execute([
                         ':permohonan_id' => $row['permohonan_id'],
-                        ':pegawai_nip_baru' => truncate($row['pegawai_nip_baru'], 50),
-                        ':mitra_nik_nip' => null,
+                        ':nip_nik' => truncate($row['nip_nik'] ?? $row['pegawai_nip_baru'] ?? null, 50),
+                        ':tipe_pelaksana' => $row['tipe_pelaksana'] ?? 'Organik',
+                        ':jabatan' => $row['jabatan'] ?? null,
+                        ':pangkat_golongan' => $row['pangkat_golongan'] ?? null,
+                        ':satuan_kerja_kode' => $row['satuan_kerja_kode'] ?? null,
                         ':is_ketua_tim' => (int) ($row['is_ketua_tim'] ?? 0),
                         ':tgl_berangkat' => normalizeDate($row['tgl_berangkat']),
                         ':tgl_pulang' => normalizeDate($row['tgl_pulang']),
@@ -389,6 +426,49 @@ SQL;
         },
     ],
     [
+        'name' => 'Template_Surat_Tugas_Additions.csv',
+        'path' => $dir . DIRECTORY_SEPARATOR . 'Template_Surat_Tugas_Additions.csv',
+        'fn' => function () use ($pdo, $dir) {
+            $path = $dir . DIRECTORY_SEPARATOR . 'Template_Surat_Tugas_Additions.csv';
+            if (!file_exists($path)) {
+                echo "Skip: Template_Surat_Tugas_Additions.csv not found\n";
+                return;
+            }
+
+            $delete = $pdo->prepare('DELETE FROM perjadin_surat_tugas_additions WHERE surat_tugas_id = ?');
+            $insert = $pdo->prepare(
+                'INSERT INTO perjadin_surat_tugas_additions (surat_tugas_id, menimbang, mengingat, created_at, updated_at)
+                 VALUES (:surat_tugas_id, :menimbang, :mengingat, :created_at, :updated_at)'
+            );
+
+            $pdo->beginTransaction();
+            $count = 0;
+            foreach (csvRows($path) as $row) {
+                $suratTugasId = $row['surat_tugas_id'] ?? null;
+                if ($suratTugasId === null) {
+                    continue;
+                }
+
+                $delete->execute([$suratTugasId]);
+                $insert->execute([
+                    ':surat_tugas_id' => $suratTugasId,
+                    ':menimbang' => $row['menimbang'] ?? null,
+                    ':mengingat' => $row['mengingat'] ?? null,
+                    ':created_at' => normalizeDate($row['created_at'] ?? null, date('Y-m-d H:i:s')),
+                    ':updated_at' => normalizeDate($row['updated_at'] ?? null, date('Y-m-d H:i:s')),
+                ]);
+                $count++;
+                if ($count % 1000 === 0) {
+                    $pdo->commit();
+                    $pdo->beginTransaction();
+                }
+            }
+            $pdo->commit();
+
+            echo "Imported perjadin_surat_tugas_additions: {$count}\n";
+        },
+    ],
+    [
         'name' => 'Template_Surat_Tugas_Pelaksana.csv',
         'path' => $dir . DIRECTORY_SEPARATOR . 'Template_Surat_Tugas_Pelaksana.csv',
         'fn' => function () use ($pdo, $dir) {
@@ -400,8 +480,8 @@ SQL;
 
             $delete = $pdo->prepare('DELETE FROM perjadin_surat_tugas_pelaksanas WHERE surat_tugas_id = ?');
             $insert = $pdo->prepare(
-                'INSERT INTO perjadin_surat_tugas_pelaksanas (surat_tugas_id, pegawai_nip_baru, mitra_nik_nip, is_ketua_tim, status_kehadiran, created_at, updated_at)
-                 VALUES (:surat_tugas_id, :pegawai_nip_baru, :mitra_nik_nip, :is_ketua_tim, :status_kehadiran, :created_at, :updated_at)'
+                'INSERT INTO perjadin_surat_tugas_pelaksanas (surat_tugas_id, nip_nik, tipe_pelaksana, jabatan, pangkat_golongan, satuan_kerja_kode, is_ketua_tim, status_kehadiran, created_at, updated_at)
+                 VALUES (:surat_tugas_id, :nip_nik, :tipe_pelaksana, :jabatan, :pangkat_golongan, :satuan_kerja_kode, :is_ketua_tim, :status_kehadiran, :created_at, :updated_at)'
             );
 
             $pdo->beginTransaction();
@@ -417,8 +497,11 @@ SQL;
                 foreach ($buffer as $row) {
                     $insert->execute([
                         ':surat_tugas_id' => $row['surat_tugas_id'],
-                        ':pegawai_nip_baru' => truncate($row['pegawai_nip_baru'], 50),
-                        ':mitra_nik_nip' => null,
+                        ':nip_nik' => truncate($row['nip_nik'] ?? $row['pegawai_nip_baru'] ?? null, 50),
+                        ':tipe_pelaksana' => $row['tipe_pelaksana'] ?? 'Organik',
+                        ':jabatan' => $row['jabatan'] ?? null,
+                        ':pangkat_golongan' => $row['pangkat_golongan'] ?? null,
+                        ':satuan_kerja_kode' => $row['satuan_kerja_kode'] ?? null,
                         ':is_ketua_tim' => (int) ($row['is_ketua_tim'] ?? 0),
                         ':status_kehadiran' => isset($row['status_kehadiran']) ? (int) $row['status_kehadiran'] : 1,
                         ':created_at' => $row['created_at'] ?? date('Y-m-d H:i:s'),

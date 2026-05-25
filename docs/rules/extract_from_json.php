@@ -123,7 +123,256 @@ foreach ($requests as $ar) {
     $outputByRequest[$ar['id']] = standardizeOutputKegiatan($ar['tanggungjawab_kinerja'] ?? null);
 }
 
+$requestById = [];
+foreach ($requests as $ar) {
+    $requestById[$ar['id']] = $ar;
+}
+
+$additionByRequest = [];
+$additionUpdatedAtByRequest = [];
+foreach ($letters as $al) {
+    $assignmentRequestId = trim($al['assignment_request_id'] ?? '');
+    if ($assignmentRequestId === '' || !isValidUuid($assignmentRequestId)) {
+        continue;
+    }
+
+    $menimbang = $al['menimbang'] ?? null;
+    $mengingat = $al['mengingat'] ?? null;
+
+    $menimbang = is_string($menimbang) ? trim($menimbang) : $menimbang;
+    $mengingat = is_string($mengingat) ? trim($mengingat) : $mengingat;
+
+    if ($menimbang === '') {
+        $menimbang = null;
+    }
+    if ($mengingat === '' || $mengingat === '-') {
+        $mengingat = null;
+    }
+
+    if ($menimbang === null && $mengingat === null) {
+        continue;
+    }
+
+    $updatedAt = $al['updated_at'] ?? null;
+    if (!isset($additionByRequest[$assignmentRequestId])) {
+        $additionByRequest[$assignmentRequestId] = [
+            'menimbang' => $menimbang,
+            'mengingat' => $mengingat,
+        ];
+        $additionUpdatedAtByRequest[$assignmentRequestId] = $updatedAt;
+        continue;
+    }
+
+    $currentUpdatedAt = $additionUpdatedAtByRequest[$assignmentRequestId] ?? null;
+    if ($updatedAt !== null && ($currentUpdatedAt === null || $updatedAt > $currentUpdatedAt)) {
+        $additionByRequest[$assignmentRequestId] = [
+            'menimbang' => $menimbang,
+            'mengingat' => $mengingat,
+        ];
+        $additionUpdatedAtByRequest[$assignmentRequestId] = $updatedAt;
+    }
+}
+
+$ketuaNipByRequest = [];
+foreach ($empByRequest as $reqId => $emps) {
+    $nips = [];
+    foreach ($emps as $emp) {
+        $nip = cleanNip($emp['nip_baru'] ?? null);
+        if ($nip) {
+            $nips[] = $nip;
+        }
+    }
+    $nips = array_values(array_unique($nips));
+    sort($nips, SORT_STRING);
+    if (count($nips) === 1) {
+        $ketuaNipByRequest[$reqId] = $nips[0];
+    } elseif (count($nips) > 1) {
+        $ketuaNipByRequest[$reqId] = $nips[0];
+    }
+}
+
+$ketuaNipByLetter = [];
+foreach ($empByLetter as $letterId => $emps) {
+    $nips = [];
+    foreach ($emps as $emp) {
+        $nip = cleanNip($emp['nip_baru'] ?? null);
+        if ($nip) {
+            $nips[] = $nip;
+        }
+    }
+    $nips = array_values(array_unique($nips));
+    sort($nips, SORT_STRING);
+    if (count($nips) === 1) {
+        $ketuaNipByLetter[$letterId] = $nips[0];
+    } elseif (count($nips) > 1) {
+        $ketuaNipByLetter[$letterId] = $nips[0];
+    }
+}
+
+$ketuaFromLetterByRequest = [];
+$ketuaFromLetterCreatedAtByRequest = [];
+foreach ($letters as $al) {
+    $reqId = $al['assignment_request_id'] ?? null;
+    $letterId = $al['id'] ?? null;
+    if (!$reqId || !$letterId) {
+        continue;
+    }
+    $ketuaNip = $ketuaNipByLetter[$letterId] ?? null;
+    if (!$ketuaNip) {
+        continue;
+    }
+    $createdAt = $al['created_at'] ?? null;
+    if (!isset($ketuaFromLetterByRequest[$reqId])) {
+        $ketuaFromLetterByRequest[$reqId] = $ketuaNip;
+        $ketuaFromLetterCreatedAtByRequest[$reqId] = $createdAt;
+        continue;
+    }
+    if ($createdAt !== null && ($ketuaFromLetterCreatedAtByRequest[$reqId] === null || $createdAt < $ketuaFromLetterCreatedAtByRequest[$reqId])) {
+        $ketuaFromLetterByRequest[$reqId] = $ketuaNip;
+        $ketuaFromLetterCreatedAtByRequest[$reqId] = $createdAt;
+    }
+}
+foreach ($ketuaFromLetterByRequest as $reqId => $ketuaNip) {
+    $ketuaNipByRequest[$reqId] = $ketuaNip;
+}
+
 $NURJANAH_NIP = '197412041997122001';
+$ATAS_PARLINDUNGAN_LUBIS_NIP = '196412141988021001';
+$AGUNG_ERIANTO_JULIANDONO_NIP = '198007292002121002';
+$AHMADRISWAN_NASUTION_NIP = '197301251994121001';
+
+function determineApprovedByNip($approvedAt) {
+    global $ATAS_PARLINDUNGAN_LUBIS_NIP, $AGUNG_ERIANTO_JULIANDONO_NIP, $AHMADRISWAN_NASUTION_NIP;
+
+    if (!$approvedAt || !is_string($approvedAt) || strlen($approvedAt) < 10) {
+        return null;
+    }
+
+    $date = substr($approvedAt, 0, 10);
+    if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $date)) {
+        return null;
+    }
+
+    if ($date <= '2024-12-31') {
+        return $ATAS_PARLINDUNGAN_LUBIS_NIP;
+    }
+    if ($date <= '2025-03-31') {
+        return $AGUNG_ERIANTO_JULIANDONO_NIP;
+    }
+    return $AHMADRISWAN_NASUTION_NIP;
+}
+
+function normalizeMenimbang($menimbang) {
+    if ($menimbang === null) {
+        return null;
+    }
+    if (!is_string($menimbang)) {
+        return $menimbang;
+    }
+
+    $value = trim($menimbang);
+    if ($value === '') {
+        return null;
+    }
+
+    if (preg_match('/^bahwa\b/i', $value)) {
+        return $value;
+    }
+    if (preg_match('/^untuk\b/i', $value)) {
+        return 'Bahwa ' . $value;
+    }
+
+    return $value;
+}
+
+function normalizeMengingat($mengingat) {
+    if ($mengingat === null) {
+        return null;
+    }
+
+    if (is_array($mengingat)) {
+        $items = array_values(array_filter(array_map(function ($v) {
+            if (!is_string($v)) {
+                return null;
+            }
+            $t = trim($v);
+            if ($t === '' || $t === '-') {
+                return null;
+            }
+            return $t;
+        }, $mengingat), function ($v) {
+            return $v !== null;
+        }));
+
+        if (count($items) === 0) {
+            return null;
+        }
+
+        return json_encode($items, JSON_UNESCAPED_UNICODE);
+    }
+
+    if (!is_string($mengingat)) {
+        return null;
+    }
+
+    $value = trim($mengingat);
+    if ($value === '' || $value === '-') {
+        return null;
+    }
+
+    $decoded = json_decode($value, true);
+    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+        return normalizeMengingat($decoded);
+    }
+
+    return json_encode([$value], JSON_UNESCAPED_UNICODE);
+}
+
+function determineJabatan($emp) {
+    $fungsional = trim($emp['jabatan_fungsional'] ?? '');
+    $struktural = trim($emp['jabatan_struktural'] ?? '');
+    $satkerKode = trim($emp['kode_satker'] ?? '');
+
+    $isInvalid = function($val) {
+        return empty($val) || strcasecmp($val, 'Tidak Ada') === 0;
+    };
+
+    if (strlen($satkerKode) === 5 && substr($satkerKode, -1) === '0') {
+        $satkerKode = substr($satkerKode, 0, -1);
+    }
+
+    $suffix = ($satkerKode === '1800') ? 'BPS Provinsi' : 'BPS Kabupaten/Kota';
+
+    $normalizeJabatan = function ($jabatan) use ($suffix) {
+        if (!$jabatan) {
+            return $jabatan;
+        }
+
+        if (stripos($jabatan, $suffix) !== false) {
+            return $jabatan;
+        }
+
+        if (preg_match('/\bBPS\b/i', $jabatan)) {
+            return trim(preg_replace('/\bBPS\b.*$/i', $suffix, $jabatan));
+        }
+
+        return trim($jabatan . ' ' . $suffix);
+    };
+
+    if (!$isInvalid($struktural)) {
+        return $normalizeJabatan($struktural);
+    }
+
+    if (!$isInvalid($fungsional)) {
+        return $normalizeJabatan($fungsional);
+    }
+
+    $fallback = trim($emp['jabatan'] ?? '');
+    if ($isInvalid($fallback)) {
+        return null;
+    }
+    return $normalizeJabatan($fallback);
+}
 
 function getPembuatNip($employeesList) {
     global $NURJANAH_NIP;
@@ -260,7 +509,28 @@ function cleanNip($nip) {
 echo "\nGenerating Template_Permohonan.csv...\n";
 
 $fp = fopen($outputDir . '/Template_Permohonan.csv', 'w');
-fputcsv($fp, ['id', 'satuan_kerja_kode', 'slug', 'judul', 'tujuan_kegiatan', 'output_kegiatan', 'sumber_anggaran', 'kode_anggaran', 'pembuat_nip_baru', 'status', 'created_at', 'updated_at']);
+fputcsv($fp, [
+    'id',
+    'satuan_kerja_kode',
+    'slug',
+    'judul',
+    'tujuan_kegiatan',
+    'output_kegiatan',
+    'sumber_anggaran',
+    'kode_anggaran',
+    'pembuat_nip_baru',
+    'status',
+    'submitted_by_nip_baru',
+    'submitted_at',
+    'approved_by_nip_baru',
+    'approved_at',
+    'generated_by_nip_baru',
+    'generated_at',
+    'menimbang',
+    'mengingat',
+    'created_at',
+    'updated_at',
+]);
 
 $count = 0;
 foreach ($requests as $ar) {
@@ -270,6 +540,31 @@ foreach ($requests as $ar) {
     $satkerKode = getSatkerKode($list, $user['kode_satker'] ?? null);
     $pembuat = cleanNip(getPembuatNip($list));
     if (!$pembuat) continue;
+
+    $statusNum = (int) ($ar['status'] ?? 6);
+    $status = mapStatus($statusNum);
+    $isNonDraft = ($status !== 'draft');
+    $submittedBy = $isNonDraft ? $pembuat : null;
+    $submittedAt = $isNonDraft ? ($ar['created_at'] ?? null) : null;
+    $approvedBy = $isNonDraft ? determineApprovedByNip($ar['updated_at'] ?? null) : null;
+    $approvedAt = $isNonDraft ? ($ar['updated_at'] ?? null) : null;
+    $generatedBy = $isNonDraft ? $submittedBy : null;
+    $generatedAt = $isNonDraft ? ($ar['updated_at'] ?? null) : null;
+
+    $menimbang = $ar['menimbang'] ?? null;
+    $mengingat = $ar['mengingat'] ?? null;
+    $menimbang = is_string($menimbang) ? trim($menimbang) : $menimbang;
+    $mengingat = is_string($mengingat) ? trim($mengingat) : $mengingat;
+    if ($menimbang === '') {
+        $menimbang = null;
+    }
+    if ($mengingat === '' || $mengingat === '-') {
+        $mengingat = null;
+    }
+    if (($menimbang === null && $mengingat === null) && isset($additionByRequest[$reqId])) {
+        $menimbang = $additionByRequest[$reqId]['menimbang'] ?? null;
+        $mengingat = $additionByRequest[$reqId]['mengingat'] ?? null;
+    }
 
     $anggaran = extractPembebanan($ar['is_pembebanan'], $ar['pembebanan']);
     $outputKegiatan = standardizeOutputKegiatan($ar['tanggungjawab_kinerja'] ?? null);
@@ -284,7 +579,15 @@ foreach ($requests as $ar) {
         mapSumberAnggaran($anggaran),
         $anggaran,
         $pembuat,
-        mapStatus($ar['status']),
+        $status,
+        $submittedBy,
+        $submittedAt,
+        $approvedBy,
+        $approvedAt,
+        $generatedBy,
+        $generatedAt,
+        normalizeMenimbang($menimbang),
+        normalizeMengingat($mengingat),
         $ar['created_at'],
         $ar['updated_at'],
     ]);
@@ -296,7 +599,7 @@ echo "  → $count records\n";
 echo "Generating Template_Permohonan_Pelaksana.csv...\n";
 
 $fp = fopen($outputDir . '/Template_Permohonan_Pelaksana.csv', 'w');
-fputcsv($fp, ['permohonan_id', 'pegawai_nip_baru', 'is_ketua_tim', 'tgl_berangkat', 'tgl_pulang', 'lokasi_tujuan']);
+fputcsv($fp, ['permohonan_id', 'nip_nik', 'tipe_pelaksana', 'jabatan', 'pangkat_golongan', 'satuan_kerja_kode', 'is_ketua_tim', 'tgl_berangkat', 'tgl_pulang', 'lokasi_tujuan']);
 
 $count = 0;
 foreach ($requestEmployees as $re) {
@@ -304,10 +607,21 @@ foreach ($requestEmployees as $re) {
     $nip = cleanNip($emp['nip_baru'] ?? null);
     if (!$emp || !$nip) continue;
 
+    $pangkat = $emp['pangkat'] ?? '';
+    $golongan = $emp['golongan'] ?? '';
+    $pangkatGolongan = trim($pangkat . ($golongan ? " ($golongan)" : ""));
+
+    $permohonanId = $re['assignment_request_id'];
+    $ketuaNip = $ketuaNipByRequest[$permohonanId] ?? null;
+
      fputcsv($fp, [
-         $re['assignment_request_id'],
+         $permohonanId,
          $nip,
-         0,
+         'Organik',
+         determineJabatan($emp),
+         $pangkatGolongan ?: null,
+         getSatkerKode([$emp], null),
+         ($ketuaNip && $nip === $ketuaNip) ? 1 : 0,
          cleanDate($re['tgl_berangkat']) ?: '1970-01-01',
          cleanDate($re['tgl_kembali']) ?: '1970-01-01',
          $re['lokasi_tugas'] ?: '-',
@@ -369,10 +683,51 @@ foreach ($letters as $al) {
 fclose($fp);
 echo "  → $count records\n";
 
+echo "Generating Template_Surat_Tugas_Additions.csv...\n";
+
+$fp = fopen($outputDir . '/Template_Surat_Tugas_Additions.csv', 'w');
+fputcsv($fp, ['surat_tugas_id', 'menimbang', 'mengingat', 'created_at', 'updated_at']);
+
+$count = 0;
+foreach ($letters as $al) {
+    $assignmentRequestId = trim($al['assignment_request_id'] ?? '');
+    if ($assignmentRequestId !== '' && isValidUuid($assignmentRequestId)) {
+        continue;
+    }
+
+    $menimbang = $al['menimbang'] ?? null;
+    $mengingat = $al['mengingat'] ?? null;
+
+    $menimbang = normalizeMenimbang($menimbang);
+    $mengingat = normalizeMengingat($mengingat);
+
+    if ($menimbang === '' || $menimbang === null) {
+        $menimbang = null;
+    }
+    if ($mengingat === '' || $mengingat === null) {
+        $mengingat = null;
+    }
+
+    if ($menimbang === null && $mengingat === null) {
+        continue;
+    }
+
+    fputcsv($fp, [
+        $al['id'],
+        $menimbang,
+        $mengingat,
+        $al['created_at'] ?: date('Y-m-d H:i:s'),
+        $al['updated_at'] ?: date('Y-m-d H:i:s'),
+    ]);
+    $count++;
+}
+fclose($fp);
+echo "  → $count records\n";
+
 echo "Generating Template_Surat_Tugas_Pelaksana.csv...\n";
 
 $fp = fopen($outputDir . '/Template_Surat_Tugas_Pelaksana.csv', 'w');
-fputcsv($fp, ['surat_tugas_id', 'pegawai_nip_baru', 'is_ketua_tim', 'status_kehadiran', 'created_at', 'updated_at']);
+fputcsv($fp, ['surat_tugas_id', 'nip_nik', 'tipe_pelaksana', 'jabatan', 'pangkat_golongan', 'satuan_kerja_kode', 'is_ketua_tim', 'status_kehadiran', 'created_at', 'updated_at']);
 
 $count = 0;
 foreach ($letterEmployees as $le) {
@@ -380,10 +735,20 @@ foreach ($letterEmployees as $le) {
     $nip = cleanNip($emp['nip_baru'] ?? null);
     if (!$emp || !$nip) continue;
 
+    $pangkat = $emp['pangkat'] ?? '';
+    $golongan = $emp['golongan'] ?? '';
+    $pangkatGolongan = trim($pangkat . ($golongan ? " ($golongan)" : ""));
+    $suratTugasId = $le['assignment_letter_id'];
+    $ketuaNip = $ketuaNipByLetter[$suratTugasId] ?? null;
+
     fputcsv($fp, [
-        $le['assignment_letter_id'],
+        $suratTugasId,
         $nip,
-        0,
+        'Organik',
+        determineJabatan($emp),
+        $pangkatGolongan ?: null,
+        getSatkerKode([$emp], null),
+        ($ketuaNip && $nip === $ketuaNip) ? 1 : 0,
         1,
         $le['created_at'] ?: date('Y-m-d H:i:s'),
         $le['updated_at'] ?: date('Y-m-d H:i:s'),
