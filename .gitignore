@@ -107,3 +107,6 @@ package-lock.json
 
 # Git
 .git/
+
+docs/input/*.json
+docs/output/*.csv

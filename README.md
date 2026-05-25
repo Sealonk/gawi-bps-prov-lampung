@@ -8,8 +8,10 @@ Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan
 gawi-app/
 ├── backend/          # Laravel API (PHP 8.2+)
 ├── frontend/         # React + Vite (JavaScript)
-├── PRD.md            # Project Requirements Document
-├── TDD.md            # Test Driven Development Document
+├── docs/             # Documentation
+│   ├── requirements.md  # Product requirements document
+│   └── design.md     # Technical design document
+├── run.sh            # Run all services (backend, frontend, optional queue)
 └── README.md         # File ini
 ```
 
@@ -50,8 +52,8 @@ gawi-app/
 
 ## Dokumentasi
 
-- [PRD (Project Requirements Document)](./PRD.md) — Spesifikasi kebutuhan dan arsitektur sistem
-- [TDD (Test Driven Development)](./TDD.md) — Strategi pengujian dan test cases
+- [Requirements](./docs/requirements.md) — Spesifikasi kebutuhan dan arsitektur sistem
+- [Design](./docs/design.md) — Desain teknis dan arsitektur
 - [Backend README](./backend/README.md) — Panduan instalasi dan penggunaan backend
 - [Frontend README](./frontend/README.md) — Panduan frontend dan fitur UI
 
@@ -107,7 +109,25 @@ git push
 
 ## Quick Start
 
-### Backend
+### Menggunakan Development Script
+
+Jalankan semua service sekaligus (backend + frontend):
+
+```bash
+./run.sh
+```
+
+Opsi tersedia:
+
+```bash
+./run.sh --help
+./run.sh --backend-port 8080 --frontend-port 3000
+./run.sh --with-queue
+```
+
+### Manual
+
+#### Backend
 
 ```bash
 cd backend
@@ -118,7 +138,7 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-### Frontend
+#### Frontend
 
 ```bash
 cd frontend
