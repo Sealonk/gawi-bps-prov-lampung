@@ -82,6 +82,7 @@ frontend/*.njsproj
 frontend/*.sln
 frontend/*.sw?
 frontend/*.local
+frontend/.env
 
 # ========================================
 # Root Level
