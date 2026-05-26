@@ -46,6 +46,12 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Surat Tugas PDF (mPDF) — Standarisasi Font**: Kop surat menggunakan Arial, konten menggunakan Bookman Old Style. Font di-load dari `backend/storage/app/public/fonts` (wajib tersedia: Regular/Bold/Italic/Bold Italic).
+- **Filter Tahun Global Berbasis Config**: Opsi tahun tidak lagi hardcoded di halaman-halaman frontend; kini menggunakan config `FILTER_TAHUN` dari database (mendukung format JSON array, range, dan CSV) melalui hook `useFilterTahunOptions`.
+- **Monitoring Kalender Perjadin**: Perbaikan agar penugasan bulan berjalan konsisten muncul (menggunakan filter range tanggal, bukan paginasi) dan label event diperjelas (No Surat Tugas + Tujuan), termasuk kasus penugasan lintas bulan.
+- **Monitoring Matriks — “Ada Pembebanan”**: Definisi pembebanan diselaraskan ke kolom `kode_anggaran` pada `perjadin_surat_tugas` (kosong/null = tidak ada).
+- **Rekapitulasi Per Akun (Kode Anggaran)**: Rekap Perjadin kini dapat dikelompokkan berdasarkan `satuan_kerja_kode` + `kode_anggaran`, menampilkan daftar nomor surat tugas beserta tautan dokumen (ST/Laporan/Kwitansi) per baris.
+- **Zoom Account — Konsistensi Satuan Kerja**: Perbaikan integritas data agar relasi satker memakai `satuan_kerja_kode` (kode unit string) secara konsisten di backend dan frontend.
 - **Refaktor Database Perjadin**: Migrasi menggunakan kolom `nip_nik` tunggal dan menyimpan histori snapshot pegawai (jabatan/pangkat) pada saat penugasan.
 - **Peningkatan run.sh**: Mendukung lintas platform (Windows/macOS/Linux), perbaikan *PowerShell Execution Policy*, dan deteksi otomatis package manager (`bun`/`npm`).
 - **Otorisasi Self-Update**: Pegawai organik kini dapat mengupdate status kehadiran mereka sendiri pada daftar pelaksana surat tugas.
