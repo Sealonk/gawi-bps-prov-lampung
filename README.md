@@ -47,6 +47,7 @@ gawi-app/
 ## Perubahan Terbaru
 
 - **Surat Tugas PDF (mPDF) — Standarisasi Font**: Kop surat menggunakan Arial, konten menggunakan Bookman Old Style. Font di-load dari `backend/storage/app/public/fonts` (wajib tersedia: Regular/Bold/Italic/Bold Italic).
+- **Notifikasi Perjadin (Redis)**: Notifikasi berbasis server + Redis (read → hilang). Muncul hanya untuk: (1) pembuat permohonan (submit), (2) `perjadin-ppk` atau `perjadin-sdm` sesuai pembebanan, (3) pembuat laporan (submit), (4) `perjadin-operator-keuangan` saat submit/simpan rincian biaya.
 - **Filter Tahun Global Berbasis Config**: Opsi tahun tidak lagi hardcoded di halaman-halaman frontend; kini menggunakan config `FILTER_TAHUN` dari database (mendukung format JSON array, range, dan CSV) melalui hook `useFilterTahunOptions`.
 - **Monitoring Kalender Perjadin**: Perbaikan agar penugasan bulan berjalan konsisten muncul (menggunakan filter range tanggal, bukan paginasi) dan label event diperjelas (No Surat Tugas + Tujuan), termasuk kasus penugasan lintas bulan.
 - **Monitoring Matriks — “Ada Pembebanan”**: Definisi pembebanan diselaraskan ke kolom `kode_anggaran` pada `perjadin_surat_tugas` (kosong/null = tidak ada).
