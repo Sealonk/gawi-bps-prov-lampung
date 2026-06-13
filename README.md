@@ -46,6 +46,8 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Cache Redis → File**: Migrasi cache dari Redis ke file driver (`CACHE_STORE=file`) karena Redis tidak tersedia di production. Semua kode caching (`rememberDashboard`, `rememberMonitoring`, notifikasi read-tracking) dialihkan ke default `Cache::` facade.
+- **POK Form — Text Fields**: Form tambah/edit POK diubah dari cascading dropdown (`SearchableSelect`) menjadi text input biasa untuk semua field (kode + nama per level). Ukuran modal diperbesar (`max-w-6xl`) agar form lebih lega.
 - **Surat Tugas PDF (mPDF) — Standarisasi Font**: Kop surat menggunakan Arial, konten menggunakan Bookman Old Style. Font di-load dari `backend/storage/app/public/fonts` (wajib tersedia: Regular/Bold/Italic/Bold Italic).
 - **Notifikasi Perjadin (Redis)**: Notifikasi berbasis server + Redis (read → hilang). Muncul hanya untuk: (1) pembuat permohonan (submit), (2) `perjadin-ppk` atau `perjadin-sdm` sesuai pembebanan, (3) pembuat laporan (submit), (4) `perjadin-operator-keuangan` saat submit/simpan rincian biaya.
 - **Filter Tahun Global Berbasis Config**: Opsi tahun tidak lagi hardcoded di halaman-halaman frontend; kini menggunakan config `FILTER_TAHUN` dari database (mendukung format JSON array, range, dan CSV) melalui hook `useFilterTahunOptions`.
