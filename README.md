@@ -23,7 +23,7 @@ gawi-app/
 | **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
 | **Rapat** | Booking ruangan, Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
-| **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting |
+| **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
 | **Pengaturan** | Konfigurasi aplikasi, Role & Permission, Backup & Restore |
 
 ## Teknologi
@@ -46,6 +46,8 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Log Perubahan (v1.4.2)**: Halaman baru `/dokumentasi/log-perubahan` menampilkan changelog aplikasi dari config `CHANGE_LOGS`. Menu di sidebar sejajar dengan Panduan dan Diskusi.
+- **Monitoring Rapat Redesign (v1.4.2)**: Line chart + pie chart (layout 8:4), filter dengan tombol dropdown (Periode, Tahun, Bulan).
 - **Cache Redis → File**: Migrasi cache dari Redis ke file driver (`CACHE_STORE=file`) karena Redis tidak tersedia di production. Semua kode caching (`rememberDashboard`, `rememberMonitoring`, notifikasi read-tracking) dialihkan ke default `Cache::` facade.
 - **POK Form — Text Fields**: Form tambah/edit POK diubah dari cascading dropdown (`SearchableSelect`) menjadi text input biasa untuk semua field (kode + nama per level). Ukuran modal diperbesar (`max-w-6xl`) agar form lebih lega.
 - **Surat Tugas PDF (mPDF) — Standarisasi Font**: Kop surat menggunakan Arial, konten menggunakan Bookman Old Style. Font di-load dari `backend/storage/app/public/fonts` (wajib tersedia: Regular/Bold/Italic/Bold Italic).

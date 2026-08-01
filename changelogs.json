@@ -1,0 +1,276 @@
+[
+  {
+    "version": "1.4.2",
+    "date": "2026-08-01",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Halaman Log Perubahan untuk menampilkan changelog aplikasi" },
+      { "type": "added", "scope": "FE", "description": "Menu Log Perubahan pada sidebar di bawah Dokumentasi" },
+      { "type": "added", "scope": "BE", "description": "Config CHANGE_LOGS ditambahkan ke AVAILABLE_KEYS di ConfigController" },
+      { "type": "fixed", "scope": "FE", "description": "Responsive tabel: semua wrapper tabel diubah ke overflow-x-auto agar bisa digeser horizontal di mobile" },
+      { "type": "changed", "scope": "FE", "description": "Monitoring Rapat didesain ulang: filter tombol dropdown, layout 8:4 (line + pie chart)" },
+      { "type": "changed", "scope": "FE", "description": "Filter monitoring tambah opsi Bulan (Semua / Januari - Desember)" },
+      { "type": "changed", "scope": "BE", "description": "Endpoint monitoring chart tambah parameter bulan (all/1-12)" }
+    ]
+  },
+  {
+    "version": "1.4.1",
+    "date": "2026-07-28",
+    "changes": [
+      { "type": "fixed", "scope": "BE", "description": "Handle error mpdf saat list-item Slate tidak memiliki parent list" },
+      { "type": "fixed", "scope": "BE", "description": "Sinkronisasi pelaksana pada edit: hapus semua data lama sebelum simpan baru" },
+      { "type": "fixed", "scope": "BE", "description": "Decode payload eksplisit di store/update permohonan + perbaikan rapat" },
+      { "type": "fixed", "scope": "FE", "description": "status_kehadiran harus boolean, cegah Enter submit di step 1-3" }
+    ]
+  },
+  {
+    "version": "1.4.0",
+    "date": "2026-07-16",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "Peningkatan alur booking rapat, kontrol akses berbasis peran, dan tabel baru" },
+      { "type": "added", "scope": "FE", "description": "Perbaikan UI booking rapat, edit pelaksana/biaya, dan akses berbasis peran" }
+    ]
+  },
+  {
+    "version": "1.3.2",
+    "date": "2026-06-27",
+    "changes": [
+      { "type": "fixed", "scope": "BE", "description": "Persist metadata SPD per-pelaksana" },
+      { "type": "fixed", "scope": "FE", "description": "Persist data SPD dari modal rincian biaya" }
+    ]
+  },
+  {
+    "version": "1.3.1",
+    "date": "2026-06-25",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Tombol hapus permohonan untuk perjadin-admin/perjadin-superadmin" },
+      { "type": "added", "scope": "BE", "description": "Enforce aturan generate SPD per-pelaksana" },
+      { "type": "fixed", "scope": "FE", "description": "Format nomor surat: normalisasi kode satker pada preview & submit" },
+      { "type": "fixed", "scope": "FE", "description": "Akses master untuk operator-keuangan (akun bank, jabatan perjadin)" },
+      { "type": "fixed", "scope": "FE", "description": "Penomoran surat tugas, pagination matriks" },
+      { "type": "fixed", "scope": "FE", "description": "Approve button bisa diklik saat tidak ada rincian biaya" },
+      { "type": "fixed", "scope": "BE", "description": "Validasi keterangan wajib untuk jenis biaya Penginapan 30%" },
+      { "type": "fixed", "scope": "BE", "description": "Sederhanakan tabel informasi pada PDF rincian biaya (hanya Nama dan NIP)" }
+    ]
+  },
+  {
+    "version": "1.3.0",
+    "date": "2026-06-20",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Step Pelaksana Tugas pada LaporanCreate (checklist dengan select-all)" },
+      { "type": "added", "scope": "FE", "description": "Autosave debounce 2 detik di step 1 LaporanCreate" },
+      { "type": "added", "scope": "FE", "description": "Preview laporan di step 4" },
+      { "type": "added", "scope": "FE", "description": "Tombol preview surat tugas di halaman detail" },
+      { "type": "added", "scope": "FE", "description": "Otorisasi edit button surat tugas berdasarkan pembuat" },
+      { "type": "fixed", "scope": "BE", "description": "SuratTugasController: eager-load relasi permohonan, status_kehadiran default 0 jika ada pembebanan" },
+      { "type": "fixed", "scope": "BE", "description": "PelaksanaController: perluas otorisasi update status_kehadiran" },
+      { "type": "fixed", "scope": "BE", "description": "LaporanController: filter status_kehadiran==1 di generateWord/generatePdf" }
+    ]
+  },
+  {
+    "version": "1.2.1",
+    "date": "2026-06-13",
+    "changes": [
+      { "type": "fixed", "scope": "BE", "description": "Generate PDF surat tugas dan laporan" },
+      { "type": "fixed", "scope": "BE", "description": "Dashboard menggunakan cache" },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan layout laporan, rincian biaya sesuai pelaksananya" },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan loading surat tugas dan laporan, kolom tabel, serta dashboard" },
+      { "type": "changed", "scope": "BE", "description": "Refactor: migrasi cache dari Redis ke file driver" }
+    ]
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-06-08",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "Notifikasi perjadin via Redis dengan mekanisme read-to-hide" },
+      { "type": "added", "scope": "FE", "description": "Tampilan notifikasi perjadin di halaman notifikasi" },
+      { "type": "fixed", "scope": "FE", "description": "Konfigurasi Redis untuk cache" }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-06-06",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "Status logs untuk perjalanan dinas (riwayat perubahan status)" },
+      { "type": "added", "scope": "BE", "description": "Perbaikan alur approval perjalanan dinas" },
+      { "type": "added", "scope": "FE", "description": "Tampilan status logs di halaman detail perjalanan dinas" },
+      { "type": "added", "scope": "FE", "description": "Perbaikan UX rincian biaya dan permohonan" }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-06-01",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan status kehadiran saat pembuatan surat tugas" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Update template surat tugas" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan draft di permohonan dan surat tugas" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan rentang waktu" },
+      { "type": "fixed", "scope": "BE", "description": "Fix jumlah pegawai aktif di dashboard, order by di master data" }
+    ]
+  },
+  {
+    "version": "0.26.0",
+    "date": "2026-05-26",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Standardisasi UI elements dan icon button" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perubahan pegawai_id menjadi menggunakan nip_baru" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Monitoring kalender, monitoring matriks, configs" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Pagination surat tugas, error page rekapitulasi" },
+      { "type": "fixed", "scope": "FE", "description": "Update API service dan env files" }
+    ]
+  },
+  {
+    "version": "0.25.0",
+    "date": "2026-05-05",
+    "changes": [
+      { "type": "changed", "scope": "BE & FE", "description": "Perubahan besar pada penggunaan Foreign Key (migrasi ulang seluruh tabel)" },
+      { "type": "changed", "scope": "BE & FE", "description": "Implementasi modul Rapat" },
+      { "type": "changed", "scope": "BE & FE", "description": "Perbaikan import data" },
+      { "type": "changed", "scope": "FE", "description": "Perubahan UI, integrasi API, sinkronisasi halaman login" }
+    ]
+  },
+  {
+    "version": "0.24.0",
+    "date": "2026-04-09",
+    "changes": [
+      { "type": "changed", "scope": "BE & FE", "description": "Update Kalender dan Laporan Create" },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan range waktu di dateUtils" }
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "date": "2026-03-13",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "Fitur rapat: API booking ruangan, import rapat room" },
+      { "type": "added", "scope": "BE", "description": "PDF kustom untuk perjalanan dinas (kuitansi, surat pernyataan)" },
+      { "type": "added", "scope": "FE", "description": "Standardisasi komponen UI" },
+      { "type": "added", "scope": "FE", "description": "Master Akun Bank" },
+      { "type": "added", "scope": "FE", "description": "Render multi-day events sebagai continuous blocks di kalender" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan template kuitansi: nomor dan tanggal SPD, program" },
+      { "type": "fixed", "scope": "BE", "description": "Tabel perjadin jabatan: ubah nip_ppk_ppis dan tambah nip_ppk_dukman" }
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "date": "2026-03-07",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "Module Rapat (API dan halaman)" },
+      { "type": "added", "scope": "BE", "description": "Slug-based URLs untuk perjalanan dinas" },
+      { "type": "added", "scope": "FE", "description": "Booking rapat" },
+      { "type": "fixed", "scope": "BE", "description": "Two-way sync dan admin role bypass" }
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "date": "2026-02-28",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "SSO BPS (Single Sign-On)" },
+      { "type": "fixed", "scope": "FE", "description": "Filter di setiap tabel" },
+      { "type": "fixed", "scope": "FE", "description": "Perjalanan dinas hari ini di dashboard" }
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "date": "2026-02-25",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "Rekap akun dan pegawai" },
+      { "type": "added", "scope": "BE", "description": "View PDF Surat Tugas dan Laporan" },
+      { "type": "changed", "scope": "FE", "description": "Pindah menu permohonan dan surat tugas" },
+      { "type": "changed", "scope": "FE", "description": "Upload fitur generate PDF" },
+      { "type": "changed", "scope": "FE", "description": "Update form laporan" },
+      { "type": "changed", "scope": "FE", "description": "Konfigurasi Vite, sidebar, dan fonts" },
+      { "type": "fixed", "scope": "FE", "description": "Icon create surat: semua kecuali supervisor, admin, dan kepala" }
+    ]
+  },
+  {
+    "version": "0.19.0",
+    "date": "2026-02-21",
+    "changes": [
+      { "type": "changed", "scope": "FE", "description": "Update form create laporan dan surat tugas" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan submit Laporan, Rincian Biaya, Upload, Download" },
+      { "type": "fixed", "scope": "BE & FE", "description": "CSRF token mismatch" }
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "date": "2026-02-19",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Generate laporan Word dan perbaikan font sizing" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Generate surat tugas dan laporan Word, update rincian biaya" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Update view laporan" }
+    ]
+  },
+  {
+    "version": "0.17.0",
+    "date": "2026-02-17",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan Permohonan, Surat Tugas, dan Laporan (migration + logic)" },
+      { "type": "fixed", "scope": "FE", "description": "Mekanisme kirim data" }
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "date": "2026-02-15",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan master untuk fitur import" },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan return data untuk pagination" },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan form dengan membuat komponen baru" },
+      { "type": "fixed", "scope": "FE", "description": "Penerapan clean code" }
+    ]
+  },
+  {
+    "version": "0.15.0",
+    "date": "2026-02-13",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaikan API Perjalanan Dinas dan Master (pagination, import, export)" },
+      { "type": "fixed", "scope": "FE", "description": "Pagination, export, dan import Perjalanan Dinas dan Master" }
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "date": "2026-02-12",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "POK (Pendataan Objek Kegiatan)" },
+      { "type": "added", "scope": "FE", "description": "Matriks dan Kalender" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Matriks, Kalender, Satuan Kerja, Login" }
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "date": "2026-02-11",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Pelaksana dan Zoom Booking" },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perjalanan Dinas" }
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "date": "2026-02-10",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "API Dashboard, Perjalanan Dinas, Master, Pengaturan, Dokumentasi, Zoom" }
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "date": "2026-02-09",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "RBAC dengan Laravel Spatie" },
+      { "type": "added", "scope": "BE", "description": "Login, Logout, CORS" },
+      { "type": "added", "scope": "BE", "description": "API Satuan Kerja" },
+      { "type": "changed", "scope": "BE", "description": "Migrations dan seeders" }
+    ]
+  },
+  {
+    "version": "0.10.0",
+    "date": "2026-02-09",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Login dan Dashboard" },
+      { "type": "added", "scope": "FE", "description": "CRUD Master Satuan Kerja" },
+      { "type": "added", "scope": "FE", "description": "Tim Kerja, Pegawai, dan Mitra" },
+      { "type": "added", "scope": "FE", "description": "Semua halaman Master" },
+      { "type": "added", "scope": "FE", "description": "Zoom Booking dan Monitoring" },
+      { "type": "added", "scope": "FE", "description": "Dashboard, Pengaturan, Dokumentasi" },
+      { "type": "added", "scope": "FE", "description": "Fitur Perjalanan Dinas dan Master" },
+      { "type": "changed", "scope": "BE", "description": "Skema database, migrations, models, controllers, dan routes" }
+    ]
+  }
+]
