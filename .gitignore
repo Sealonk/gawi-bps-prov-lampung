@@ -112,3 +112,4 @@ package-lock.json
 docs/input/*.json
 docs/output/*.csv
 .env
+*.csv

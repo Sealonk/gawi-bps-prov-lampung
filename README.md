@@ -23,6 +23,7 @@ gawi-app/
 | **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
 | **Rapat** | Booking ruangan, Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
+| **Dokumen** | Pengelolaan dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
 | **Pengaturan** | Konfigurasi aplikasi, Role & Permission, Backup & Restore |
 
@@ -46,6 +47,10 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Master Data Akun Bank — Mitra (v1.6.0)**: Akun bank kini mendukung dua tipe pemilik: Pegawai (Organik) dan Mitra. Form, filter, tabel, import, dan export telah diperbarui.
+- **Import Pelaksana — Validasi & Preview (v1.6.0)**: Import pelaksana di Step 2 Permohonan kini memiliki validasi per baris (kategori, NIP/NIK, lokasi, tanggal), preview modal sebelum import, dan dukungan multi-NIP per baris (1 baris = 1 surat tugas).
+- **Surat Tugas — Daftar Pelaksana (v1.6.0)**: Kolom Jumlah Pelaksana pada tabel Surat Tugas dapat diklik untuk menampilkan modal berisi daftar pelaksana beserta kategori dan status ketua tim.
+- **Pencarian Laporan & Surat Tugas (v1.6.0)**: Perbaikan logika pencarian di tabel Laporan (berdasarkan no_surat dan judul) dan Surat Tugas (parameter search).
 - **Log Perubahan (v1.4.2)**: Halaman baru `/dokumentasi/log-perubahan` menampilkan changelog aplikasi dari config `CHANGE_LOGS`. Menu di sidebar sejajar dengan Panduan dan Diskusi.
 - **Monitoring Rapat Redesign (v1.4.2)**: Line chart + pie chart (layout 8:4), filter dengan tombol dropdown (Periode, Tahun, Bulan).
 - **Cache Redis → File**: Migrasi cache dari Redis ke file driver (`CACHE_STORE=file`) karena Redis tidak tersedia di production. Semua kode caching (`rememberDashboard`, `rememberMonitoring`, notifikasi read-tracking) dialihkan ke default `Cache::` facade.

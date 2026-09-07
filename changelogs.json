@@ -1,5 +1,39 @@
 [
   {
+    "version": "1.6.0",
+    "date": "2026-09-04",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "Master Data Akun Bank: dukungan Pegawai (Organik) dan Mitra dengan kolom tipe_pemilik dan nik_nip" },
+      { "type": "added", "scope": "FE", "description": "Import Pelaksana: validasi per baris, preview modal sebelum import, multi-NIP per baris" },
+      { "type": "added", "scope": "FE", "description": "Template Import Pelaksana: dukungan multi-NIP/NIK dipisah koma dalam 1 baris" },
+      { "type": "added", "scope": "FE", "description": "Tabel Surat Tugas: kolom Jumlah Pelaksana dapat diklik untuk melihat daftar pelaksana" },
+      { "type": "added", "scope": "BE", "description": "LaporanController: logika search berdasarkan no_surat dan judul via relasi suratTugas" },
+      { "type": "fixed", "scope": "BE", "description": "LaporanController: parameter search sebelumnya diabaikan total" },
+      { "type": "fixed", "scope": "BE", "description": "SuratTugasController: perbaikan has() ke filled() untuk search parameter" },
+      { "type": "fixed", "scope": "BE", "description": "Pagination: backend menerima parameter limit dari frontend selain per_page" },
+      { "type": "changed", "scope": "FE", "description": "Footer versi diperbarui dari v1.0.0 ke v1.5.0" },
+      { "type": "changed", "scope": "FE", "description": "Tambah Foto Laporan: tombol disabled jika sudah mencapai batas 4 foto" },
+      { "type": "changed", "scope": "FE", "description": "Tabel Laporan: kolom Tipe dihitung dari pegawai atau mitra jika tipe_pelaksana kosong" }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "date": "2026-08-15",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "Tabel dokumens dan dokumen_surat_kodes untuk pengelolaan dokumen" },
+      { "type": "added", "scope": "BE", "description": "Model Dokumen dan DokumenSuratKode" },
+      { "type": "added", "scope": "BE", "description": "DokumenController dengan CRUD dan lookup kode surat" },
+      { "type": "added", "scope": "BE", "description": "Routes API untuk modul dokumen (/api/dokumen/*)" },
+      { "type": "added", "scope": "BE", "description": "Seeder data klasifikasi kode surat dari CSV dan mock data dokumen" },
+      { "type": "added", "scope": "BE", "description": "5 role dokumen dan 77 permission untuk 11 jenis dokumen" },
+      { "type": "added", "scope": "FE", "description": "Service dokumenService.js untuk API calls" },
+      { "type": "added", "scope": "FE", "description": "Komponen reusable DokumenPage untuk semua jenis dokumen" },
+      { "type": "added", "scope": "FE", "description": "Halaman Monitoring dengan statistik status dokumen" },
+      { "type": "added", "scope": "FE", "description": "Menu sidebar Dokumen dengan submenu Pengajuan (11 item) dan Monitoring" },
+      { "type": "added", "scope": "FE", "description": "Routes untuk 11 jenis dokumen dan monitoring" }
+    ]
+  },
+  {
     "version": "1.4.2",
     "date": "2026-08-01",
     "changes": [

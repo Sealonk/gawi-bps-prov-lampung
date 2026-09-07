@@ -5,6 +5,49 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [S
 
 ---
 
+## [1.6.0] - 2026-09-04
+
+### Added
+- **(BE & FE)** Master Data Akun Bank: dukungan Pegawai (Organik) dan Mitra. Kolom `tipe_pemilik` (Pegawai/Mitra) dan `nik_nip` ditambahkan ke tabel `bank_accounts`. Form, filter, tabel, import, dan export mendukung kedua tipe.
+- **(FE)** Import Pelaksana (Step 2 Permohonan): validasi per baris sebelum import (kategori wajib Organik/Mitra, tidak boleh campur dalam 1 baris, NIP/NIK harus ditemukan di server). Preview modal menampilkan ringkasan jumlah surat tugas yang akan dibuat, detail per baris (nama, lokasi, tanggal), dan error/warning. Setiap baris Excel = 1 surat tugas.
+- **(FE)** Template Import Pelaksana: mendukung multi-NIP/NIK dipisah koma dalam 1 baris untuk beberapa pelaksana dalam 1 surat tugas.
+- **(FE)** Tabel Surat Tugas: kolom Jumlah Pelaksana dapat diklik untuk menampilkan modal daftar pelaksana (nama, NIP/NIK, kategori, ketua tim).
+- **(BE)** LaporanController: logika search berdasarkan `no_surat` dan `judul` via relasi `suratTugas`.
+
+### Fixed
+- **(BE)** LaporanController: parameter `search` sebelumnya diabaikan total. Sekarang mencari berdasarkan `no_surat` dan `judul` surat tugas terkait.
+- **(BE)** SuratTugasController: perbaikan dari `$request->has('search')` ke `$request->filled('search')` agar empty string tidak dianggap sebagai search.
+- **(BE)** Pagination: backend sekarang menerima parameter `limit` dari frontend selain `per_page`, sehingga pagination size sesuai yang diminta frontend.
+
+### Changed
+- **(FE)** Footer versi diperbarui dari `v1.0.0` ke `v1.5.0`.
+- **(FE)** Tambah Foto pada Laporan: tombol disabled jika sudah mencapai batas 4 foto.
+- **(FE)** Tabel Laporan: kolom Tipe dihitung dari `p.pegawai` atau `p.mitra` jika `tipe_pelaksana` kosong.
+
+---
+
+## [1.5.0] - 2026-08-15
+
+### Added
+- **(BE)** Tabel `dokumens` untuk menyimpan data dokumen dengan field flexible (JSON detail).
+- **(BE)** Tabel `dokumen_surat_kodes` untuk klasifikasi kode surat 3 tingkat (TK1/TK2/TK3).
+- **(BE)** Model `Dokumen` dan `DokumenSuratKode`.
+- **(BE)** Controller `DokumenController` dengan endpoint CRUD dan lookup kode surat.
+- **(BE)** Routes API untuk modul dokumen (`/api/dokumen/*`).
+- **(BE)** Seeder `DokumenSuratKodeSeeder` untuk data klasifikasi kode surat dari CSV.
+- **(BE)** Seeder `DokumenDataSeeder` dengan 55 data contoh (5 per jenis dokumen).
+- **(BE)** 5 role dokumen: `dokumen-superadmin`, `dokumen-admin`, `dokumen-kepala`, `dokumen-arsiparis`, `dokumen-operator`.
+- **(BE)** 77 permission dokumen untuk 11 jenis dokumen (view-any, view, create, update, delete, download, verify).
+- **(FE)** Service `dokumenService.js` untuk API calls.
+- **(FE)** Komponen reusable `DokumenPage` untuk semua jenis dokumen dengan tabel, pagination, search, filter satker & tahun.
+- **(FE)** Halaman `Monitoring.jsx` untuk statistik status dokumen.
+- **(FE)** Lazy imports untuk 11 jenis dokumen di `index.js`.
+- **(FE)** Routes untuk 11 jenis dokumen + monitoring di `App.jsx`.
+- **(FE)** Menu sidebar Dokumen dengan submenu Pengajuan (11 item) dan Monitoring.
+- **(FE)** Default permissions dan roles di `Permissions.jsx` dan `Roles.jsx`.
+
+---
+
 ## [1.4.2] - 2026-08-01
 
 ### Added
