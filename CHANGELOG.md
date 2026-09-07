@@ -5,6 +5,27 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [S
 
 ---
 
+## [1.6.1] - 2026-09-05
+
+### Added
+- **(BE)** `LaporanPublicController::getKetuaTimList()` endpoint untuk dropdown ketua tim berbasis data TimKerja.
+- **(BE)** Field `ketua_tim` (nama ketua tim dari relasi TimKerja) ditambahkan ke respons `show()` dan `verifyNoSurat()`.
+- **(FE)** Dropdown ketua tim di LaporanPublic menggunakan data dari `getKetuaTimList()` (bukan dari pelaksanas).
+- **(FE)** Field "Lokasi" pada modal Daftar Pelaksana (SuratTugas.jsx).
+
+### Fixed
+- **(BE)** Validasi bank account: field `nip_baru` dihapus dari rules `store()` dan `update()` karena frontend tidak mengirimkannya (backend sudah derive dari `nik_nip`).
+- **(BE & FE)** ExcelJS `workbook.xlsx.load()` sekarang menggunakan `arrayBuffer()` sebagai ganti object `File` langsung — memperbaiki error `ArrayBuffer` pada 9 file (Mitra, TimKerja, SatuanKerja, RapatRuangan, POK, Pengguna, Pegawai, AkunZoom, PermohonanFormBase).
+- **(FE)** LaporanPublic route: API calls diubah dari `public/laporan` ke `laporan/publik` sesuai route backend.
+
+### Changed
+- **(BE)** Route `public/laporan/{token}` → `laporan/publik/{token}` (konsistensi penamaan).
+- **(FE)** LaporanPublic layout: nav buttons `mt-8 pt-6 border-t`, tabel rincian biaya `overflow-hidden rounded-lg border`, step 4 key-value table, modal `max-w-3xl`.
+- **(FE)** Modal Daftar Pelaksana (SuratTugas.jsx): title diubah dari "Daftar Pelaksana - {no_surat}" menjadi "Daftar Pelaksana", info fields ditata vertikal (No Surat, Tujuan, Lokasi, Waktu).
+- **(FE)** LaporanPublic: field `tujuan_kegiatan` digunakan sebagai fallback untuk "Tujuan" di summary.
+
+---
+
 ## [1.6.0] - 2026-09-04
 
 ### Added

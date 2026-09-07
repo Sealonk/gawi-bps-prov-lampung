@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-09-05",
+    "changes": [
+      { "type": "added", "scope": "BE", "description": "LaporanPublicController: endpoint getKetuaTimList() untuk dropdown ketua tim dari TimKerja" },
+      { "type": "added", "scope": "BE", "description": "Field ketua_tim (nama ketua tim dari relasi TimKerja) ditambahkan ke respons show() dan verifyNoSurat()" },
+      { "type": "added", "scope": "FE", "description": "Dropdown ketua tim di LaporanPublic menggunakan data dari getKetuaTimList()" },
+      { "type": "added", "scope": "FE", "description": "Field Lokasi pada modal Daftar Pelaksana (SuratTugas.jsx)" },
+      { "type": "fixed", "scope": "BE", "description": "Validasi bank account: field nip_baru dihapus dari rules store() dan update()" },
+      { "type": "fixed", "scope": "BE & FE", "description": "ExcelJS workbook.xlsx.load() menggunakan arrayBuffer() menggantikan object File langsung pada 9 file" },
+      { "type": "fixed", "scope": "FE", "description": "LaporanPublic route: API calls diubah dari public/laporan ke laporan/publik" },
+      { "type": "changed", "scope": "BE", "description": "Route public/laporan/{token} menjadi laporan/publik/{token}" },
+      { "type": "changed", "scope": "FE", "description": "LaporanPublic layout: nav buttons mt-8 pt-6 border-t, tabel rincian biaya overflow-hidden rounded-lg border, step 4 key-value table, modal max-w-3xl" },
+      { "type": "changed", "scope": "FE", "description": "Modal Daftar Pelaksana: title menjadi Daftar Pelaksana (tanpa nomor surat), info fields vertikal" },
+      { "type": "changed", "scope": "FE", "description": "LaporanPublic: field tujuan_kegiatan sebagai fallback untuk Tujuan di summary" }
+    ]
+  },
+  {
     "version": "1.6.0",
     "date": "2026-09-04",
     "changes": [

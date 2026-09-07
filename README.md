@@ -47,6 +47,12 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **ExcelJS ArrayBuffer Fix (v1.6.1)**: Perbaikan import Excel pada 9 file frontend — `workbook.xlsx.load()` kini menggunakan `arrayBuffer()` alih-alih object `File` langsung, memperbaiki error `ArrayBuffer` saat import Mitra, Tim Kerja, Satuan Kerja, Rapat Ruangan, POK, Pengguna, Pegawai, Akun Zoom, dan Permohonan Form Base.
+- **LaporanPublic — Ketua Tim dari TimKerja (v1.6.1)**: Dropdown ketua tim pada LaporanPublic kini bersumber dari data TimKerja (ketua tim kerja), bukan dari pelaksanas. Endpoint `getKetuaTimList()` ditambahkan.
+- **Bank Account — Validasi (v1.6.1)**: Field `nip_baru` dihapus dari validasi store/update bank account karena backend sudah menderive-nya dari `nik_nip`.
+- **LaporanPublic Route (v1.6.1)**: Route API diubah dari `public/laporan` ke `laporan/publik` untuk konsistensi penamaan.
+- **Modal Daftar Pelaksana (v1.6.1)**: Title diubah menjadi "Daftar Pelaksana" (tanpa nomor surat), field Lokasi ditambahkan, info fields ditata vertikal.
+
 - **Master Data Akun Bank — Mitra (v1.6.0)**: Akun bank kini mendukung dua tipe pemilik: Pegawai (Organik) dan Mitra. Form, filter, tabel, import, dan export telah diperbarui.
 - **Import Pelaksana — Validasi & Preview (v1.6.0)**: Import pelaksana di Step 2 Permohonan kini memiliki validasi per baris (kategori, NIP/NIK, lokasi, tanggal), preview modal sebelum import, dan dukungan multi-NIP per baris (1 baris = 1 surat tugas).
 - **Surat Tugas — Daftar Pelaksana (v1.6.0)**: Kolom Jumlah Pelaksana pada tabel Surat Tugas dapat diklik untuk menampilkan modal berisi daftar pelaksana beserta kategori dan status ketua tim.
