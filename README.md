@@ -47,12 +47,26 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **4-Step Booking Rapat Redesign (v1.7.0)**: Form Tambah/Edit Booking dipecah menjadi 4 langkah (Step1 Umum: layout 9:3, jumlah_peserta otomatis count dari tabel Step2; Step2 Petugas & Peserta: 3 SearchableSelect nama pegawai, tabel peserta CRUD, Import CSV, Download Template CSV; Step3 Konsumsi: checkbox + jumlah conditional + catatan; Step4 Review & Submit).
+- **Standarisasi Header Tombol Back (←) (v1.7.0)**: Arrow Left ditambahkan pada 4 halaman Rapat: BookingDetail, BookingSubmit, BookingCreate, dan BookingEdit (pattern Button `rounded-full w-10 h-10 p-2` outline + icon lucide size 20, onClick kembali ke list booking).
+- **Step 1 UX: Bulan Nama & Menit Kelipatan 15 (v1.7.0)**: Dropdown Bulan Cek Ketersediaan menampilkan nama bulan (Januari–Desember). Field Waktu Mulai/Selesai `step="900"` — picker menit hanya 00 / 15 / 30 / 45.
+- **BookingSubmit Draft vs Submit Beda Warna (v1.7.0)**: Button `Simpan Sebagai Draft` outline abu, `Submit Dokumen Rapat` solid oranye (`!bg-orange-600 !text-white !border-orange-700`). Endpoint backend `POST /api/rapat/bookings/{id}/save-draft` tersedia.
+- **Role Admin Rapat Full Access (v1.7.0)**: `rapat-superadmin` & `rapat-admin` bisa CRUD semua booking, submit dokumen siapa pun, ubah filter Satker. List booking icon Upload Peserta hanya muncul untuk admin/pembuat saat peserta kosong.
+- **Sidebar Monitoring Group (v1.7.0)**: Rapat Monitoring menjadi group expandable di bawah Tindak Lanjut: Kalender → Statistik → Rekapitulasi. Route `/rapat/monitoring/*` dengan backward compat.
+- **BookingDetail Panel Approval ke Sidebar (v1.7.0)**: Status Approval pindah dari tengah ke sidebar kanan bawah dalam format compact list (bukan tabel). Panel ringkasan sidebar samping tombol Edit/Hapus + CTA Submit Dokumen oranye.
+- **Permohonan 3 Lokasi = 3 Surat Tugas (v1.7.0)**: Composite key grouping (block_index | tgl_berangkat | tgl_pulang | lokasi_tujuan) di backend `PermohonanSuratTugasController` + frontend `pelaksanaUtils`. Fix `Cannot use stdClass as array`.
+- **Operator Keuangan Bisa Create Master (v1.7.0)**: AuthProvider override `perjadin-operator-keuangan` izin `master.pegawai.create` & `master.mitra.create` (hapus guard `isReadOnlyRole`).
+- **Nama Pelaksana Hanya Nama Tanpa Gelar (v1.7.0)**: Fallback 3-tier SELALU STRING: `pegawai.nama` → `pelaksana_label.split(',')[0]` → `'-'`. DILARANG `String(id)` integer.
+- **Fix SQL Kalender Event Geser (v1.7.0)**: `Kalender.jsx` helper `toLocalDateKey()` local getter `getFullYear/getMonth+1/getDate` — agenda tidak lagi masuk ke tanggal sehari sebelumnya. Modal Kalender tampil format waktu WIB range, lokasi ruangan, `Lihat Detail` navigate ke slug.
+- **Fix Guard Submit Dokumen (v1.7.0)**: 2-layer guard `canSubmitDokumen()` — hanya admin, pembuat, notulis, dan PJ. Frontend hide button + redirect; Backend return 403 di submit/save-draft.
+- **Peserta Rapat Fallback Tabel Tidak Ada (v1.7.0)**: `Schema::hasTable('rapat_booking_pesertas')` guard di controller, nama tabel PLURAL. Accessor alias `RapatBooking.notulen` → `notulen_content`. 9 tempat `RapatDocument::create()` inject `uploaded_by = user()->email`.
+- **Fix Tindak Lanjut SQL (v1.7.0)**: `RapatTindakLanjutController` filter tahun pakai `orWhereHas('rapatBooking', ...)` subquery (tidak lagi error `Unknown column rapat_bookings.tanggal`).
+- **Dashboard Rapat Hari Ini (v1.7.0)**: HomeController return `slug` + nama PJ dari relasi. Frontend onClick card navigate ke `/rapat/booking/view/${slug}` (bukan id integer).
 - **ExcelJS ArrayBuffer Fix (v1.6.1)**: Perbaikan import Excel pada 9 file frontend — `workbook.xlsx.load()` kini menggunakan `arrayBuffer()` alih-alih object `File` langsung, memperbaiki error `ArrayBuffer` saat import Mitra, Tim Kerja, Satuan Kerja, Rapat Ruangan, POK, Pengguna, Pegawai, Akun Zoom, dan Permohonan Form Base.
 - **LaporanPublic — Ketua Tim dari TimKerja (v1.6.1)**: Dropdown ketua tim pada LaporanPublic kini bersumber dari data TimKerja (ketua tim kerja), bukan dari pelaksanas. Endpoint `getKetuaTimList()` ditambahkan.
 - **Bank Account — Validasi (v1.6.1)**: Field `nip_baru` dihapus dari validasi store/update bank account karena backend sudah menderive-nya dari `nik_nip`.
 - **LaporanPublic Route (v1.6.1)**: Route API diubah dari `public/laporan` ke `laporan/publik` untuk konsistensi penamaan.
 - **Modal Daftar Pelaksana (v1.6.1)**: Title diubah menjadi "Daftar Pelaksana" (tanpa nomor surat), field Lokasi ditambahkan, info fields ditata vertikal.
-
 - **Master Data Akun Bank — Mitra (v1.6.0)**: Akun bank kini mendukung dua tipe pemilik: Pegawai (Organik) dan Mitra. Form, filter, tabel, import, dan export telah diperbarui.
 - **Import Pelaksana — Validasi & Preview (v1.6.0)**: Import pelaksana di Step 2 Permohonan kini memiliki validasi per baris (kategori, NIP/NIK, lokasi, tanggal), preview modal sebelum import, dan dukungan multi-NIP per baris (1 baris = 1 surat tugas).
 - **Surat Tugas — Daftar Pelaksana (v1.6.0)**: Kolom Jumlah Pelaksana pada tabel Surat Tugas dapat diklik untuk menampilkan modal berisi daftar pelaksana beserta kategori dan status ketua tim.

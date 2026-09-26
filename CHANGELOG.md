@@ -5,6 +5,54 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [S
 
 ---
 
+## [1.7.0] - 2026-09-26
+
+### Added
+- **(BE & FE)** Restruktur 4-Step Form Booking Rapat.
+  - Step 1 (Umum): layout 9:3 Nama Kegiatan:Jenis Rapat, hapus input manual `jumlah_peserta` (otomatis count dari tabel peserta Step 2).
+  - Step 2 (Petugas & Peserta): 3 `SearchableSelect` (PJ, Pemimpin Rapat, Notulis) berdasarkan nama pegawai (kolom `nama` tanpa gelar), tabel peserta dengan modal CRUD, fitur Import CSV dengan validasi per baris, serta tombol Download Template CSV (header: `nama,nip_nik,jabatan,satker,kategori`). Kategori peserta = Organik (`bps`) / Mitra (`non_bps`).
+  - Step 3 (Konsumsi & Lainnya): checklist jenis konsumsi, `jumlah_konsumsi` hanya muncul jika ada yang dicentang, field `catatan` selalu tersedia.
+  - Step 4 (Review & Submit): ringkasan lengkap data booking, jumlah peserta otomatis dari count tabel peserta Step 2.
+- **(FE)** Standarisasi Header Back Button (← Arrow Left) 4 halaman Rapat: BookingDetail, BookingSubmit, BookingCreate, dan BookingEdit. Pattern: `Button` variant `outline`, `rounded-full w-10 h-10 p-2`, icon `ArrowLeft` size 20, onClick `navigate('/rapat/booking')` kembali ke list booking. Disejajarkan di kiri Title + Subtitle (flex gap-4).
+- **(FE)** Step 1 Booking: Dropdown Bulan pada Cek Ketersediaan menampilkan nama bulan (Januari–Desember). Field Waktu Mulai & Waktu Selesai (`<Input type=time>`) ditambahkan `step="900"` (menit kelipatan 00 / 15 / 30 / 45).
+- **(FE)** BookingSubmit.jsx — Dua tombol footer dibedakan visual: `Simpan Sebagai Draft` (variant `outline` abu) vs `Submit Dokumen Rapat` (solid oranye `!bg-orange-600 !text-white !border-orange-700 shadow-sm`).
+- **(BE)** Model `RapatBooking` accessor alias field: `getNotulenAttribute()` / `setNotulenAttribute()` memetakan `$booking->notulen` ke kolom DB `notulen_content` (backward compatible controller lama).
+- **(BE)** Endpoint `POST /api/rapat/bookings/{id}/save-draft` untuk menyimpan file dokumen + notulen tanpa mengubah status booking (perilaku Simpan Sebagai Draft).
+- **(BE & FE)** Perluasan akses role `rapat-superadmin` & `rapat-admin` sebagai admin penuh booking rapat:
+  - Bisa tambah / edit / hapus SEMUA booking di status apa pun.
+  - Bisa submit dokumen rapat untuk booking siapa pun.
+  - Filter Satuan Kerja pada list booking dapat diubah (bukan disabled).
+  - Bisa mengakses detail booking (Lihat Detail).
+  - Semua role `rapat-*` (kecuali `rapat-kepala`) tetap bisa melihat detail; Pembuat booking biasa hanya bisa edit booking jika status masih `draft`.
+- **(FE)** Tabel Booking list kolom Aksi: Icon `Upload` (intent `info`, size 16) sebagai aksi tambah peserta — HANYA muncul jika:
+  - `canUploadPeserta` = role `rapat-superadmin/rapat-admin` **atau** user == pembuat booking rapat (email match `created_by_email` **atau** nip match `pembuat_booking_nip_baru`).
+  - `isPesertaKosong` = `jumlah_peserta <= 0` (peserta masih kosong).
+- **(BE & FE)** Sidebar Rapat restruktur: group Monitoring expandable di bawah Tindak Lanjut dengan 3 submenu: Kalender → Statistik → Rekapitulasi (sesuai pattern Monitoring Perjalanan Dinas). Route `App.jsx` baru `/rapat/monitoring/kalender`, `/rapat/monitoring/statistik`, `/rapat/monitoring/rekapitulasi` dengan 3 `<Navigate replace>` backward-compat dari route lama. Breadcrumb tiap halaman Monitoring = `[Home, Rapat, Monitoring, submenu]`.
+- **(FE)** BookingDetail.jsx: Panel Status Approval dipindahkan dari kolom tengah ke sidebar kanan bawah (setelah Ringkasan & Submit Dokumen). Layout diubah dari Table 4-kolom menjadi **compact stacked list** per jenis approval (Approval Umum & Approval TI block vertikal) menggunakan flexbox untuk status badge + catatan box — agar muat di lebar sidebar 1/3.
+- **(BE)** PermohonanSuratTugasController composite key grouping: `implode('|', [$block_index, $tgl_berangkat, $tgl_pulang, $lokasi_tujuan])` di `groupPelaksanasToBlocks()` dan `createSuratTugas()` — 3 lokasi beda menghasilkan 3 Surat Tugas terpisah (bukan menyatu 1). Sekaligus fix `Cannot use stdClass as array` (ubah akses group dari syntax array `$group['field']` menjadi object `$group->field`).
+- **(BE & FE)** Role `perjadin-operator-keuangan` override `hasPermission` di `AuthProvider.jsx` untuk `master.pegawai.create` & `master.mitra.create`. Guard `!isReadOnlyRole` dihapus dari button Tambah pada `Pegawai.jsx` dan `Mitra.jsx` sehingga operator keuangan bisa create master pegawai & mitra.
+- **(FE & BE)** 3-tier Fallback Nama Pelaksana SELALU STRING (DILARANG fallback angka ID): 1. `pegawai.nama` (DB kolom tanpa gelar, priority utama), 2. `pelaksana_label.split(',')[0]`, 3. `'-'`.
+- **(FE)** `pelaksanaUtils.groupPelaksanasByBlock` composite key 4 field sama dengan backend, sehingga Step 2 Permohonan table menampilkan 3 baris terpisah.
+
+### Fixed
+- **(BE)** RapatTindakLanjutController — `SQLSTATE 42S22 Unknown column rapat_bookings.tanggal`: filter tahun tindak lanjut menggunakan `orWhereHas('rapatBooking', fn($subQ) => $subQ->whereYear('tanggal', $tahun))` tanpa direct whereYear tanpa join (fix index & export).
+- **(BE)** RapatDocumentController + RapatBooking saveDraft/submit — 9 tempat `RapatDocument::create()` menyuntikkan `(string) user()->email` ke field `uploaded_by` → fix `SQLSTATE HY000 Field 'uploaded_by' doesn't have default`.
+- **(BE)** RapatBookingController sync peserta: (a) Schema guard `Schema::hasTable('rapat_booking_pesertas')` sebelum eager load / bulk insert delete+reinsert; (b) Nama tabel diganti ke PLURAL `rapat_booking_pesertas` di semua `DB::table()` (fix `SQLSTATE 42S02 Base table or view not found` akibat singular name). Migration peserta juga di-rename dari singular ke plural.
+- **(FE)** Kalender.jsx — event rapat masuk ke tanggal sehari sebelumnya: helper `toLocalDateKey()` menggunakan local getter `getFullYear/getMonth()+1/getDate()` (bukan UTC method), karena model `$casts['tanggal']='date'` serialize ke ISO UTC (jam 00:00 WIB = 17:00 UTC hari sebelumnya). `getBookingsForDay` juga membandingkan local key string tersebut.
+- **(FE)** Modal Kalender Rapat: Waktu format `HH.MM WIB – HH.MM WIB`, lokasi selalu tampil (nama ruangan untuk offline, `'-'` untuk online). Button footer `Lihat Detail` navigate ke `/rapat/booking/view/${slug || id}`.
+- **(FE)** BookingDetail.jsx — `useAuth is not exported by AuthProvider.jsx`: import path diganti menjadi `../../contexts/AuthContext` (nama file benar `AuthContext.jsx`, bukan `AuthProvider.jsx`).
+- **(BE)** RincianBiayaController lookup bank mitra: `nik_nip` (bukan `nip_baru`) sebagai kunci pencarian → fix info bank pada kwitansi bayar mitra tidak muncul.
+- **(FE)** LogPerubahan.jsx: `formatTanggalRilis` → `toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})` (contoh: `5 September 2026`, bukan `2026-09-05`).
+- **(BE & FE)** Dashboard Booking Rapat Hari Ini: HomeController `rapatToday()` return `slug` + nama Penanggung Jawab (relasi `penanggungJawab.nama`, fallback nip). Frontend `Dashboard.jsx` onClick card navigate ke `/rapat/booking/view/${slug}` (bukan `/rapat/booking/${id}` integer).
+- **(BE & FE)** Lookup pegawai / mitra default `active_only=1` di service `lookupPegawai()` & `lookupMitra()` (filter status aktif). Khusus list Master Data Pegawai & Mitra menggunakan endpoint berbeda yang menampilkan semua status termasuk non-aktif.
+- **(FE & BE)** Guard submit dokumen rapat 2-layer: Role `rapat-superadmin/rapat-admin` **atau** `nip_baru` user berada di {pembuat booking, notulis, penanggung jawab}. Frontend: hide button + redirect ke detail saat mount jika tidak memenuhi. Backend: `canSubmitDokumen()` return 403 di endpoint submit & save-draft.
+- **(BE)** RapatBooking store/update `jumlah_peserta`: backend **double-check** `count($peserta)` dari array yang dikirim (bukan mempercayai nilai manual dari frontend).
+
+### Changed
+- **(BE & FE)** Migration `rapat_booking_peserta` table di-rename ke `rapat_booking_pesertas` (plural, sesuai convention Laravel). Semua `DB::table()` pada `RapatBookingController` sync peserta disesuaikan menggunakan nama plural.
+
+---
+
 ## [1.6.1] - 2026-09-05
 
 ### Added
