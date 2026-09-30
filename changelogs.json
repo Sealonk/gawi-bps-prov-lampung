@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.7.1",
+    "date": "2026-09-30",
+    "changes": [
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaiki Menu Rapat > Tindak Lanjut yang sebelumnya kosong padahal data ada di database. Sekarang semua pengguna dengan peran rapat-* (dan pegawai BPS biasa) bisa melihat seluruh daftar tindak lanjut (hanya baca), sementara hanya Penanggung Jawab (PIC) yang nip_baru-nya cocok yang bisa mengubah atau menghapus progres tindak lanjut." },
+      { "type": "fixed", "scope": "BE & FE", "description": "Penyesuaian nama kolom PIC pada tabel Tindak Lanjut dari penanggung_jawab_nip_baru menjadi pic_nip_baru (sesuai perubahan skema database). Backward compatibility tetap terjaga agar frontend lama dan model booking controller yang masih memakai nama kolom lama tidak error." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaiki halaman Tindak Lanjut Rapat yang sebelumnya tidak merender tombol Tindak Lanjuti (modal crash) karena lupa import komponen Input pada form modal tambah progres." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaiki hook useDataTable agar bisa membaca data list dari payload API yang double-wrapped (status:success lalu data berisi paginator), sehingga daftar tindak lanjut dan booking rapat bisa tampil dengan benar." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaiki semua filter pencarian/saringan pada daftar Tindak Lanjut Rapat (index & export) dari has() menjadi filled() agar pilihan 'Semua' (string kosong) tidak menyaring data menjadi nol." },
+      { "type": "fixed", "scope": "BE", "description": "Atur ulang visibilitas data Tindak Lanjut Rapat: Pengguna non-admin yang bukan PIC atau bukan pemilik booking sebelumnya selalu mendapatkan data kosong. Sekarang data tindak lanjut bisa dilihat oleh seluruh pegawai BPS dan pengguna dengan peran rapat-*, sementara penyuntingan progres tetap hanya untuk PIC." },
+      { "type": "fixed", "scope": "BE & FE", "description": "Perbaiki aturan Ikon Upload Peserta pada daftar Booking Rapat: Ikon sekarang hanya muncul jika (1) nip_baru user login sama dengan pembuat_booking_nip_baru ATAU notulis_nip_baru booking; dan (2) jumlah peserta pada tabel peserta benar-benar nol (hitung dari row tabel real, bukan kolom cache). Admin rapat tidak lagi otomatis bisa upload peserta (hanya pembuat/notulis)." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaiki hitung jumlah_peserta pada list booking rapat: jika tabel rapat_booking_pesertas sudah tersedia, jumlah peserta diambil dari COUNT row relasi peserta yang sebenarnya, bukan dari max kolom cache booking, sehingga ikon upload muncul benar saat peserta kosong." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaiki teks tombol konfirmasi pada Submit Dokumen Rapat yang sebelumnya masih bertuliskan 'Ya, Hapus!' — sekarang menjadi 'Ya, Submit!' agar sesuai dengan aksi yang dilakukan." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaiki peran admin rapat pada daftar Tindak Lanjut Rapat (checkRole signature benar dengan argumen user), sehingga admin rapat dapat melihat semua satuan kerja tanpa difilter otomatis." }
+    ]
+  },
+  {
     "version": "1.7.0",
     "date": "2026-09-26",
     "changes": [

@@ -47,6 +47,12 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Fix Menu Tindak Lanjut Rapat Data Tidak Muncul (v1.7.1)**: Perbaiki root cause data kosong padahal DB ada: (1) useDataTable unwrapper double-wrapped API `{status:success, data: paginator_object}`; (2) visibilitas diatur ulang agar semua pegawai BPS & role `rapat-*` bisa lihat SEMUA tindak lanjut (READ-ONLY), HANYA PIC yang nip_baru cocok bisa edit progres; (3) filter `has()` → `filled()` agar pilihan "Semua" (string kosong) tidak hasilkan 0 rows.
+- **Rename Kolom PIC → pic_nip_baru + Backward Compat (v1.7.1)**: Tabel `rapat_tindak_lanjut.penanggung_jawab_nip_baru` diganti menjadi `pic_nip_baru` sesuai perubahan DB user. Model & Controller memiliki accessor alias nama kolom lama agar payload lama tidak error. Nama PIC di FE fallback 3 level.
+- **Rule Icon Upload Peserta Booking Rapat Disesuaikan (v1.7.1)**: Ikon Upload Peserta di list booking HANYA muncul JIKA (1) user nip login == `pembuat_booking_nip_baru` ATAU `notulis_nip_baru` booking (role admin/superadmin rapat TIDAK lagi bisa upload peserta); DAN (2) jumlah peserta pada tabel peserta BENAR-BENAR NOL (hitung dari row relasi real, bukan kolom cache).
+- **Fix Teks Konfirmasi Submit Dokumen Rapat (v1.7.1)**: Tombol konfirmasi Submit Dokumen tadinya bertuliskan "Ya, Hapus!" (default alert hapus) → diganti menjadi "Ya, Submit!" agar sesuai aksi.
+- **Fix FE TindakLanjut Missing Import Input + checkRole Arg (v1.7.1)**: Tambah `import Input` pada modal form tambah progres (sebelumnya crash). Signature `checkRole(user, roles)` benar (bukan cuma roles) → admin rapat tidak difilter satuan kerja otomatis.
+
 - **4-Step Booking Rapat Redesign (v1.7.0)**: Form Tambah/Edit Booking dipecah menjadi 4 langkah (Step1 Umum: layout 9:3, jumlah_peserta otomatis count dari tabel Step2; Step2 Petugas & Peserta: 3 SearchableSelect nama pegawai, tabel peserta CRUD, Import CSV, Download Template CSV; Step3 Konsumsi: checkbox + jumlah conditional + catatan; Step4 Review & Submit).
 - **Standarisasi Header Tombol Back (←) (v1.7.0)**: Arrow Left ditambahkan pada 4 halaman Rapat: BookingDetail, BookingSubmit, BookingCreate, dan BookingEdit (pattern Button `rounded-full w-10 h-10 p-2` outline + icon lucide size 20, onClick kembali ke list booking).
 - **Step 1 UX: Bulan Nama & Menit Kelipatan 15 (v1.7.0)**: Dropdown Bulan Cek Ketersediaan menampilkan nama bulan (Januari–Desember). Field Waktu Mulai/Selesai `step="900"` — picker menit hanya 00 / 15 / 30 / 45.

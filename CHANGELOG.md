@@ -5,6 +5,31 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [S
 
 ---
 
+## [1.7.1] - 2026-09-30
+
+### Fixed
+- **(BE & FE)** Tindak Lanjut Rapat Data Tidak Muncul.
+  - **Akar Masalah 1 — Payload Double-Wrapped API:** Hook `useDataTable` sebelumnya hanya menangani payload single-level `{data: [...], total: N}`. Namun `rapatService.getRapatTindakLanjut()` mengembalikan wrapper ganda `{ status: 'success', data: { data: [...], total: N, last_page, ...paginator } }` → array items selalu `[]` → tampilan kosong.
+  - **Perbaikan:** `useDataTable.js` sekarang mendeteksi wrapper `hasOwnProperty(status)` dan otomatis unwrap sebelum ekstrak paginator.
+  - **Akar Masalah 2 — Visibilitas Terlalu Ketat:** Sebelumnya non-PIC / non-owner booking dengan role `rapat-*` biasa mendapatkan `whereRaw('1=0')` → 0 rows. Padahal user rule: semua role `rapat-*` dan pegawai BPS bisa LIHAT SEMUA data (READ ONLY), hanya PIC yang bisa edit progres.
+  - **Perbaikan BE Visibilitas Baru:** `isAdminRapat`? ALL data. Else: `$userNip` ada **ATAU** user punya role diawali `rapat-` → BISA LIHAT SEMUA TL. Hanya user tanpa NIP + tanpa role `rapat-*` (guest) = 0 rows.
+  - **FE canEditProgressOf:** `canEditProgressOf(item) = isPicOf(item) = String(item.pic_nip_baru ?? item.penanggung_jawab_nip_baru) === String(currentUserNip)` → Button 3 aksi (Tambah/Edit/Hapus) HANYA muncul untuk PIC asli.
+  - **BE Filter String Kosong:** Semua filter `index` & `export` diganti `has()` → `filled()` (tahun/satuan_kerja/status/search). Sebelumnya `filterParams.tahun=''` (Semua) → `has()` return TRUE → Laravel jalankan `whereYear(tahun,'')` → 0 rows.
+- **(BE & FE)** Penyesuaian rename kolom `rapat_tindak_lanjut.penanggung_jawab_nip_baru` → `pic_nip_baru` (sesuai perubahan DB user).
+  - **Model RapatTindakLanjut:** Relasi baru `pic()` (belongsTo Pegawai, `pic_nip_baru`, `nip_baru`). Accessor backward compat `getPenanggungJawabNipBaruAttribute()` + Mutator `setPenanggungJawabNipBaruAttribute()` → mapping ke `pic_nip_baru` (payload lama tetap jalan).
+  - **BE Controller:** Semua eager-load `with('penanggungJawab')` diganti `with('pic')`. Search nama PIC `orWhereHas('pic', ...)`. Store/update accept 2 nama field (`pic_nip_baru` & alias `penanggung_jawab_nip_baru`). Export Excel NIP PIC ambil `pic_nip_baru ?? penanggung_jawab_nip_baru`.
+  - **RapatBooking submitDokumen & saveDraft:** Create TindakLanjut accept 2 nama, simpan ke `pic_nip_baru`.
+  - **FE TindakLanjut.jsx:** `isPicOf()` accept 2 nama kolom (backward). Nama PIC 3 fallback: `item.pic.nama || penanggungJawab?.nama || penanggung_jawab?.nama || '-'`.
+- **(FE)** TindakLanjut.jsx Lupa import `Input` → modal "Tindak Lanjuti" crash saat render `<Input type="number">`. Ditambahkan `import Input from '../../components/ui/Input'`.
+- **(FE)** TindakLanjut.jsx Bug signature `checkRole(roles)` tanpa argumen pertama user → `checkRole(user, roles)` → admin rapat TIDAK lagi difilter otomatis satuan kerja, dan bisa lihat semua satker.
+- **(BE & FE)** Rule Icon Upload Peserta Booking Rapat Disesuaikan User:
+  - Sebelumnya: admin/pembuat (email OR nip match) saat jumlah_peserta <= 0. Admin rapat bisa bypass upload.
+  - **Rule BARU sesuai user:** HANYA user login yang `nip_baru == pembuat_booking_nip_baru ATAU notulis_nip_baru` → bisa lihat icon Upload Peserta (role admin/superadmin rapat **DIHAPUS** dari permission).
+  - **BE RapatBooking index:** jumlah_peserta pada list SEKARANG DIISI dari COUNT RELASI PESERTA REAL (`jumlah_peserta_relasi` = `withCount('peserta')`). Sebelumnya `max(kolom_jumlah_peserta_cache, count_relasi)` → jika cache diset > 0 tapi tabel peserta 0 row → max() > 0 → icon hilang (salah). Sekarang: jika tabel peserta ADA → pakai COUNT REAL row. Jika belum di-migrate → fallback ke kolom cache biasa (jaga backward production).
+- **(FE)** BookingSubmit.jsx `showAlert.confirm(...)` default param ke-3 = `'Ya, Hapus!'` (karena pattern umum hapus). Dipanggil Submit Dokumen HANYA kirim 2 arg → tombol konfirmasi "Ya, Hapus!" saat submit. Diisi 3rd arg eksplisit: `'Ya, Submit!'`.
+
+---
+
 ## [1.7.0] - 2026-09-26
 
 ### Added
