@@ -5,6 +5,25 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [S
 
 ---
 
+## [1.8.0] - 2026-10-02
+
+### Added
+- **(BE & FE)** Fitur Informasi — Menu baru di bawah Master untuk mengelola pemberitahuan/pengumuman yang tampil sebagai popup di Dashboard.
+  - **Backend:** Migration tabel `informasis` (judul, kategori, isi_berita longText/richtext, cloud_tags JSON, pembuat_berita, is_tampil, status, tampil_dari/tampil_sampai, created_by, approved_by, approved_at, rejected_reason, timestamps). Model `Informasi` dengan relasi `creator`/`approver`, scope `aktif()` untuk query published + is_tampil + dalam rentang durasi. Controller `InformasiController` dengan full CRUD, endpoint approval workflow (`submit`, `approve`, `reject`, `publish`), `aktif` untuk dashboard popup, dan `lookup` untuk kategori.
+  - **API Routes:** `GET /master/informasi/lookup`, `GET /master/informasi/aktif`, `POST /master/informasi/{id}/submit`, `POST /master/informasi/{id}/approve`, `POST /master/informasi/{id}/reject`, `POST /master/informasi/{id}/publish`, dan `apiResource /master/informasi`.
+  - **Frontend:** Halaman `Informasi.jsx` dengan CRUD lengkap, RichText Editor (Slate), TagInput component untuk cloud tags, filter pencarian/kategori/status, pagination, toggle is_tampil, status badge (Draft/Menunggu Persetujuan/Disetujui/Dipublikasikan/Ditolak/Diarsipkan), detail modal dalam format tabel metadata + isi berita.
+  - **Dashboard Popup:** Komponen `InformasiPopup.jsx` menampilkan informasi aktif sebagai popup carousel di halaman Dashboard setiap kali user mengunjungi dashboard. Navigasi prev/next dengan dot indicators, slide animation, header berwarna berdasarkan kategori, rendering richtext, dan cloud tags.
+  - **Sidebar & Routing:** Menu "Informasi" dengan icon `campaign` di section MASTER (sejajar dengan Data). Sidebar menampilkan section MASTER jika user memiliki role master ATAU informasi. Route `/master/informasi` aksesibel oleh `*superadmin`, `*admin`, dan `informasi-*`.
+- **(BE & FE)** Sistem Role & Approval Informasi — 3 role baru: `informasi-superadmin`, `informasi-admin`, `informasi-operator`.
+  - **informasi-operator:** Bisa membuat berita (status draft), mengajukan persetujuan (submit → pending), mengedit berita sendiri yang berstatus draft/rejected. Tidak bisa set is_tampil atau publish langsung.
+  - **informasi-admin / informasi-superadmin:** Full access — bisa approve, reject (dengan alasan penolakan wajib), publish, archive, edit, hapus semua informasi. Bisa approve & publish langsung dalam satu aksi. Bisa set is_tampil.
+  - **Status flow:** `draft` → `pending` (operator submit) → `approved`/`rejected` (admin review) → `published` (admin publish) → `archived`.
+  - **Backend:** Role-based authorization di setiap endpoint controller. Operator hanya lihat data sendiri, admin lihat semua. Delete hanya admin.
+  - **Frontend:** UI adaptif berdasarkan role — operator melihat tombol Submit (Send icon) untuk draft/rejected, admin melihat tombol Approve (Check), Reject (XCircle), Publish (Globe). Modal reject dengan textarea alasan penolakan wajib diisi. Form status dropdown dibatasi sesuai role.
+- **(BE)** Seed data 3 role baru (`informasi-superadmin`, `informasi-admin`, `informasi-operator`) ditambahkan ke `database/data/roles.csv`.
+
+---
+
 ## [1.7.1] - 2026-09-30
 
 ### Fixed

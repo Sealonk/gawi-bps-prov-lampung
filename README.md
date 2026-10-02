@@ -19,8 +19,8 @@ gawi-app/
 
 | Modul | Deskripsi |
 |-------|-----------|
-| **Dashboard** | Ringkasan statistik, chart, dan highlight kegiatan hari ini |
-| **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat |
+| **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
+| **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
 | **Rapat** | Booking ruangan, Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
 | **Dokumen** | Pengelolaan dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring |
@@ -47,6 +47,8 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Fitur Informasi — Menu Master & Dashboard Popup (v1.8.0)**: Menu Informasi baru di section MASTER untuk mengelola pemberitahuan/pengumuman. Data berupa judul, kategori, isi berita (richtext), cloud tags, pembuat, durasi tayang (dari/sampai kapan), dan status tampil. Informasi aktif (published + is_tampil + dalam rentang durasi) ditampilkan sebagai popup carousel di Dashboard setiap kali user mengunjungi halaman.
+- **Sistem Role & Approval Informasi (v1.8.0)**: 3 role baru `informasi-superadmin`, `informasi-admin`, `informasi-operator`. Operator bisa membuat berita dan mengajukan persetujuan (draft → pending). Admin/Superadmin bisa menyetujui, menolak (dengan alasan wajib), dan mempublikasikan. Status flow: draft → pending → approved/rejected → published → archived. UI adaptif: operator lihat tombol Submit, admin lihat tombol Approve/Reject/Publish.
 - **Fix Menu Tindak Lanjut Rapat Data Tidak Muncul (v1.7.1)**: Perbaiki root cause data kosong padahal DB ada: (1) useDataTable unwrapper double-wrapped API `{status:success, data: paginator_object}`; (2) visibilitas diatur ulang agar semua pegawai BPS & role `rapat-*` bisa lihat SEMUA tindak lanjut (READ-ONLY), HANYA PIC yang nip_baru cocok bisa edit progres; (3) filter `has()` → `filled()` agar pilihan "Semua" (string kosong) tidak hasilkan 0 rows.
 - **Rename Kolom PIC → pic_nip_baru + Backward Compat (v1.7.1)**: Tabel `rapat_tindak_lanjut.penanggung_jawab_nip_baru` diganti menjadi `pic_nip_baru` sesuai perubahan DB user. Model & Controller memiliki accessor alias nama kolom lama agar payload lama tidak error. Nama PIC di FE fallback 3 level.
 - **Rule Icon Upload Peserta Booking Rapat Disesuaikan (v1.7.1)**: Ikon Upload Peserta di list booking HANYA muncul JIKA (1) user nip login == `pembuat_booking_nip_baru` ATAU `notulis_nip_baru` booking (role admin/superadmin rapat TIDAK lagi bisa upload peserta); DAN (2) jumlah peserta pada tabel peserta BENAR-BENAR NOL (hitung dari row relasi real, bukan kolom cache).

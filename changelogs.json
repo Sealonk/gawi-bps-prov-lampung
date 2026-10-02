@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.8.0",
+    "date": "2026-10-02",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "Menu Informasi baru di bawah Master: kelola pemberitahuan/pengumuman yang tampil sebagai popup carousel di halaman Dashboard setiap kali pengguna mengunjungi dashboard. Mendukung judul, kategori, isi berita (richtext), cloud tags, pembuat berita, durasi tayang (dari/sampai kapan ditampilkan), dan status tampil." },
+      { "type": "added", "scope": "BE & FE", "description": "Sistem approval informasi dengan 3 role baru: informasi-operator (membuat & mengajukan berita), informasi-admin dan informasi-superadmin (menyetujui, menolak dengan alasan, mempublikasikan). Alur status: Draft → Menunggu Persetujuan → Disetujui/Ditolak → Dipublikasikan → Diarsipkan." },
+      { "type": "added", "scope": "FE", "description": "Popup informasi di Dashboard menampilkan berita aktif dalam bentuk carousel dengan navigasi sebelumnya/selanjutnya, dot indicator, animasi slide, header berwarna sesuai kategori, dan rendering richtext. Popup selalu muncul saat mengunjungi dashboard selama ada informasi aktif." },
+      { "type": "added", "scope": "FE", "description": "Halaman detail informasi menampilkan metadata dalam format tabel rapi (status, kategori, pembuat, durasi tayang) diikuti cloud tags dan isi berita dalam box terpisah." },
+      { "type": "added", "scope": "FE", "description": "Tampilan tombol aksi berbeda berdasarkan role: operator melihat tombol Ajukan Persetujuan untuk berita draft/ditolak, admin melihat tombol Setujui, Tolak (dengan form alasan), dan Publikasikan. Form modal dilengkapi komponen input tag dan richtext editor." },
+      { "type": "added", "scope": "BE", "description": "Tiga role baru ditambahkan ke seed data: informasi-superadmin, informasi-admin, dan informasi-operator untuk mengatur akses fitur Informasi." }
+    ]
+  },
+  {
     "version": "1.7.1",
     "date": "2026-09-30",
     "changes": [
