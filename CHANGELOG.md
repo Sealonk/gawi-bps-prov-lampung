@@ -3,6 +3,64 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.0] - 2026-10-16
+
+### Added
+- **(FE)** Sistem Tema & Kustomisasi UI:
+  - Context tema (`ThemeContext.jsx`) menyediakan 8 palet warna pilihan: Oranye GAWI (`#f27f0d`), Biru Samudera (`#1d68cd`), Hijau Zamrud (`#059669`), Indigo Modern (`#4f46e5`), Ungu Royal (`#7c3aed`), Teal Pesisir (`#0d9488`), Mawar Anggun (`#e11d48`), dan Sian Segar (`#0891b2`).
+  - Dukungan mode Gelap / Terang (Dark / Light Mode) terintegrasi Tailwind CSS `dark:` dan variabel warna CSS.
+  - Halaman Pengaturan Tema (`/pengaturan/tema`) baru dengan kartu pratinjau interaktif, switch palet langsung, dan tata letak layar penuh (`w-full`). Menu Konfigurasi > Tema dan akses halaman dibatasi khusus untuk pengguna dengan role `*-superadmin`.
+  - Preferensi tema dan mode tersimpan aman di `localStorage`.
+- **(FE)** Indikator Pemuatan Halaman Global (PageLoading):
+  - Menggunakan React Portal (`createPortal`) ke `document.body` dengan lapisan `z-[99999]`.
+  - Efek blur halus (`backdrop-blur-xs`) dan lapisan latar belakang semi-transparan (`bg-slate-900/25 dark:bg-black/45`) yang menutupi 100% viewport hingga area footer.
+  - Animasi tiga titik bergelombang (biru, hijau, oranye) dan ring denyut, dengan `pointer-events-auto` untuk mencegah klik menu lain secara tidak sengaja selama proses transisi halaman berlangsung.
+- **(FE)** Pencarian Cepat Global (QuickSearchModal):
+  - Akses modal pencarian cepat di seluruh aplikasi menggunakan pintasan keyboard `Ctrl+K` / `⌘K` atau tombol pencarian di Header.
+  - Mengindeks jalan pintas pembuatan dokumen (Permohonan, Surat Tugas, Booking Rapat), navigasi modul operasional, master data, arsip, dokumentasi, dan pengaturan sesuai peran pengguna.
+- **(FE)** Standarisasi Komponen UI Header & Aksi:
+  - `PageHeader.jsx`: Standarisasi header halaman di seluruh modul aplikasi (judul, subjudul, ikon tematik, badge, dan breadcrumb).
+  - `ActionDropdown.jsx`: Komponen dropdown menu aksi baris tabel yang konsisten, responsif, dan ramah aksesibilitas (klik luar / ESC).
+- **(BE & FE)** Dukungan Booking Rapat Multi-Hari:
+  - Penambahan kolom `tanggal_selesai` (date nullable, default ke `tanggal`) pada migrasi dan model `RapatBooking`.
+  - Validasi form store & update (`tanggal_selesai nullable|date|after_or_equal:tanggal`).
+  - Pengecekan jadwal ketersediaan ruangan (`checkAvailability`) dan kalender (`schedule` & `kalender`) disesuaikan untuk mendeteksi tumpang-tindih rentang tanggal multi-hari (`tanggal <= endDate AND COALESCE(tanggal_selesai, tanggal) >= startDate`).
+- **(BE & FE)** Pengelolaan Foto Dokumentasi Laporan Perjalanan Dinas:
+  - Mendukung unggah hingga 4 foto dokumentasi dengan keterangan (caption) individual.
+  - Pembaruan dinamis via `fotos_meta` (memperbarui caption foto yang disimpan), penghapusan foto spesifik, dan unggah foto pengganti.
+  - Response submit pada laporan publik mengembalikan data relasi `fotos`.
+
+### Changed
+- **(FE)** Penamaan Modul Dokumen menjadi Arsip:
+  - Menu navigasi sidebar "Dokumen" diubah menjadi "Arsip" dengan ikon Material Symbols `archive`.
+  - Remah roti (breadcrumbs) pada halaman Dokumen (`DokumenPage.jsx`) dan Monitoring (`Monitoring.jsx`) diperbarui menjadi Arsip.
+  - Kategori dan lencana filter pada `QuickSearchModal.jsx` disesuaikan menjadi Arsip.
+- **(FE)** Peta Sebaran Arsip (Monitoring) Mengikuti Tema:
+  - Skala warna heatmap dan legenda sebaran arsip per bulan diubah dari palet oranye kaku menjadi dinamis sesuai tema aktif pengguna (8 varian tema).
+  - Tampilan sel kosong dan teks label disesuaikan dengan kontras mode gelap (`dark:bg-slate-800/80`).
+- **(FE)** Tombol Menu Bilah Samping (Burger Toggle):
+  - Menampilkan ikon panah kiri (`<`) saat bilah samping terbuka/tampil.
+  - Menampilkan ikon panah kanan (`>`) saat bilah samping tertutup/menciut (menggunakan inversi horisontal `-scale-x-100`).
+  - Diterapkan secara seragam pada `Sidebar.jsx` dan tombol toggle responsif di `Header.jsx`.
+
+### Fixed
+- **(FE)** Pembersihan Nilai Bawaan / Mock pada 4 Halaman:
+  - `Dashboard.jsx`: Menghapus data mock hardcoded (152 pegawai, 320 ST, 285 laporan, mock kegiatan rapat, perjadin, penugasan). Seluruh kartu statistik dan agenda murni bersumber dari API database dengan status kosong bersih bila belum ada data.
+  - `Panduan.jsx`: Menghapus konstanta `DEFAULT_GUIDES`. Menampilkan pesan state kosong bersih jika materi di database belum ada. Fallback unduh materi berupa dokumen teks penjelasan jika file fisik belum diunggah.
+  - `Diskusi.jsx`: Menghapus konstanta `DEFAULT_DISCUSSIONS` dan dummy ID (`disc-`, `rep-`). Operasi topik diskusi, balasan, dan voting langsung terhubung ke API backend.
+  - `LogPerubahan.jsx`: Menghapus konstanta `DEFAULT_CHANGELOGS`. Mengambil data log perubahan murni dari konfigurasi database (`CHANGE_LOGS`).
+- **(BE)** Sinkronisasi Otomatis Status Booking Rapat:
+  - Apabila seluruh butir tindak lanjut pada suatu kegiatan rapat telah diselesaikan (`status === 'selesai'`), status booking rapat secara otomatis beralih menjadi `STATUS_SELESAI`.
+- **(BE)** Perbaikan Filter Booking Rapat:
+  - Mendukung saringan `tahun`, `bulan`, `status` bertingkat (array maupun string dipisah koma), dan pembungkusan query pencarian `search` dalam nested closure agar tidak merusak filter kriteria lainnya.
+- **(BE)** Sinkronisasi Pegawai Wawai:
+  - Menambahkan validasi kode satuan kerja ke referensi tabel `satuan_kerjas` sebelum disimpan untuk mencegah error foreign key.
+  - Pemetaan nama gelar fallback ke nama lengkap jika kosong, serta penanganan atribut `pangkat`.
+- **(FE)** Penyempurnaan Formulir Surat Tugas & Rapat:
+  - Perbaikan pengeditan surat tugas (`SuratTugasEdit.jsx`).
+  - Penyempurnaan template Excel peserta rapat dan pencarian mitra/pegawai aktif (`Step2.jsx`).
+  - Penyesuaian pewarnaan lencana status booking rapat pada daftar kegiatan.
+
 ---
 
 ## [1.8.0] - 2026-10-02

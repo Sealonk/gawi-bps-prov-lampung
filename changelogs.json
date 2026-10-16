@@ -1,5 +1,26 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-10-16",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Sistem Tema & Kustomisasi UI: Menghadirkan 8 palet warna pilihan (Oranye GAWI, Biru Samudera, Hijau Zamrud, Indigo Modern, Ungu Royal, Teal Pesisir, Mawar Anggun, Sian Segar) dan mode Gelap/Terang (Dark/Light Mode). Preferensi tersimpan di penyimpanan lokal dan diterapkan ke seluruh elemen aplikasi." },
+      { "type": "added", "scope": "FE", "description": "Halaman Pengaturan Tema baru di /pengaturan/tema dengan tata letak layar penuh (w-full), kartu pratinjau interaktif, dan penggantian palet tema secara langsung. Menu Konfigurasi > Tema dan akses halaman dibatasi khusus untuk pengguna dengan role *-superadmin." },
+      { "type": "added", "scope": "FE", "description": "Indikator Pemuatan Halaman Global (PageLoading): Menggunakan portal dokumen ke body dengan lapisan teratas (z-[99999]), latar belakang blur halus (backdrop-blur-xs) bergradasi transparan yang menutupi seluruh layar hingga ke footer, animasi tiga titik bergelombang (biru, hijau, oranye), serta memblokir klik menu lain saat proses perpindahan halaman berlangsung." },
+      { "type": "added", "scope": "FE", "description": "Pencarian Cepat Global (QuickSearchModal): Akses cepat via pintasan keyboard Ctrl+K atau tombol pencarian di Header untuk navigasi instan ke aksi cepat formulir, master data, arsip, modul operasional, panduan, dan pengaturan sesuai peran pengguna." },
+      { "type": "added", "scope": "FE", "description": "Standarisasi Komponen PageHeader dan ActionDropdown: Header halaman seragam dengan judul, subjudul, ikon tematik, badge, dan remah roti (breadcrumb), serta dropdown menu aksi tabel yang rapi dan konsisten di seluruh halaman." },
+      { "type": "added", "scope": "BE & FE", "description": "Dukungan Rapat Multi-Hari: Penambahan atribut tanggal_selesai pada tabel booking rapat, validasi rentang tanggal, serta penyesuaian logika pengecekan jadwal ketersediaan ruangan agar mendeteksi tumpang-tindih rapat multi-hari." },
+      { "type": "added", "scope": "BE & FE", "description": "Pengelolaan Foto Dokumentasi Laporan: Mendukung unggah hingga 4 foto dengan keterangan (caption) individual, pembaruan sebagian data foto (fotos_meta), dan integrasi pada pengajuan laporan publik." },
+      { "type": "changed", "scope": "FE", "description": "Penamaan Modul Dokumen menjadi Arsip: Menu Dokumen pada bilah samping (sidebar) diganti menjadi Arsip dengan ikon archive, diselaraskan dengan remah roti halaman Dokumen dan Monitoring serta kategori pencarian cepat." },
+      { "type": "changed", "scope": "FE", "description": "Peta Sebaran Arsip Dinamis Sesuai Tema: Heatmap dan legenda sebaran arsip bulanan pada halaman Monitoring tidak lagi menggunakan warna oranye kaku, melainkan berubah dinamis mengikuti palet tema aktif pengguna (8 varian) lengkap dengan dukungan mode gelap." },
+      { "type": "changed", "scope": "FE", "description": "Ikon Tombol Menu Bilah Samping (Burger Toggle): Menampilkan ikon tanda panah kiri (<) saat bilah samping terbuka dan tanda panah kanan (>) saat bilah samping menciut/tersembunyi, baik di desktop maupun tombol ponsel." },
+      { "type": "fixed", "scope": "FE", "description": "Pembersihan Nilai Bawaan/Mock: Menghilangkan seluruh data tiruan (dummy/mock) pada halaman Dashboard, Panduan, Diskusi, dan Log Perubahan sehingga 100% membaca data murni dari database atau menampilkan status kosong bersih jika belum ada data." },
+      { "type": "fixed", "scope": "BE", "description": "Status Otomatis Selesai pada Booking Rapat: Apabila seluruh butir tindak lanjut pada suatu kegiatan rapat telah diselesaikan, status booking rapat secara otomatis beralih menjadi Selesai." },
+      { "type": "fixed", "scope": "BE", "description": "Penyempurnaan Saringan Booking Rapat: Memperbaiki penyaringan tahun, bulan, status bertingkat (array/koma), dan pencarian bersarang agar tidak membatalkan kriteria filter lainnya." },
+      { "type": "fixed", "scope": "BE", "description": "Sinkronisasi Pegawai Wawai: Menambahkan validasi kode satuan kerja ke data referensi satuan kerja untuk mencegah kegagalan foreign key, serta perbaikan pemetaan pangkat dan gelar." },
+      { "type": "fixed", "scope": "FE", "description": "Penyempurnaan Formulir Surat Tugas & Rapat: Perbaikan pengeditan surat tugas, templat Excel dan pencarian mitra/pegawai aktif pada daftar peserta rapat, serta pewarnaan lencana status booking rapat." }
+    ]
+  },
+  {
     "version": "1.8.0",
     "date": "2026-10-02",
     "changes": [

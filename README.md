@@ -22,10 +22,10 @@ gawi-app/
 | **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
 | **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
-| **Rapat** | Booking ruangan, Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
-| **Dokumen** | Pengelolaan dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring |
+| **Rapat** | Booking ruangan (multi-hari), Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
+| **Arsip** | Pengelolaan arsip dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring sebaran arsip |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
-| **Pengaturan** | Konfigurasi aplikasi, Role & Permission, Backup & Restore |
+| **Pengaturan** | Konfigurasi aplikasi, Pengaturan Tema, Role & Permission, Backup & Restore |
 
 ## Teknologi
 
@@ -47,6 +47,15 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Sistem Tema & Kustomisasi UI (v1.9.0)**: Context tema (`ThemeContext.jsx`) dengan 8 palet warna pilihan (Oranye GAWI, Biru Samudera, Hijau Zamrud, Indigo Modern, Ungu Royal, Teal Pesisir, Mawar Anggun, Sian Segar) serta Dark Mode / Light Mode toggle. Halaman `/pengaturan/tema` baru berlayout full-width (`w-full`) dengan pratinjau langsung dan penyimpanan lokal (menu dan akses dibatasi khusus untuk pengguna ber-role `*-superadmin`).
+- **Indikator Pemuatan Halaman Global (v1.9.0)**: Indikator loading (`PageLoading`) berstandar modern menggunakan React Portal ke `document.body` dengan layer `z-[99999]`, backdrop blur halus (`backdrop-blur-xs`), background overlay menutup 100% viewport hingga footer, dan animasi 3 titik (biru, hijau, oranye) yang memblokir interaksi klik menu lain saat transisi halaman.
+- **Pencarian Cepat Global (Ctrl+K) (v1.9.0)**: Fitur QuickSearch shortcut modal di header untuk navigasi instan ke aksi formulir (buat permohonan, buat surat tugas, booking rapat), master data, arsip, dokumentasi, dan pengaturan sesuai peran pengguna.
+- **Standarisasi PageHeader & ActionDropdown (v1.9.0)**: Komponen header halaman seragam di seluruh modul dengan judul, subjudul, ikon, badge, dan breadcrumb, serta dropdown aksi tabel yang konsisten.
+- **Renaming Dokumen menjadi Arsip & Dynamic Heatmap (v1.9.0)**: Menu Dokumen pada sidebar diubah menjadi Arsip (ikon archive). Skala warna heatmap peta sebaran arsip dan legenda pada halaman Monitoring kini dinamis mengikuti tema aktif pengguna (8 varian) dengan dukungan dark mode.
+- **Burger Toggle Icon Dinamis (v1.9.0)**: Tombol burger menampilkan ikon `<` saat sidebar terbuka dan `>` saat sidebar tertutup (desktop maupun mobile).
+- **Pembersihan Data Mock / Nilai Default (v1.9.0)**: Seluruh data dummy pada Dashboard, Panduan, Diskusi, dan Log Perubahan dihapus sehingga 100% membaca data murni dari database dengan clean empty state.
+- **Dukungan Rapat Multi-Hari & Auto Status Selesai (v1.9.0)**: Penambahan atribut `tanggal_selesai` pada booking rapat, validasi rentang tanggal, deteksi tumpang-tindih multi-hari pada ketersediaan ruangan dan kalender. Status booking otomatis beralih ke `selesai` jika seluruh tindak lanjut tuntas.
+- **Pengelolaan Foto Dokumentasi Laporan (v1.9.0)**: Fleksibilitas unggah hingga 4 foto per laporan dengan caption individual, pembaruan sebagian data foto (`fotos_meta`), dan integrasi pengajuan laporan publik.
 - **Fitur Informasi — Menu Master & Dashboard Popup (v1.8.0)**: Menu Informasi baru di section MASTER untuk mengelola pemberitahuan/pengumuman. Data berupa judul, kategori, isi berita (richtext), cloud tags, pembuat, durasi tayang (dari/sampai kapan), dan status tampil. Informasi aktif (published + is_tampil + dalam rentang durasi) ditampilkan sebagai popup carousel di Dashboard setiap kali user mengunjungi halaman.
 - **Sistem Role & Approval Informasi (v1.8.0)**: 3 role baru `informasi-superadmin`, `informasi-admin`, `informasi-operator`. Operator bisa membuat berita dan mengajukan persetujuan (draft → pending). Admin/Superadmin bisa menyetujui, menolak (dengan alasan wajib), dan mempublikasikan. Status flow: draft → pending → approved/rejected → published → archived. UI adaptif: operator lihat tombol Submit, admin lihat tombol Approve/Reject/Publish.
 - **Fix Menu Tindak Lanjut Rapat Data Tidak Muncul (v1.7.1)**: Perbaiki root cause data kosong padahal DB ada: (1) useDataTable unwrapper double-wrapped API `{status:success, data: paginator_object}`; (2) visibilitas diatur ulang agar semua pegawai BPS & role `rapat-*` bisa lihat SEMUA tindak lanjut (READ-ONLY), HANYA PIC yang nip_baru cocok bisa edit progres; (3) filter `has()` → `filled()` agar pilihan "Semua" (string kosong) tidak hasilkan 0 rows.
