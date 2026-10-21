@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.9.1",
+    "date": "2026-10-21",
+    "changes": [
+      { "type": "added", "scope": "BE & FE", "description": "Pengaturan Tema Global Terpusat: Backend menyediakan endpoint publik GET /pengaturan/theme untuk inisialisasi tema global seluruh aplikasi dan endpoint terproteksi POST /pengaturan/theme & reset untuk Superadmin. Frontend ThemeContext memuat tema aktif dari database dan Theme.jsx menyediakan tombol Simpan Tema Global serta Reset Default." },
+      { "type": "changed", "scope": "FE", "description": "Standarisasi Filter Tahun Rapat: Halaman Booking Rapat dan Tindak Lanjut Rapat kini menggunakan hook terpadu useFilterTahunOptions() menggantikan generator tahun statis." },
+      { "type": "changed", "scope": "FE", "description": "Antarmuka Aksi Monitoring Rapat: Tabel Monitoring Rapat disederhanakan dengan dua tombol aksi utama (Lihat Detail dan Unduh Dokumen ZIP) dengan indikator pemuatan dan penanganan error Blob JSON." },
+      { "type": "fixed", "scope": "BE", "description": "Penyempurnaan Unduh Berkas Dokumen Rapat: Dukungan multi-path penyimpanan berkas fisik pada pengunduhan ZIP dokumen rapat, penanganan file hilang dengan respon 404 terstruktur, serta perbaikan pencarian rapat berdasarkan ID atau Slug." },
+      { "type": "fixed", "scope": "FE", "description": "Sinkronisasi Checklist Kehadiran Pelaksana: Menghilangkan latensi request per-klik kotak centang kehadiran pelaksana, dan menyinkronkan status secara aman saat berpindah langkah formulir atau submit dengan tombol dinonaktifkan saat menyimpan draft." }
+    ]
+  },
+  {
     "version": "1.9.0",
     "date": "2026-10-16",
     "changes": [

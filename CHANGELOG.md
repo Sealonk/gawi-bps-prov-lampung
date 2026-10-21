@@ -3,6 +3,31 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.1] - 2026-10-21
+
+### Added
+- **(BE & FE)** Pengaturan Tema Global Terpusat:
+  - Backend: Menambahkan controller `ThemeController` dengan endpoint `GET /pengaturan/theme` (akses publik untuk memuat tema global di seluruh halaman), `POST /pengaturan/theme`, dan `POST /pengaturan/theme/reset` dengan otorisasi khusus Superadmin. Konfigurasi tersimpan di tabel `configs` dengan kunci `APP_THEME`.
+  - Frontend: Penambahan service `themeService.js` untuk komunikasi API tema global. Integrasi `ThemeContext.jsx` memuat tema global otomatis dari server saat aplikasi pertama kali dibuka dan menyelaraskan ke `localStorage`.
+  - Frontend: Tombol "Simpan Tema Global" dan "Reset Default" terhubung langsung ke backend pada halaman `/pengaturan/theme` sehingga perubahan dapat diberlakukan untuk seluruh pengguna sistem.
+
+### Changed
+- **(FE)** Standarisasi Filter Tahun Rapat:
+  - Halaman Booking Rapat (`Booking.jsx`) dan Tindak Lanjut Rapat (`TindakLanjut.jsx`) kini menggunakan hook terpadu `useFilterTahunOptions()` menggantikan perulangan tahun statis.
+- **(FE)** Antarmuka Aksi Monitoring Rapat:
+  - Kolom aksi pada tabel Monitoring Rapat (`Monitoring.jsx`) disederhanakan dengan dua tombol utama yang rapi: Lihat Detail Rapat (ikon mata) dan Unduh Semua Dokumen ZIP (ikon unduh) yang dilengkapi indikator putar (spinner) saat proses pengunduhan berlangsung.
+
+### Fixed
+- **(BE)** Penyempurnaan Unduh Berkas ZIP Rapat:
+  - `downloadAll` di `RapatBookingController.php` kini memeriksa ketersediaan berkas fisik dokumen pada multi-jalur penyimpanan (`Storage::disk('public')`, `storage_path`, `public_path`).
+  - Menghapus file ZIP kosong dan mengembalikan response error 404 berformat JSON terstruktur jika berkas fisik tidak ditemukan di penyimpanan server.
+  - Perbaikan query `findBookingByIdOrSlug` agar pencarian ID numerik diprioritaskan sebelum fallback ke slug.
+- **(FE)** Sinkronisasi Kehadiran Pelaksana & Penyimpanan Draft Laporan Perjalanan:
+  - Menghapus pemanggilan API individual per-klik kotak centang kehadiran pelaksana pada formulir laporan perjalanan dinas (`LaporanCreate.jsx`) guna menghilangkan latensi dan kegagalan status jaringan.
+  - Perubahan checklist kehadiran disinkronkan secara aman sekaligus saat mengklik tombol Berikutnya, Kembali, atau Submit, dengan status tombol dinonaktifkan (`disabled`) selama proses simpan draft berlangsung.
+
+---
+
 ## [1.9.0] - 2026-10-16
 
 ### Added
