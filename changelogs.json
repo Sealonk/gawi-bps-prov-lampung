@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.9.2",
+    "date": "2026-10-30",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Modul Standardisasi Penanganan Pesan Error (errorHandler.js): Menyediakan kamus pemetaan atribut teknis ke nama resmi Bahasa Indonesia, menerjemahkan aturan validasi (ukuran berkas, tipe gambar/PDF, panjang karakter), dan menyeragamkan kode status HTTP (401, 403, 404, 422, 500) agar pesan error komunikatif dan ramah pengguna." },
+      { "type": "added", "scope": "BE", "description": "Endpoint Akses Berkas Penyimpanan Publik: Menambahkan rute GET storage/{path} pada routes/api.php untuk melayani berkas bukti fisik langsung dari disk storage public." },
+      { "type": "changed", "scope": "BE", "description": "Optimalisasi Respons Unduhan Berkas Laporan: Mengubah unduhan laporan menjadi mode streaming inline dengan format nama berkas resmi (Laporan_{no_surat}.pdf)." },
+      { "type": "changed", "scope": "FE", "description": "Penerapan Error Handling Terstandarisasi: Integrasi modul errorHandler.js pada formulir laporan (LaporanCreate.jsx), laporan publik (LaporanPublic.jsx), dan daftar laporan (Laporan.jsx)." },
+      { "type": "fixed", "scope": "BE", "description": "Penyelarasan Rute Pembuatan PDF ke Jalur API: Memindahkan rute generate-pdf surat tugas, laporan, dan rincian biaya ke routes/api.php agar middleware autentikasi dan parameter token diproses dengan sempurna tanpa galat Unauthenticated." }
+    ]
+  },
+  {
     "version": "1.9.1",
     "date": "2026-10-21",
     "changes": [

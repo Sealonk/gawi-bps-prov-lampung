@@ -3,6 +3,29 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.2] - 2026-10-30
+
+### Added
+- **(FE)** Modul Standardisasi Penanganan Pesan Error (`errorHandler.js`):
+  - Menyediakan kamus pemetaan atribut teknis ke nama resmi Bahasa Indonesia yang ramah pengguna (`foto_1` -> *Foto Dokumentasi 1*, `file_laporan` -> *Berkas Laporan*, `ketua_tim_nip_baru` -> *Ketua Tim*, dsb.).
+  - Menerjemahkan otomatis pesan validasi teknis bawaan ke Bahasa Indonesia baku (ukuran berkas melebihi batas MB, ekstensi berkas gambar/PDF, batas karakter, dan pilihan tidak valid).
+  - Standarisasi pesan kode status HTTP (401 Sesi Berakhir, 403 Akses Ditolak, 404 Data Tidak Ditemukan, 422 Validasi Data Belum Sesuai, 500 Kesalahan Server, dan Gangguan Jaringan).
+- **(BE)** Endpoint Akses Berkas Penyimpanan Publik:
+  - Mendaftarkan rute `Route::get('storage/{path}', ...)` pada `routes/api.php` untuk melayani berkas bukti fisik langsung dari disk penyimpanan `public`. Hal ini mengatasi kegagalan akses URL yang diawali `/api/storage/...`.
+
+### Changed
+- **(BE)** Optimalisasi Respons Unduhan Berkas Laporan:
+  - Mengubah metode unduhan `Storage::disk('public')->download(...)` menjadi `Storage::disk('public')->response(..., 'inline')` pada `LaporanController.php` agar berkas dapat langsung ditampilkan di tab baru browser dengan judul dan nama berkas unduhan resmi (`Laporan_{no_surat}.pdf`).
+- **(FE)** Penerapan Error Handling Terstandarisasi pada Modul Laporan:
+  - Mengintegrasikan modul `errorHandler.js` ke formulir pembuatan/pengeditan laporan (`LaporanCreate.jsx`), laporan publik mitra (`LaporanPublic.jsx`), dan daftar laporan (`Laporan.jsx`).
+
+### Fixed
+- **(BE)** Penyelarasan Rute Pembuatan PDF ke Jalur API:
+  - Memindahkan rute `generations/surat-tugas/{slug}/generate-pdf`, `generations/laporan/{slug}/generate-pdf`, dan `generations/rincian-biaya/{slug}/generate-pdf` dari `routes/web.php` ke `routes/api.php`.
+  - Memastikan middleware API (khususnya `DecodePayload`) berjalan sempurna saat preview/generate berkas dibuka lewat tab baru browser dengan parameter query `?token=...`, sehingga tidak lagi terjadi galat `Unauthenticated` maupun respon binary Blob JSON.
+
+---
+
 ## [1.9.1] - 2026-10-21
 
 ### Added
