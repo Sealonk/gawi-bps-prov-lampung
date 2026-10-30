@@ -3,6 +3,25 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.3] - 2026-10-31
+
+### Added
+- **(FE & BE)** Filter Segmentasi Status & Ringkasan Metrik Booking Rapat:
+  - Backend: Method `RapatBookingController@index` kini mengembalikan objek `summary` berisi jumlah data per status (`total`, `draf`, `menunggu_approval`, `disetujui`, `ditolak`, `dokumentasi`, `tindak_lanjut`, `selesai`) yang responsif terhadap filter satuan kerja, tahun, bulan, jenis rapat, tanggal, dan kata kunci pencarian.
+  - Frontend: Menambahkan Segmented Status Tabs / Filter Pills interaktif di atas tabel pada halaman `Booking.jsx` dengan lencana jumlah (badge count) dan warna tematik yang selaras dengan modul Permohonan & Laporan.
+- **(FE)** Modul Editor & Komponen Penampil Teks Kaya (Rich Text Format):
+  - Komponen `RichTextEditor.jsx`: Peningkatan serializer dan deserializer HTML dua arah berbasis Slate. Mendukung pemformatan teks tebal, miring, garis bawah, daftar poin (bullet list), daftar nomor (numbered list), dan perataan paragraf (align).
+  - Komponen `RichTextContent.jsx`: Penampil format HTML aman dan adaptif untuk tabel dan kartu informasi dengan styling tipografi otomatis (indentasi daftar poin/nomor konsisten) serta dukungan kompatibilitas balik terhadap teks biasa dan format Slate JSON lama.
+
+### Changed
+- **(FE)** Standarisasi Formulir Notulensi & Tindak Lanjut Rapat:
+  - Mengubah input Ringkasan Notulensi pada formulir Submit Dokumen Rapat (`BookingSubmit.jsx` Step 2) dari teks biasa menjadi `RichTextEditor`.
+  - Mengubah input Uraian Tindak Lanjut pada modal Tambah/Edit Tindak Lanjut (`BookingSubmit.jsx`) dan modal Edit Tindak Lanjut (`TindakLanjut.jsx`) menjadi `RichTextEditor`.
+  - Menyesuaikan penampil Ringkasan Notulensi dan Uraian Tindak Lanjut pada tabel Step 2, Step 3 (Review), Halaman Detail Booking (`BookingDetail.jsx`), serta Halaman Tindak Lanjut (`TindakLanjut.jsx`) menggunakan `RichTextContent` agar seluruh pemformatan teks tampil rapi dan responsif.
+  - Menghapus dropdown status berlebih pada toolbar Booking Rapat (`Booking.jsx`) karena telah digantikan oleh tab filter segmentasi status.
+
+---
+
 ## [1.9.2] - 2026-10-30
 
 ### Added

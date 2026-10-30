@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.3",
+    "date": "2026-10-31",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Filter Segmentasi Status & Ringkasan Metrik Booking Rapat: Backend menghitung metrik summary status (total, draf, menunggu_approval, disetujui, ditolak, dokumentasi, tindak_lanjut, selesai) dan Frontend Booking.jsx menampilkan pill tabs filter status interaktif dengan badge count yang selaras dengan modul Permohonan & Laporan." },
+      { "type": "added", "scope": "FE", "description": "Modul Editor & Penampil Teks Kaya (Rich Text Format): Komponen Slate RichTextEditor.jsx dengan serializer/deserializer HTML lengkap (bold, italic, underline, list, align) serta komponen RichTextContent.jsx untuk render HTML yang aman dan rapi di tabel maupun kartu." },
+      { "type": "changed", "scope": "FE", "description": "Standarisasi Formulir Notulensi & Tindak Lanjut Rapat: Input Ringkasan Notulensi dan Uraian Tindak Lanjut pada BookingSubmit.jsx dan TindakLanjut.jsx beralih menggunakan RichTextEditor, serta tabel dan ringkasan detail (BookingDetail.jsx) menampilkan format rich text menggunakan RichTextContent." }
+    ]
+  },
+  {
     "version": "1.9.2",
     "date": "2026-10-30",
     "changes": [
