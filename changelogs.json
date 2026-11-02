@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.9.4",
+    "date": "2026-11-02",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Hak Edit Laporan Berstatus Draft & Reject: Pengguna dengan peran Superadmin (*superadmin) maupun Admin (*admin) kini memiliki akses tombol edit (Pencil) pada daftar dan detail laporan berstatus Draft atau Reject." },
+      { "type": "added", "scope": "FE & BE", "description": "Pratinjau Dinamis Berkas Surat Tugas (E-TTD vs Draf): Halaman detail dan endpoint unduh surat tugas secara cerdas menampilkan/mengalirkan berkas PDF E-TTD yang sudah diunggah, atau fallback ke draf PDF yang di-generate jika berkas E-TTD belum tersedia." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Galat Autentikasi Pratinjau Surat Tugas: Memindahkan endpoint perjalanan-dinas/surat-tugas/{id}/download ke rute publik dan menyempurnakan DecodePayload sehingga navigasi window.open tab baru tidak lagi memicu pesan Unauthenticated." },
+      { "type": "fixed", "scope": "BE & FE", "description": "Pencegahan Pemotongan Tanda Koma pada Daftar Pejabat: Mengganti logika pemecahan koma dengan parseDaftarPejabat berbasis JSON array dan baris baru, memastikan nama bergelar dan jabatan dengan koma (contoh: Mujiono, S. Kom, Kepala Pusat Layanan Terpadu) tetap utuh dalam satu entri pada PDF, Word, dan antarmuka web." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan Render Teks Kaya & Tag HTML Mentah: Memastikan ringkasan hasil kegiatan dan agenda di LaporanDetail.jsx dan PDF laporan dirender sebagai elemen visual terformat tanpa memunculkan string tag HTML mentah." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Impor Class PerjadinPelaksana: Menambahkan import model PerjadinPelaksana pada LaporanController.php untuk menyelesaikan error Class not found saat simpan draft atau submit laporan." },
+      { "type": "fixed", "scope": "FE", "description": "Pembersihan Teks Ketua Tim Berlebih: Menghilangkan badge/teks kata Ketua atau (Ketua Tim) pada tabel pelaksana tugas di modul Surat Tugas dan Laporan." }
+    ]
+  },
+  {
     "version": "1.9.3",
     "date": "2026-10-31",
     "changes": [

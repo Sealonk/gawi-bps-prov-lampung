@@ -3,6 +3,34 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.4] - 2026-11-02
+
+### Added
+- **(FE & BE)** Pengecekan Hak Edit Laporan Perjalanan Dinas Berstatus Draft & Reject:
+  - Frontend: Pengguna dengan peran Superadmin (`*superadmin`) maupun Admin (`*admin`) kini dapat melihat tombol/ikon edit (`Pencil`) pada tabel daftar laporan (`Laporan.jsx`) dan halaman detail laporan (`LaporanDetail.jsx`) untuk laporan yang berstatus `Draft` atau `Reject`.
+  - Backend: Method `update` pada `LaporanController.php` menyelaraskan variabel `$isAdmin` untuk mencakup peran wildcard `*admin` dan `*superadmin`.
+- **(FE & BE)** Logika Cerdas Pratinjau Surat Tugas (E-TTD vs Draf Belum E-TTD):
+  - Backend: Endpoint `/perjalanan-dinas/surat-tugas/{id}/download` secara otomatis mengalirkan (*inline stream*) berkas PDF E-TTD jika sudah diunggah ke storage, atau melakukan fallback meng-generate draf PDF surat tugas jika belum diunggah.
+  - Frontend: Halaman detail surat tugas (`SuratTugasDetail.jsx`) secara dinamis menampilkan label tombol dan kartu status ("Lihat Surat Tugas (E-TTD)" & "Download File" jika sudah diunggah, atau lencana "Belum E-TTD" dengan keterangan draf jika belum diunggah).
+  - Backend Model: Menambahkan accessor `$appends = ['file_surat_tugas']` pada `PerjadinSuratTugas.php` yang memetakan kolom `file_path` untuk keseragaman integrasi frontend.
+
+### Fixed
+- **(BE)** Perbaikan Galat Autentikasi Unduh / Pratinjau Surat Tugas:
+  - Mengatasi pesan kesalahan `{"status":"error","message":"Unauthenticated. Please login to continue."}` saat membuka berkas surat tugas di tab baru via `window.open` dengan memindahkan rute `perjalanan-dinas/surat-tugas/{id}/download` ke rute publik serta memperbaiki middleware `DecodePayload` untuk query token.
+- **(BE & FE)** Integritas Data Daftar Pejabat yang Dikunjungi (Pencegahan Pemotongan Tanda Koma):
+  - Menggantikan logika pemecahan string berbasis tanda koma (`explode(',', ...)`) pada pembuatan dokumen PDF (mPDF) dan Word (OpenTBS) di `LaporanController.php` dengan fungsi `parseDaftarPejabat`.
+  - Gelar akademis dan nama jabatan yang mengandung tanda koma (misal: `Mujiono, S. Kom, Kepala Pusat Layanan Terpadu`) kini tetap utuh sebagai satu entri pejabat dan tidak lagi terpecah menjadi beberapa baris.
+  - Menyelaraskan parsing daftar pejabat pada `LaporanPublicController.php`, `LaporanDetail.jsx`, `LaporanCreate.jsx`, dan `LaporanPublic.jsx`.
+- **(FE & BE)** Tampilan Konten Teks Kaya (Rich Text) & Eliminasi Tag HTML Mentah:
+  - Memperbaiki parsing HTML pada ringkasan hasil kegiatan / agenda di `LaporanDetail.jsx`, `LaporanCreate.jsx`, dan `LaporanPublic.jsx` menggunakan `RichTextContent` sehingga tag HTML seperti `<p>`, `<strong>`, `<ul>`, `<ol>` tidak lagi tampil sebagai teks literal mentah.
+  - Memperbarui fungsi `slateToHtml` pada `LaporanController.php` dan CSS template PDF `laporan.blade.php` agar paragraf dan daftar terformat dengan rapi dan terjustifikasi saat digenerate menjadi PDF.
+- **(BE)** Perbaikan Impor Namespace Class PerjadinPelaksana:
+  - Menambahkan import `use App\Models\PerjadinPelaksana;` pada `LaporanController.php` untuk mengatasi error `Class "App\Http\Controllers\PerjalananDinas\PerjadinPelaksana" not found` saat submit atau simpan draft laporan perjalanan dinas.
+- **(FE)** Pembersihan Teks Penanda Ketua Tim:
+  - Menghapus label atau badge teks kata `(Ketua)` atau `(Ketua Tim)` yang berlebih pada daftar pelaksana di modul surat tugas dan laporan.
+
+---
+
 ## [1.9.3] - 2026-10-31
 
 ### Added
