@@ -3,6 +3,25 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.5] - 2026-11-09
+
+### Added
+- **(FE & BE)** Identitas Khusus Administrator pada Diskusi ("Mimin"):
+  - Frontend: Saat pengguna dengan peran Superadmin (`*superadmin`) atau Admin (`*admin`) membalas diskusi pada menu Pusat Informasi &rarr; Diskusi, kartu balasan cepat maupun modal balasan menampilkan teks "Membalas sebagai: Mimin" serta inisial avatar 'M'.
+  - Frontend: Pada daftar tanggapan/balasan dan detail diskusi, nama penulis dengan peran admin otomatis ditampilkan sebagai "Mimin" disertai lencana Admin.
+  - Backend: Accessor `author_name` pada model `Diskusi.php` mengembalikan nama "Mimin" bagi pemilik topik/balasan yang memiliki peran admin atau superadmin, dengan eager loading relasi `roles` pada `DiskusiController.php`.
+- **(FE & BE)** Hak Akses Edit dan Hapus bagi Pembuat Booking Rapat Berstatus Draf:
+  - Frontend: Penambahan helper `isBookingCreator` pada `Booking.jsx` dan `BookingDetail.jsx` (berdasarkan kecocokan NIP baru `pembuat_booking_nip_baru`, email `created_by_email`, atau ID pengguna). Jika status booking masih draf (`draf` / `draft`), pembuat booking diberikan tombol aksi Edit (pensil) dan Hapus (tempat sampah) pada tabel dan detail booking.
+  - Backend: Memperbarui otorisasi `canEditBooking` dan `canDeleteBooking` pada `RapatBookingController.php` untuk mengizinkan pembuat booking memperbarui dan menghapus data booking miliknya jika berstatus draf.
+
+### Fixed
+- **(BE)** Perbaikan Galat "Array to string conversion" pada Model Diskusi:
+  - Mengatasi galat `ErrorException: Array to string conversion` pada `Diskusi.php` saat memuat diskusi buatan pengguna biasa (non-admin). Masalah terjadi akibat casting langsung objek `Illuminate\Support\Collection` dari `$user->role_names` menggunakan `(array)`, yang mengekspos properti internal `$items`.
+  - Memperbaiki pembacaan koleksi menggunakan `$user->role_names->all()` serta menambahkan pengecekan keamanan `is_string($roleName)`.
+  - Menerapkan perlindungan pembacaan nama peran yang sama pada `RapatBookingController.php`.
+
+---
+
 ## [1.9.4] - 2026-11-02
 
 ### Added

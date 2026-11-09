@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.5",
+    "date": "2026-11-09",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Identitas Khusus Admin pada Diskusi ('Mimin'): Saat akun dengan role superadmin atau admin membalas diskusi pada menu Pusat Informasi -> Diskusi, nama otomatis ditampilkan sebagai 'Mimin' pada prompt/kartu balasan serta daftar tanggapan." },
+      { "type": "added", "scope": "FE & BE", "description": "Hak Edit & Hapus bagi Pembuat Booking Rapat Draft: Pada kolom aksi tabel booking rapat dan halaman detail, pembuat booking yang sah diberikan tombol aksi Edit (pensil) dan Hapus (tempat sampah) saat status booking masih berstatus draf." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Galat Array to string conversion pada Model Diskusi: Memperbaiki pembacaan koleksi role_names pada model Diskusi.php dan RapatBookingController.php agar terhindar dari galat konversi array-ke-string saat memproses pengguna non-admin." }
+    ]
+  },
+  {
     "version": "1.9.4",
     "date": "2026-11-02",
     "changes": [
