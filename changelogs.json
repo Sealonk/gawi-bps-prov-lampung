@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.9.6",
+    "date": "2026-11-10",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Modernisasi & Pembaruan Login SSO BPS (Keycloak OIDC): Migrasi SsoController ke alur native OpenID Connect dengan dukungan konfigurasi dinamis KEYCLOAK_URL, REALM, CLIENT_ID, CLIENT_SECRET, REDIRECT_URI, validasi state CSRF ganda (session & cache), pencocokan akun multi-level, penanganan error informatif pada Login.jsx, dan rute logout OIDC." }
+    ]
+  },
+  {
     "version": "1.9.5",
     "date": "2026-11-09",
     "changes": [

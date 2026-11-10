@@ -3,6 +3,20 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.9.6] - 2026-11-10
+
+### Added
+- **(BE & FE)** Modernisasi & Pembaruan Integrasi Login SSO BPS (Keycloak OIDC):
+  - Backend: Migrasi `SsoController.php` ke arsitektur OpenID Connect murni berbasis Laravel HTTP client, menggantikan package wrapper lama dan meniadakan dependensi pihak ketiga yang usang.
+  - Backend: Konfigurasi dinamis penuh pada `config/services.php` mendukung variabel environment resmi: `KEYCLOAK_URL` (`https://accounts.bps.go.id`), `REALM` (`pegawai`), `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`, dan `scope` (`openid profile email`), dengan kompatibilitas mundur ke variabel lawas.
+  - Backend: Pengamanan state CSRF tangguh dengan mekanisme verifikasi ganda (PHP Session + Laravel Cache store berjangka waktu 15 menit sekali pakai) untuk mencegah kegagalan sesi saat pengalihan peramban lintas domain.
+  - Backend: Pencocokan akun multi-level pada database GAWI berdasarkan email (case-insensitive), username, NIP baru, hingga data master pegawai.
+  - Backend: Penambahan rute RP-Initiated Logout (`api/auth/sso/logout` & `auth/sso/logout`) ke endpoint logout Keycloak.
+  - Frontend: Penyempurnaan tombol Login SSO pada `Login.jsx` dengan resolusi alamat backend yang adaptif dan penangkapan otomatis pesan error URL (`?error=...`) pada banner notifikasi login.
+  - Frontend: Peningkatan fleksibilitas `SsoCallback.jsx` dalam memproses token langsung dari backend redirect maupun pertukaran authorization code via API SPA.
+
+---
+
 ## [1.9.5] - 2026-11-09
 
 ### Added
