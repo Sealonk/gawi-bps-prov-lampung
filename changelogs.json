@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.10.0",
+    "date": "2026-11-17",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Entitas Baru Master Stakeholders: Modul pengelolaan data personil eksternal BPS di Provinsi Lampung, mencakup ASN Pemerintah Daerah (Provinsi, Kabupaten/Kota), Kepala Daerah / Pejabat Pemda, Forkopimda, instansi vertikal lain (Kemenkeu, BPK, Kepolisian, TNI, dll.), BUMN/BUMD, dan akademisi/universitas, lengkap dengan migrasi tabel stakeholders, model dengan UUID slug & scope search, CRUD controller, dan antarmuka Stakeholder.jsx." },
+      { "type": "added", "scope": "BE", "description": "Endpoint Federated Unified Personil Lookup (/api/master/lookup/personil): Endpoint terpadu yang menggabungkan pencarian data Pegawai BPS, Mitra, dan Stakeholder ke dalam satu format payload yang seragam untuk modul Rapat, Perjalanan Dinas, dan Notifikasi Keuangan." },
+      { "type": "added", "scope": "FE & BE", "description": "Kategori Mitra & Tahun Aktif SK: Penambahan kolom kategori_mitra (kepka / non_kepka) dan tahun aktif SK pada tabel mitras, dilengkapi filter cepat kategori dan tahun pada toolbar tabel data mitra (Mitra.jsx) serta formulir modal tambah/edit." },
+      { "type": "added", "scope": "FE & BE", "description": "Pencarian Eksternal Pegawai BPS & Auto-Register Satker: Modal Tambah Pegawai kini mendukung pencarian langsung ke API Pegawai BPS (Wawai/SIMPEG) via NIP Baru, NIP Lama, atau Email BPS dengan pratinjau kartu profil pegawai, serta otomatis mendaftarkan satuan kerja ke tabel satuan_kerjas jika pegawai berasal dari BPS luar Provinsi Lampung (BPS RI / BPS provinsi lain)." },
+      { "type": "added", "scope": "FE & BE", "description": "Alur Cepat Tambah Pengguna Pegawai BPS: Modal Tambah Pengguna kini menyediakan tab pencarian pegawai BPS (via nama, username, NIP lama, atau NIP baru) yang otomatis mengisi username, email BPS, satker, dan NIP akun pengguna, sehingga admin cukup memilih role yang diberikan." },
+      { "type": "changed", "scope": "FE", "description": "Dropdown Role Pengguna Multiple Selection: Mengganti puluhan checkbox role yang memanjang pada modal Pengguna.jsx dengan komponen dropdown multiple selection (MultiSelect.jsx) yang ringkas, modern, searchable, dan dilengkapi badge chips interaktif." },
+      { "type": "changed", "scope": "BE & FE", "description": "Sistem Backup & Restore Multi-JSON ZIP: Standardisasi pembuatan berkas cadangan database ke dalam format arsip .zip multi-file JSON per tabel bersama berkas manifest.json, proses restore dengan bypass foreign key checks (SET FOREIGN_KEY_CHECKS=0), serta dukungan unggah langsung file .zip cadangan pada modal restore." },
+      { "type": "changed", "scope": "FE & BE", "description": "Penyelarasan Kolom Email Pegawai: Penambahan kolom Email BPS (email_bps) dan Email Personal setelah kolom NIP pada tabel data pegawai, lengkap dengan fungsi pengurutan dan ekspor." },
+      { "type": "fixed", "scope": "BE & FE", "description": "Penyelesaian Masalah CORS & Popup pada Sinkronisasi Pegawai: Menyelaraskan alur sinkronisasi data pegawai Wawai menjadi proses server-to-server dari backend Laravel (PegawaiController::sync), meniadakan pemblokiran CORS browser dan mengatasi galat konflik SweetAlert2 popup." },
+      { "type": "added", "scope": "FE", "description": "Inisialisasi Antarmuka Menu BMN (Initial): Penambahan struktur menu bilah samping (Sidebar) dan kerangka antarmuka awal untuk modul Pengajuan BMN (/bmn/pengajuan) dan Monitoring Aset BMN (/bmn/monitoring). (Catatan: Modul BMN baru pada tahap initial / perancangan antarmuka awal dan belum diimplementasikan secara fungsional)." },
+      { "type": "added", "scope": "FE", "description": "Inisialisasi Antarmuka Menu Keuangan (Initial): Penambahan struktur menu bilah samping (Sidebar) dan kerangka antarmuka awal untuk modul Notifikasi Keuangan WhatsApp (/keuangan/notifikasi). (Catatan: Modul Keuangan baru pada tahap initial / perancangan antarmuka awal dan belum diimplementasikan secara fungsional)." }
+    ]
+  },
+  {
     "version": "1.9.6",
     "date": "2026-11-10",
     "changes": [

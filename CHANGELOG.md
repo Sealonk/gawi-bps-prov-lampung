@@ -3,6 +3,48 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.10.0] - 2026-11-17
+
+### Added
+- **(FE & BE)** Entitas Baru Master Stakeholders (ASN Pemda, Forkopimda, Vertikal, Akademisi):
+  - Backend: Migrasi tabel `stakeholders` untuk menampung personil eksternal BPS Provinsi Lampung (Pemerintah Daerah, Pejabat Daerah, Forkopimda, Instansi Vertikal seperti Kemenkeu/BPK/Kepolisian/TNI, BUMN/BUMD, dan Akademisi).
+  - Backend: Model `Stakeholder.php` dengan UUID slug dan scope search, serta `StakeholderController.php` mendukung operasi CRUD lengkap, filter tingkat daerah (`provinsi`, `kabupaten_kota`, `pusat_lainnya`), dan kategori instansi.
+  - Backend: Endpoint *Federated Unified Personil Lookup* (`/api/master/lookup/personil`) yang menyatukan pencarian Pegawai BPS, Mitra, dan Stakeholder dalam satu payload seragam untuk kebutuhan modul Rapat, Perjalanan Dinas, dan Notifikasi Keuangan.
+  - Frontend: Halaman antarmuka `Stakeholder.jsx` dengan tabel modern, filter tingkat daerah, modal form lengkap, service API `stakeholderService.js`, serta rute navigasi pada Sidebar dan `App.jsx`.
+- **(FE & BE)** Pengelolaan Kategori Mitra & Tahun Aktif SK:
+  - Backend: Penambahan kolom `kategori_mitra` (`kepka` / `non_kepka`) dan `tahun` aktif SK pada tabel `mitras`, serta dukungan filter dan sorting pada `MitraController.php`.
+  - Frontend: Penambahan filter cepat kategori dan tahun pada toolbar tabel `Mitra.jsx`, kolom tabel baru, serta input form modal tambah/edit.
+- **(FE & BE)** Pencarian Eksternal Pegawai BPS (Wawai/SIMPEG) & Auto-Register Satker:
+  - Frontend: Modal Tambah Pegawai pada `Pegawai.jsx` kini menyediakan mode pencarian langsung ke API Pegawai BPS via NIP Baru (18 digit), NIP Lama, atau Email BPS, lengkap dengan pratinjau kartu profil pegawai dan tombol tambah satu klik.
+  - Backend: Endpoint `GET /api/master/pegawai/search-external` bertindak sebagai proxy server-to-server yang aman dengan caching memori ringan.
+  - Backend: Endpoint `POST /api/master/pegawai/store-external` secara otomatis mendaftarkan satuan kerja ke tabel `satuan_kerjas` jika pegawai yang ditambahkan berasal dari luar Provinsi Lampung (BPS RI / Provinsi lain) guna mencegah kegagalan foreign key constraint.
+- **(FE & BE)** Alur Cepat Tambah Pengguna Pegawai BPS:
+  - Frontend: Modal Tambah Pengguna pada `Pengguna.jsx` menyediakan tab "Pegawai BPS" dengan autocomplete pencarian (nama, username, NIP lama, NIP baru) yang otomatis mengisi username, email BPS, satker, dan NIP akun pengguna, sehingga admin cukup memilih role yang diberikan.
+  - Frontend: Tab "Bukan Pegawai (Manual)" untuk pendaftaran pengguna manual non-BPS.
+  - Backend: Penambahan penyimpanan `pegawai_nip_baru` pada `UserController.php` (`store` dan `update`) untuk mengukuhkan relasi akun ke master pegawai.
+- **(FE)** Inisialisasi Antarmuka Menu BMN (Initial):
+  - Penambahan struktur menu bilah samping (Sidebar) dan kerangka antarmuka awal untuk modul Pengajuan BMN (`/bmn/pengajuan`) dan Monitoring Aset BMN (`/bmn/monitoring`).
+  - *(Catatan: Modul BMN baru pada tahap initial / perancangan antarmuka awal dan belum diimplementasikan secara fungsional).*
+- **(FE)** Inisialisasi Antarmuka Menu Keuangan (Initial):
+  - Penambahan struktur menu bilah samping (Sidebar) dan kerangka antarmuka awal untuk modul Notifikasi Keuangan WhatsApp (`/keuangan/notifikasi`).
+  - *(Catatan: Modul Keuangan baru pada tahap initial / perancangan antarmuka awal dan belum diimplementasikan secara fungsional).*
+
+### Changed
+- **(FE)** Komponen Dropdown Role Pengguna Multiple Selection:
+  - Mengganti puluhan checkbox role yang memanjang pada modal `Pengguna.jsx` dengan komponen dropdown multiple selection (`MultiSelect.jsx`) yang ringkas, modern, searchable, dan dilengkapi badge chips interaktif yang dapat dihapus.
+- **(BE & FE)** Transformasi Sistem Backup & Restore Database ke Format Multi-JSON ZIP:
+  - Backend: Standardisasi pembuatan berkas cadangan database ke dalam format arsip `.zip` multi-file JSON per tabel bersama berkas `manifest.json`.
+  - Backend: Proses restore dengan bypass foreign key checks (`SET FOREIGN_KEY_CHECKS=0`) untuk menjamin kelancaran pemulihan data relasional.
+  - Frontend: Penambahan fitur unggah langsung berkas `.zip` cadangan pada modal restore, visualisasi metadata jumlah tabel dan jumlah record, filter pencarian, dan paginasi terstruktur.
+- **(FE & BE)** Penambahan Kolom Email Pegawai:
+  - Penambahan kolom Email BPS (`email_bps`) dan Email Personal setelah kolom NIP pada tabel data pegawai, lengkap dengan fungsi pengurutan dan ekspor data.
+
+### Fixed
+- **(BE & FE)** Penyelesaian Masalah CORS & Popup pada Sinkronisasi Pegawai:
+  - Menyelaraskan alur sinkronisasi data pegawai Wawai menjadi proses server-to-server dari backend Laravel (`sync` di `PegawaiController.php`), meniadakan pemblokiran CORS browser dan mengatasi galat konflik SweetAlert2 popup.
+
+---
+
 ## [1.9.6] - 2026-11-10
 
 ### Added
