@@ -3,6 +3,25 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum Dirilis]
+
+### Added
+- **Aktivitas Pegawai**: Menggabungkan perjalanan dinas, rapat, dan kegiatan manual. Detail pegawai menyediakan QR, tautan publik, serta aksi unduh, salin, dan reset. QR dapat dicetak untuk beberapa pegawai terpilih.
+- **Notifikasi Keuangan**: Kategori dan template dinamis, notifikasi individu dan kolektif, serta rekap bulanan dari data impor yang memisahkan penghasilan, potongan, dan total bersih. Operator memicu pengiriman WhatsApp langsung dari frontend melalui Sadewa.
+- **Laporan Perjalanan Dinas**: Tautan publik dengan PIN enam digit, masa berlaku, dan tampilan alasan penolakan.
+- **Tema**: Pilihan spinner tiga warna, tiga titik, bar tiga warna, dan dadu berputar, dengan pratinjau dan penyimpanan per browser.
+
+### Changed
+- **Aktivitas Pegawai**: Panel filter terpisah dari tabel, dengan pencarian singkat, satuan kerja, dan rentang tanggal. Tata letak modal detail diperbarui, tombol detail serta tambah kegiatan per baris memakai ikon, dan cetak QR tersedia dari Aksi Lainnya.
+- **Navigasi**: Tombol Keluar di bagian bawah sidebar dihapus; menu profil tetap menyediakan aksi keluar.
+- **Cache frontend**: TanStack Query berbagi cache lookup satuan kerja, pengaturan aplikasi, roles, dan `FILTER_TAHUN` (10 menit); dashboard dan informasi aktif (2 menit); notifikasi (30 detik); serta daftar Aktivitas dan Permohonan Perjalanan Dinas (1 menit). Cache daftar mengikuti filter dan halaman, diinvalidasi setelah perubahan terkait, dan dipisahkan menurut sesi.
+- **Backend Aktivitas**: Query perjalanan dinas dan peserta rapat menggunakan join dengan kolom terpilih.
+
+### Fixed
+- **Notifikasi Keuangan**: Daftar kategori menangani respons non-array dan rute CRUD kategori memakai metode controller yang sesuai.
+- **Frontend**: Preferensi animasi digunakan oleh pemuat halaman bersama. Teks pencarian Aktivitas terlihat pada tema terang dan gelap, dan `leftIcon` tidak lagi diteruskan ke elemen DOM.
+- **Lookup Satuan Kerja**: Filter menampilkan pesan ketika lookup gagal tanpa tombol muat ulang. Aturan origin pengembangan dipisahkan dari produksi melalui `APP_ENV=local`.
+
 ## [1.10.0] - 2026-11-17
 
 ### Added

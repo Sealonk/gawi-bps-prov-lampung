@@ -47,6 +47,14 @@ gawi-app/
 
 ## Perubahan Terbaru
 
+- **Aktivitas Pegawai**: Daftar aktivitas dengan pencarian nama/NIP, filter satuan kerja dan rentang tanggal, kegiatan manual, serta tautan publik dan cetak QR untuk pegawai terpilih.
+- **Keuangan → Notifikasi**: Kategori dan template dinamis, pengiriman WhatsApp individu atau kolektif yang dipicu operator lewat Sadewa dari browser, serta rekap bulanan dari data impor.
+- **Perjalanan Dinas**: Tautan publik laporan dengan PIN enam digit, masa berlaku, dan tampilan alasan penolakan.
+- **Pengaturan → Tema**: Pilihan animasi pemuatan halaman (spinner, titik, bar, atau dadu) disimpan per browser. Aksi keluar tetap tersedia di menu profil.
+- **Cache frontend**: TanStack Query mengurangi permintaan API berulang untuk lookup, pengaturan, dashboard, notifikasi, dan daftar berfilter. Cache sesi dibersihkan saat logout atau berganti akun.
+
+Rincian perubahan tersedia di [Changelog](CHANGELOG.md).
+
 - **Modernisasi Integrasi Login SSO BPS (Keycloak OIDC) (v1.9.6)**: Migrasi alur autentikasi SSO ke standar OpenID Connect murni berbasis Laravel HTTP client tanpa dependensi wrapper usang. Mendukung konfigurasi dinamis via `.env` (`KEYCLOAK_URL`, `REALM`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`), validasi CSRF state ganda (session & cache store), resolusi pencocokan akun multi-level (email, username, NIP), dan penanganan error komunikatif pada halaman login.
 - **Identitas Khusus Admin pada Diskusi ("Mimin") & Hak Edit/Hapus Booking Draft bagi Pembuat (v1.9.5)**: Pada menu Pusat Informasi &rarr; Diskusi, pengguna dengan peran Admin atau Superadmin otomatis memiliki nama samaran resmi "Mimin" pada kotak balasan cepat, modal balasan, serta daftar tanggapan. Pada tabel Booking Rapat dan halaman detail, pembuat booking yang sah kini memiliki tombol aksi Edit dan Hapus saat status booking masih berstatus Draf. Menyelesaikan galat *Array to string conversion* pada model Diskusi saat memproses pengguna non-admin.
 - **Pencegahan Pemotongan Koma pada Daftar Pejabat & Pemformatan Rich Text Laporan (v1.9.4)**: Menggantikan pemecahan string berbasis tanda koma dengan fungsi `parseDaftarPejabat` berbasis JSON/baris baru sehingga nama pejabat dengan gelar dan jabatan (seperti `Mujiono, S. Kom, Kepala Pusat Layanan Terpadu`) tetap utuh dalam satu nomor urut pada PDF (mPDF), Word (OpenTBS), dan antarmuka web. Memperbaiki render HTML agenda/ringkasan kegiatan agar tag HTML terformat rapi dan tidak muncul mentah di halaman review detail maupun dokumen cetak PDF.
