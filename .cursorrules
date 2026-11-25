@@ -1,0 +1,50 @@
+# ATURAN PENGEMBANGAN GAWI APP (CURSOR RULES / AGENT RULES)
+
+Anda bekerja di repositori **GAWI App** (BPS Provinsi Lampung).
+
+## MANDAT WAJIB SEBELUM CODING:
+Sebelum menulis kode baru, merefaktor, atau mengedit modul apapun di frontend maupun backend:
+1. **Wajib membaca dan merujuk ke:** `docs/standards/CODING_STANDARDS.md`.
+2. **Standar Caching Frontend (TanStack Query):**
+   - Data bervolume besar (master data, tabel paginasi, kalender, histori) **wajib di-cache terlebih dahulu** menggunakan TanStack Query (`useQuery`) agar tidak membebani server dan browser.
+   - Atur `staleTime` dan `gcTime` dengan tepat, serta lakukan invalidasi cache (`queryClient.invalidateQueries`) setelah operasi *mutation* (create/update/delete).
+3. **Standar Optimasi Query Backend (Laravel):**
+   - Query ke database **wajib cepat dan efisien**:
+     - Atasi N+1 problem dengan *Eager Loading* terarah (`with(['relation:id,foreign_key,nama'])`).
+     - Selalu pilih kolom spesifik (`select(['id', 'kolom', ...])`), hindari `select *`.
+     - Gunakan `chunkById()` atau `cursor()` pada pemrosesan/ekspor data masal agar hemat memori.
+     - Lakukan kalkulasi/agregasi (`count()`, `exists()`, `sum()`) langsung di level database SQL.
+     - Gunakan `Cache::remember()` untuk data referensi statis.
+4. **Standar Transaksi Database (`DB::transaction`):**
+   - Setiap operasi yang memodifikasi lebih dari 1 tabel wajib dibungkus `DB::transaction`.
+5. **Standar Keamanan (Security):**
+   - Wajib gunakan `$request->validated()` dari Form Request (larang `Model::create($request->all())`).
+   - Validasi ketat upload file (MIME type, ekstensi, batas ukuran, UUID filename).
+   - Enkripsi payload data sensitif dengan `encodePayload`.
+   - Proteksi route dengan RBAC Spatie (backend) dan `RoleRoute` / `canAccess` (frontend).
+6. **Standar Bahasa Komentar & Pesan Error:**
+   - Gunakan **Bahasa Indonesia** pada setiap komentar kode, dokumentasi fungsi (JSDoc/DocBlock), dan pesan error/validasi sistem bagi pengguna.
+   - Istilah teknis Bahasa Inggris diizinkan jika ambigu saat diterjemahkan (misal: *payload, debounce, middleware, hook, rollback, guard clauses*).
+7. **Standar Penamaan (Naming Conventions):**
+   - PascalCase untuk Controller, Service, Request, Model, Komponen UI.
+   - camelCase untuk Custom Hooks (`use...`), functions, methods, variables.
+   - UPPER_SNAKE_CASE untuk konstanta/konfigurasi.
+   - `plural_snake_case` untuk tabel dan natural key `satuan_kerja_kode`.
+8. **Format Respons API Seragam:**
+   - Sukses: `{ "status": "success", "message": "...", "data": ... }`.
+   - Gagal/Validasi: `{ "status": "error", "message": "...", "errors": { ... } }` dengan HTTP status code yang tepat.
+9. **Kaidah Refactoring (Refactoring Guru):**
+   - Composing Methods, Moving Features between Objects, Organizing Data, Simplifying Conditional Expressions (Guard Clauses / Early Return), Simplifying Method Calls, Dealing with Generalization.
+10. **Batas Baris Kode (100 - 300 Baris):**
+    - File kustom aplikasi dibatasi 100-300 baris.
+    - Frontend: Pecah halaman ke `index.jsx`, `hooks/useFitur.js`, sub-komponen tabel dan modal.
+    - Backend: Thin Controller (80-150 baris), Form Request validation terpisah, dan Service Layer.
+11. **Standar UI/UX:**
+    - Seluruh Modal **wajib** memiliki animasi transisi dari bawah ke tengah (`animate-modal-slide-up`).
+    - Seluruh Button **wajib** memiliki ikon (`leftIcon` atau `rightIcon`).
+    - Halaman wajib mengadopsi struktur terpadu: `PageHeader` + `Breadcrumb` + CTA action buttons.
+    - Formulir wajib menggunakan komponen terstandarisasi (`Input`, `Select`, `SearchableSelect`, `AsyncSearchableSelect`, `FileUpload`) dengan tanda bintang merah wajib dan validasi Bahasa Indonesia.
+    - Tabel data wajib memakai `TableToolbar` (debounced search + filters), badge status seragam, dan `Pagination`.
+12. **Template Acuan & Dokumentasi:**
+    - Rujuk template siap pakai di folder `docs/templates/frontend/` dan `docs/templates/backend/`.
+    - Rujuk PRD di `docs/prd.md`.
