@@ -3,6 +3,46 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.12.0] - 2026-11-26
+
+### Added
+- **(FE & BE)** Statistik & Filter Pill Tabs pada Aktivitas Pegawai:
+  - Backend: `AktivitasController::index()` menghitung `summary` lintas seluruh pegawai sesuai filter aktif (`total`, `ada_aktivitas`, `tanpa_aktivitas`, `perjalanan_dinas`, `penugasan`, `rapat`, `kegiatan`) serta mendukung parameter `status_aktivitas`, dilengkapi pengujian di `AktivitasTest`.
+  - Frontend: Komponen `AktivitasStatsTabs.jsx` untuk mendeteksi pegawai **Tanpa Aktivitas** maupun memfilter per jenis aktivitas, serta Export Excel (`exportAktivitasExcel.js`) yang menghormati filter aktif.
+- **(FE)** Download QR Code Aktivitas (PDF & PNG):
+  - Utilitas `downloadAktivitasQr.js` untuk mengunduh kartu QR pegawai sebagai **PDF A4 multi-halaman** (3×4 kartu/halaman) maupun **gambar PNG** resolusi tinggi (massal & satuan per kartu), menggantikan alur auto-print browser.
+- **(FE & BE)** Peserta Rapat 3 Kategori (`Organik`, `Stakeholder`, `Mitra`) & Simpan Cepat ke Master:
+  - Backend: Migrasi `2026_11_26_100002_update_rapat_booking_pesertas_for_stakeholder.php` mengubah kolom `kategori` menjadi `VARCHAR(30)` agar mendukung `stakeholder` serta melepas FK `nip_baru -> pegawais` agar NIK non-pegawai aman tersimpan.
+  - Frontend: `Step2PesertaModal.jsx` & `useStep2Peserta.js` mendukung kategori `Organik (BPS)`, `Stakeholder`, dan `Mitra`, input manual bagi peserta yang belum terdaftar di database, serta checkbox opsional **Sekalian simpan ke Master Stakeholder / Mitra**.
+- **(FE)** Tab Daftar Rapat Selesai & Belum Selesai pada Monitoring → Statistik Rapat:
+  - `MonitoringTable.jsx` & `useRapatMonitoring.js` menampilkan tab pill `Daftar Rapat (Selesai)` dan `Daftar Rapat (Belum Selesai)` lengkap dengan badge jumlah, kolom Status berwarna, dan filter Bulan/Tahun yang selaras dengan grafik.
+- **(FE & BE)** Master Data Enhancements & Foto Profil Pegawai:
+  - Backend: Migrasi `2026_11_25_100002_add_foto_url_to_pegawais_table.php` & `2026_11_25_100003_add_created_by_to_mitras_and_stakeholders.php`, `BpsKeycloakPegawaiService.php` (OAuth2 `client_credentials` pencarian pegawai BPS via username/email/NIP dengan fallback Wawai), proxy avatar HTTPS `GET /api/pegawai/{nipBaru}/foto`, endpoint pindah Mitra → Stakeholder (`POST /api/master/mitra/{id}/move-to-stakeholder`), serta Feature Test `MasterDataEnhancementTest`.
+  - Frontend: Foto profil pegawai pada `Header.jsx` & `ProfilAkunSection.jsx`, modal `MoveToStakeholderModal.jsx`, input kode satker luar Lampung (`__LAINNYA__`) di `Pegawai.jsx`, serta hak tambah/edit/hapus milik sendiri bagi operator pada `Mitra.jsx` dan `Stakeholder.jsx`.
+- **(FE & BE)** Opsi Checkbox `Masuk DPR` pada Rincian Biaya Perjalanan Dinas:
+  - Backend: Migrasi `2026_11_26_100001_add_is_dpr_to_perjadin_rincian_biayas_table.php`, penyesuaian `RincianBiayaController`, `RincianBiayaService`, `RincianBiayaPdfService`, dan template `rincian_biaya.blade.php` sehingga halaman Daftar Pengeluaran Riil (DPR) hanya memuat item `Penginapan 30%` dan item Transport/E-Toll yang dicentang `is_dpr`.
+  - Frontend: Checkbox `Masuk DPR` pada `RincianBiayaItemsTable.jsx` dan `RincianBiayaDetail.jsx` khusus untuk kewenangan admin/operator.
+
+### Changed
+- **(FE)** Formulir Booking Rapat Satu Halaman (`BookingFormSinglePage.jsx`):
+  - `BookingCreate.jsx` dan `BookingEdit.jsx` diubah dari wizard 4 langkah menjadi formulir satu halaman terstruktur (Informasi Umum & Jadwal, Petugas & Peserta, Konsumsi & Catatan).
+- **(FE)** Label Surat Tugas Tanpa Pembebanan pada Aktivitas Pegawai:
+  - `AktivitasList.jsx` dan `exportAktivitasExcel.js` menampilkan **`Penugasan`** untuk surat tugas tanpa pembebanan dan **`Perjalanan Dinas`** untuk surat tugas dengan pembebanan.
+- **(BE)** Lokasi Font Surat Tugas ke `backend/public/fonts/`:
+  - `SuratTugasController.php` & `SuratTugasDocumentService.php` membaca font `.ttf` dari `public/fonts` (di luar `storage/`) dengan fallback aman ke `dejavuserif`.
+- **(FE)** Pembersihan Tombol Detail & Tabel Pegawai:
+  - Menghapus 3 tombol redundan pada `SuratTugasDetail.jsx` dan tombol cetak atas pada `LaporanDetail.jsx`; menyembunyikan email non-BPS pada tabel `Pegawai.jsx`.
+- **(Repo)** Menambahkan `*.zip` ke `.gitignore` pada root, `backend/`, `frontend/`, dan `uploader/`.
+
+### Fixed
+- **(FE & BE)** Cek Ketersediaan Booking Rapat: Memperbaiki ketidaksesuaian parameter `month`/`year` vs `bulan`/`tahun` di `Step1.jsx` dan `RapatBookingController::index()` agar jadwal yang tampil sesuai bulan & tahun terpilih.
+- **(FE)** Modal Bulk Role (`MultiSelect.jsx` via `createPortal` & `BulkRoleModal.jsx`): Menghilangkan *double scrollbar* pada dropdown role di dalam modal.
+- **(FE)** Kalender Monitoring Perjalanan Dinas (`KalenderGrid.jsx`): Memulihkan tampilan multi-color spanning bar tanpa scrollbar di dalam sel tanggal.
+- **(FE)** Matriks Detail Modal (`MatriksDetailModal.jsx`): Menambahkan pemisah koma (`', '`) antar nama pelaksana.
+- **(BE)** Role Scoping Aktivitas (`AktivitasController.php` & `config/roles.php`): Memastikan `aktivitas-operator` hanya melihat aktivitas dirinya sendiri, `aktivitas-kepala` & `aktivitas-admin` melihat satu satker, dan `aktivitas-superadmin` melihat semua satker, dengan default rentang tanggal awal bulan s/d hari ini.
+
+---
+
 ## [1.11.0] - 2026-11-25
 
 ### Added

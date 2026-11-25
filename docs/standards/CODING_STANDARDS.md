@@ -452,3 +452,25 @@ Untuk mempermudah pengembang baru maupun existing mengikuti seluruh kaidah di at
   - `StandardController.php` (Thin Controller dengan Dependency Injection Service)
   - `StandardService.php` (Service layer dengan DB Transactions & exception handling)
   - `StandardRequest.php` (Form Request validation terpisah)
+
+---
+
+## 14. Standar Tambahan Arsitektur, UI, & Penyimpanan Berkas (`v1.12.0`)
+
+1. **Formulir Satu Halaman Terstruktur (Single-Page Sectioned Form):**
+   - Untuk halaman Tambah/Edit data (seperti Booking Rapat), **utamakan formulir satu halaman yang dibagi dalam kartu-kartu bagian bernomor** (contoh: `BookingFormSinglePage.jsx`) dibandingkan wizard multi-step, kecuali alur benar-benar membutuhkan verifikasi bertahap antar-langkah.
+   - Sediakan validasi sisi klien dengan pesan Bahasa Indonesia yang jelas sebelum memanggil API.
+2. **Baris Pill Statistik & Filter Cepat (Summary Pill Tabs):**
+   - Halaman monitoring dan rekapitulasi yang membutuhkan pemantauan status/kategori (seperti Aktivitas Pegawai & Statistik Rapat) menggunakan baris tombol pill `rounded-full` dengan ikon dan badge jumlah di bagian atas card (`AktivitasStatsTabs.jsx`, `MonitoringTable.jsx`).
+   - Perhitungan angka `summary` dilakukan di backend lintas seluruh dataset sesuai filter aktif (bukan hanya menghitung halaman paginasi saat ini).
+3. **Dropdown di Dalam Modal Menggunakan React Portal (`createPortal`):**
+   - Komponen dropdown/multi-select yang berada di dalam Modal wajib merender daftar opsinya menggunakan `createPortal(..., document.body)` dengan posisi `fixed` (contoh: `MultiSelect.jsx`) agar tidak terpotong `overflow-hidden` atau memunculkan *double scrollbar*.
+4. **Penyimpanan Aset Statis & Font di Luar `storage/`:**
+   - Berkas statis aplikasi seperti font PDF (`.ttf`) wajib disimpan di `backend/public/fonts/` (sejajar dengan `storage/`, bukan di dalam `storage/app/public`) agar aman dari pembersihan/reset storage, serta wajib memiliki fallback font bawaan (misal `dejavuserif`) agar tidak menyebabkan HTTP 500.
+5. **Microservice Penyimpanan Berkas (`uploader/`) & Kebijakan `.gitignore`:**
+   - Unggahan berkas terpusat melalui `UploaderStorageService` + `FileProxyController` (layanan FastAPI di `uploader/`), dengan batas ukuran ketat (500 KB gambar, 1 MB PDF).
+   - File arsip `*.zip` wajib diabaikan di `.gitignore` (root, `backend`, `frontend`, `uploader`) agar berkas backup/ekspor tidak pernah ikut ter-commit.
+6. **Visibilitas Data Aktif & Kepemilikan Data Operator (`created_by`):**
+   - Pada Master Data (Pegawai, Mitra, Stakeholder), role operator/non-admin hanya menampilkan data berstatus aktif (`status = true`).
+   - Untuk data yang boleh dibuat operator (Mitra & Stakeholder), simpan `created_by` (email pembuat) sehingga operator hanya dapat mengubah/menghapus data yang ia buat sendiri, sedangkan admin/superadmin dapat mengelola seluruh data sesuai cakupan satkernya.
+

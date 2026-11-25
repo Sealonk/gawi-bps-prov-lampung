@@ -1,4 +1,4 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.11.0`)
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.12.0`)
 
 Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 
@@ -39,10 +39,10 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 | Modul | Deskripsi |
 |-------|-----------|
 | **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
-| **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
-| **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan (internal & publik ber-PIN 6 digit), Rincian Biaya, Monitoring, Rekapitulasi |
-| **Aktivitas Pegawai** | Rekap lintas modul (Perjadin, Rapat, kegiatan manual), halaman publik QR Code, direktori pegawai, dan cetak QR massal |
-| **Rapat** | Booking ruangan (multi-hari), Approval workflow, Dokumentasi, Tindak Lanjut, Monitoring kalender, Rekapitulasi |
+| **Master Data** | Pegawai (Keycloak/Wawai + foto profil), Satuan Kerja, Tim Kerja, Mitra (pindah ke Stakeholder), Stakeholder, Pengguna (bulk role), Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
+| **Perjalanan Dinas** | Permohonan, Surat Tugas (font `public/fonts`), Laporan (internal & publik ber-PIN 6 digit), Rincian Biaya (opsi DPR manual), Monitoring, Rekapitulasi |
+| **Aktivitas Pegawai** | Rekap lintas modul (Perjalanan Dinas, Penugasan, Rapat, kegiatan manual), statistik pill tabs (Ada/Tanpa Aktivitas), Export Excel, halaman publik QR Code, dan Download QR (PDF/PNG) |
+| **Rapat** | Booking ruangan satu halaman (multi-hari, peserta Organik/Stakeholder/Mitra + simpan cepat ke Master), Approval workflow, Dokumentasi, Tindak Lanjut, Statistik (tab Selesai & Belum Selesai), Kalender, Rekapitulasi |
 | **Keuangan** | Notifikasi Keuangan WhatsApp via Sadewa (kategori/template dinamis, individu/kolektif, rekap bulanan impor) |
 | **Arsip** | Pengelolaan arsip dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring sebaran arsip |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
@@ -66,7 +66,14 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 - **Dokumentasi Relation Key**: `panduans.user_email`, `diskusis.user_email`, dan `diskusi_votes.user_email` mereferensikan `users.email` (bukan `users.id`).
 - **Import/Export**: Seluruh master data dan modul utama (Permohonan, Surat Tugas) mendukung import/export Excel. Import Permohonan dan Surat Tugas hanya dapat dilakukan oleh superadmin.
 
-## Perubahan Terbaru (`v1.11.0` — 25 November 2026)
+## Perubahan Terbaru (`v1.12.0` — 26 November 2026)
+
+- **Aktivitas Pegawai: Statistik Pill Tabs, Label Penugasan, Export Excel, & Download QR PDF/PNG (v1.12.0)**: Penambahan baris pill statistik & filter cepat (`Semua`, `Ada Aktivitas`, `Tanpa Aktivitas`, `Perjalanan Dinas`, `Penugasan`, `Rapat`, `Kegiatan`), perubahan label surat tugas tanpa pembebanan menjadi `Penugasan`, Export Excel mengikuti filter aktif, serta penggantian `Cetak QR` menjadi `Download QR` (PDF A4 multi-halaman & PNG resolusi tinggi).
+- **Booking & Statistik Rapat v2 (v1.12.0)**: Formulir Tambah/Edit Booking Rapat diubah dari wizard 4 langkah menjadi formulir satu halaman terstruktur (`BookingFormSinglePage`), perbaikan filter bulan/tahun Cek Ketersediaan, dukungan peserta 3 kategori (`Organik`, `Stakeholder`, `Mitra`) dengan input manual + opsi simpan cepat ke Master Data, serta tab `Daftar Rapat (Selesai)` dan `Daftar Rapat (Belum Selesai)` pada Statistik Rapat.
+- **Penyempurnaan Master Data & Foto Profil Pegawai (v1.12.0)**: Filter otomatis data aktif untuk role operator pada Pegawai/Mitra/Stakeholder, hak tambah/edit/hapus milik sendiri (`created_by`) bagi operator pada Mitra & Stakeholder, fitur pindah data Mitra ke Stakeholder, pencarian pegawai eksternal via API Keycloak BPS + satker luar Lampung, proxy foto profil pegawai dari Wawai, serta penyembunyian email non-BPS pada tabel Pegawai.
+- **Perjalanan Dinas, Rincian Biaya DPR, & Font Surat Tugas (v1.12.0)**: Opsi checkbox `Masuk DPR` (khusus admin/operator) pada item Transport & E-Toll di Rincian Biaya, pemindahan font Surat Tugas ke `backend/public/fonts/` dengan fallback aman, pembersihan tombol redundan pada Detail Surat Tugas & Detail Laporan, perbaikan pemisah koma pada detail Matriks, serta penambahan `*.zip` ke `.gitignore` seluruh repositori.
+
+### Sebelumnya (`v1.11.0` — 25 November 2026)
 
 - **Konfigurasi Role Terpusat (Centralized RBAC) (v1.11.0)**: Seluruh hak akses role di frontend (72 file) dan backend (24 file) dimigrasikan 100% ke `frontend/src/constants/roles.js` dan `backend/config/roles.php` + `App\Support\RoleGroups` tanpa hardcoded role tersisa, serta ditetapkan di `CODING_STANDARDS.md`.
 - **Aktivitas Pegawai & Halaman Publik QR Code (v1.11.0)**: Daftar aktivitas lintas modul (perjalanan dinas, rapat, kegiatan manual) dengan pencarian *debounce*, filter satuan kerja (`SearchableSelect`), rentang tanggal, halaman publik QR mobile-first, direktori pegawai, cetak QR massal/terpilih, dan Feature Test.

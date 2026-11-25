@@ -13,3 +13,6 @@ ENV/
 # File storage lokal (hanya simpan .gitkeep)
 storage/*
 !storage/.gitkeep
+
+# Arsip ZIP
+*.zip

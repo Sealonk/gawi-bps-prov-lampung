@@ -113,3 +113,6 @@ docs/input/*.json
 docs/output/*.csv
 .env
 *.csv
+
+# Arsip ZIP (backup / export)
+*.zip
