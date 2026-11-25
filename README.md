@@ -8,6 +8,7 @@ Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan
 gawi-app/
 ├── backend/          # Laravel API (PHP 8.2+)
 ├── frontend/         # React + Vite (JavaScript)
+├── uploader/         # Python FastAPI File Storage Microservice (cPanel /storage)
 ├── docs/             # Documentation
 │   ├── standards/    # Standar penulisan kode (aturan 100-300 baris, komentar)
 │   ├── templates/    # Template modular halaman, modal, tabel, service & controller

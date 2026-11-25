@@ -231,3 +231,46 @@ def test_subpath_root_path_urls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
         assert data["download_url"].startswith("/storage/api/v1/files/download?path=")
 
     get_settings.cache_clear()
+
+
+def test_backup_and_restore_zip(client: TestClient) -> None:
+    """Memastikan endpoint backup ZIP dan restore ZIP bekerja utuh."""
+    # Upload 1 file PDF
+    up = client.post(
+        "/api/v1/files/upload",
+        headers=AUTH_HEADERS,
+        data={
+            "fitur": "penugasan/surat-tugas",
+            "kode_satker": "6300",
+            "tahun": "2026",
+            "nama_file": "backup-test.pdf",
+        },
+        files={"file": ("backup-test.pdf", SAMPLE_PDF, "application/pdf")},
+    )
+    assert up.status_code == 201
+    saved_path = up.json()["data"]["path"]
+
+    # Backup ZIP
+    backup_resp = client.get("/api/v1/files/backup", headers=AUTH_HEADERS)
+    assert backup_resp.status_code == 200
+    zip_bytes = backup_resp.content
+    assert len(zip_bytes) > 0
+
+    # Hapus file asli
+    del_resp = client.delete("/api/v1/files", headers=AUTH_HEADERS, params={"path": saved_path})
+    assert del_resp.status_code == 200
+    assert client.get("/api/v1/files/read", headers=AUTH_HEADERS, params={"path": saved_path}).status_code == 404
+
+    # Restore dari ZIP backup
+    restore_resp = client.post(
+        "/api/v1/files/restore",
+        headers=AUTH_HEADERS,
+        files={"file": ("backup.zip", zip_bytes, "application/zip")},
+    )
+    assert restore_resp.status_code == 200
+    assert restore_resp.json()["data"]["restored_files"] == 1
+
+    # Pastikan file bisa dibaca lagi setelah restore
+    read_after = client.get("/api/v1/files/read", headers=AUTH_HEADERS, params={"path": saved_path})
+    assert read_after.status_code == 200
+    assert read_after.content == SAMPLE_PDF

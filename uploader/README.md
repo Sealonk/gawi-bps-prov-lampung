@@ -93,7 +93,51 @@ curl -OJ -H "X-API-Token: gawi-dev-secret-token-ubah-di-production" \
    CORS_ORIGINS=https://gawi.web.bps.go.id
    ```
 4. Klik **Run Pip Install** pada `requirements.txt` (atau masuk virtualenv via Terminal cPanel lalu `pip install -r requirements.txt`), lalu klik **Restart**.
-5. Uji endpoint kesehatan di browser: `https://gawi.web.bps.go.id/storage/health`.
+5. **Konfigurasi `public_html/.htaccess`** (agar `/storage` dan `/api` tidak tertangkap oleh SPA fallback React):
+   ```apache
+   <IfModule mod_rewrite.c>
+     RewriteEngine On
+     RewriteBase /
+
+     # 1. Kecualikan /api (Laravel) dan /storage (Python Uploader) dari React SPA
+     RewriteCond %{REQUEST_URI} ^/(api|storage)(/|$) [NC]
+     RewriteRule ^ - [L]
+
+     # 2. Jika file di /assets/ memang tidak ada, kembalikan 404 (jangan ke index.html)
+     RewriteCond %{REQUEST_FILENAME} !-f
+     RewriteCond %{REQUEST_URI} ^/assets/ [NC]
+     RewriteRule ^ - [R=404,L]
+
+     # 3. SPA fallback untuk React
+     RewriteCond %{REQUEST_FILENAME} !-f
+     RewriteCond %{REQUEST_FILENAME} !-d
+     RewriteRule ^ /index.html [L]
+   </IfModule>
+
+   # Jangan cache index.html agar selalu ambil hash JS terbaru setelah deploy
+   <IfModule mod_headers.c>
+     <FilesMatch "^index\.html$">
+       Header set Cache-Control "no-cache, no-store, must-revalidate"
+       Header set Pragma "no-cache"
+       Header set Expires "0"
+     </FilesMatch>
+   </IfModule>
+
+   # php -- BEGIN cPanel-generated handler, do not edit
+   <IfModule mime_module>
+     AddHandler application/x-httpd-alt-php83 .php .php8 .phtml
+   </IfModule>
+   # php -- END cPanel-generated handler, do not edit
+   ```
+6. Uji endpoint kesehatan di browser: `https://gawi.web.bps.go.id/storage/health`.
+7. **Aktifkan di Backend Laravel (`backend/.env`):**
+   ```env
+   UPLOADER_ENABLED=true
+   UPLOADER_BASE_URL=https://gawi.web.bps.go.id/storage
+   UPLOADER_API_TOKEN=<token-sama-dengan-API_TOKENS-di-uploader>
+   UPLOADER_TIMEOUT=30
+   ```
+   Lalu jalankan `php artisan config:clear` di backend.
 
 ## Menjalankan Pengujian
 

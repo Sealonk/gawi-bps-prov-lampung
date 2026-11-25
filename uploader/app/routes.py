@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import mimetypes
+import tempfile
+import zipfile
+from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 
 from app.auth import verify_api_token
@@ -177,3 +180,80 @@ async def delete_file(
         "data": {"path": path.replace("\\", "/").lstrip("/")},
         "errors": None,
     }
+
+
+@router.get("/api/v1/files/backup", tags=["Backup"])
+async def backup_storage_zip(
+    background_tasks: BackgroundTasks,
+    _: str = Depends(verify_api_token),
+    settings: Settings = Depends(get_settings),
+) -> FileResponse:
+    """Mengemas seluruh berkas pada STORAGE_ROOT ke dalam arsip ZIP untuk keperluan backup."""
+    storage_root = settings.storage_root.resolve()
+    storage_root.mkdir(parents=True, exist_ok=True)
+
+    tmp = tempfile.NamedTemporaryFile(prefix="gawi-storage-backup-", suffix=".zip", delete=False)
+    tmp_path = Path(tmp.name)
+    tmp.close()
+
+    with zipfile.ZipFile(tmp_path, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for file_path in storage_root.rglob("*"):
+            if not file_path.is_file() or file_path.name in {".gitkeep", ".gitignore"}:
+                continue
+            rel = file_path.relative_to(storage_root).as_posix()
+            zf.write(file_path, arcname=rel)
+
+    background_tasks.add_task(tmp_path.unlink, True)
+    return FileResponse(
+        path=tmp_path,
+        media_type="application/zip",
+        filename="gawi-uploader-backup.zip",
+        content_disposition_type="attachment",
+    )
+
+
+@router.post("/api/v1/files/restore", tags=["Backup"])
+async def restore_storage_zip(
+    file: UploadFile = File(..., description="Arsip ZIP backup storage"),
+    _: str = Depends(verify_api_token),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Memulihkan berkas dari arsip ZIP backup ke STORAGE_ROOT secara aman (anti zip-slip)."""
+    storage_root = settings.storage_root.resolve()
+    storage_root.mkdir(parents=True, exist_ok=True)
+
+    tmp = tempfile.NamedTemporaryFile(prefix="gawi-storage-restore-", suffix=".zip", delete=False)
+    tmp_path = Path(tmp.name)
+    try:
+        content = await file.read()
+        tmp.write(content)
+        tmp.close()
+
+        if not zipfile.is_zipfile(tmp_path):
+            raise HTTPException(status_code=422, detail="File restore bukan arsip ZIP yang valid.")
+
+        restored_count = 0
+        with zipfile.ZipFile(tmp_path, mode="r") as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                rel = info.filename.replace("\\", "/").lstrip("/")
+                if not rel or ".." in Path(rel).parts:
+                    continue
+                target = (storage_root / rel).resolve()
+                if not target.is_relative_to(storage_root):
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info, "r") as src, open(target, "wb") as dst:
+                    dst.write(src.read())
+                restored_count += 1
+
+        return {
+            "status": "success",
+            "message": f"Berhasil memulihkan {restored_count} berkas ke storage uploader.",
+            "data": {"restored_files": restored_count},
+            "errors": None,
+        }
+    finally:
+        await file.close()
+        tmp_path.unlink(missing_ok=True)
