@@ -1,0 +1,9 @@
+# Dependensi inti (kompatibel Python 3.13.18 di cPanel tanpa perlu compile C extension)
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.32.0,<1.0.0
+python-multipart>=0.0.12,<1.0.0
+python-dotenv>=1.0.1,<2.0.0
+aiofiles>=24.1.0,<25.0.0
+a2wsgi>=1.10.7,<2.0.0
+pytest>=8.3.0,<9.0.0
+httpx>=0.27.0,<1.0.0

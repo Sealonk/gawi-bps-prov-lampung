@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Environment
+.env
+
+# File storage lokal (hanya simpan .gitkeep)
+storage/*
+!storage/.gitkeep
