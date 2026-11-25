@@ -9,11 +9,29 @@ gawi-app/
 ├── backend/          # Laravel API (PHP 8.2+)
 ├── frontend/         # React + Vite (JavaScript)
 ├── docs/             # Documentation
+│   ├── standards/    # Standar penulisan kode (aturan 100-300 baris, komentar)
+│   ├── templates/    # Template modular halaman, modal, tabel, service & controller
 │   ├── requirements.md  # Product requirements document
 │   └── design.md     # Technical design document
 ├── run.sh            # Run all services (backend, frontend, optional queue)
 └── README.md         # File ini
 ```
+
+## Standar Pengembangan & Kaidah Refactoring
+
+Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi jangka panjang, **seluruh pengembang dan AI Assistant wajib merujuk dan mematuhi panduan sebelum mulai menulis/mengubah kode**:
+
+- **Batas Baris Kode (100 - 300 Baris):** Setiap file non-bawaan sistem (*custom code*) dibatasi maksimal 100–300 baris kode melalui modularisasi (komponen terpisah, custom hooks, dan service layer).
+- **Caching Frontend (TanStack Query):** Data master dan data bervolume besar wajib di-cache di client menggunakan TanStack Query (`useQuery`) untuk mengurangi beban server dan memastikan UI instan.
+- **Optimasi Query Backend (Laravel):** Seluruh query wajib efisien (bebas N+1 dengan *eager loading* terarah, seleksi kolom spesifik, chunking data masal, dan indeks database).
+- **Transaksi Database & Keamanan:** Operasi multi-tabel wajib dibungkus `DB::transaction()`, Form Request validation mandatori, validasi ketat unggah berkas, dan enkripsi payload data sensitif.
+- **Konvensi Penamaan & Respon Seragam:** Standar penamaan terpadu (PascalCase/camelCase) dan format response API JSON seragam (`{ status, message, data, errors }`).
+- **Standar Bahasa Komentar & Pesan Error:** Komentar kode dan pesan error/validasi wajib menggunakan **Bahasa Indonesia** yang komunikatif (istilah teknis Bahasa Inggris diizinkan jika ambigu saat diterjemahkan).
+- **Kaidah Refactoring Resmi (Refactoring Guru):** Menerapkan 6 kelompok teknik refactoring (*Composing Methods*, *Moving Features between Objects*, *Organizing Data*, *Simplifying Conditional Expressions / Guard Clauses*, *Simplifying Method Calls*, *Dealing with Generalization*).
+- **Standar UI:** Seluruh Modal wajib menggunakan animasi gerak bawah-ke-tengah (`animate-modal-slide-up`) dan seluruh tombol aksi wajib berikon (`leftIcon`/`rightIcon`).
+- **Panduan Standar Lengkap:** Rujukan utama tersedia di [docs/standards/CODING_STANDARDS.md](file:///c:/Users/mreko/Workspaces/BPS/main-apps/gawi-app/docs/standards/CODING_STANDARDS.md).
+- **Template Siap Pakai:** Template standar pembuatan Halaman, Modal, Tabel, Button, Service, dan Controller tersedia di [docs/templates/README.md](file:///c:/Users/mreko/Workspaces/BPS/main-apps/gawi-app/docs/templates/README.md).
+- **Instruksi Agen AI:** Tersedia di `.cursorrules` dan `AGENTS.md` pada root repositori.
 
 ## Modul Utama
 
