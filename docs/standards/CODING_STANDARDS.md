@@ -387,9 +387,11 @@ Untuk mencegah korupsi data atau data setengah tersimpan (*orphaned rows*):
    - Wajib validasi MIME Type dan ekstensi berkas secara eksplisit (`mimes:pdf,jpg,png,xlsx`).
    - Batas ukuran maksimal: 2MB untuk berkas gambar/kwitansi, 5MB untuk dokumen laporan PDF.
    - Simpan berkas menggunakan nama acak unik (*UUID/timestamp*) via `Storage::disk(...)` untuk mencegah serangan *path traversal*.
-4. **Role-Based Access Control (RBAC):**
-   - Lindungi route backend dengan middleware role/permission Spatie (`role:`, `permission:`).
-   - Di frontend, gunakan komponen `RoleRoute` atau `canAccess(roleContext)` untuk menyembunyikan halaman dan tombol aksi dari pengguna yang tidak berwenang.
+4. **Role-Based Access Control (RBAC) Terpusat (Wajib Tanpa Hardcode):**
+   - **Dilarang keras menulis array/string nama role secara hardcoded** (seperti `['perjadin-operator', 'perjadin-ppk']` atau `$user->hasRole('perjadin-admin')`) secara tersebar di halaman, komponen, hook, controller, maupun service.
+   - **Frontend (`frontend/src/constants/roles.js`):** Seluruh nama role (`ROLES`) dan grup hak akses fitur (`PERMOHONAN_PENUGASAN_ROLES`, `AKTIVITAS_ADMIN_ROLES`, `PERJADIN_ADMIN_ROLES`, `RAPAT_ADMIN_ROLES`, dll.) **wajib** didefinisikan dan diimpor dari `@/constants/roles.js`, lalu digunakan bersama `<RoleRoute allowed={...} excluded={...} />` atau `checkRole(user, GRUP_ROLES)`.
+   - **Backend (`backend/config/roles.php` & `App\Support\RoleGroups`):** Seluruh grup role backend **wajib** didefinisikan di `config/roles.php` (kunci `groups`) dan diperiksa menggunakan `RoleGroups::hasGroup($user, 'nama_grup')` (mendukung exact match dan wildcard `*admin`, `*superadmin`, `informasi-*`).
+   - Penambahan atau perubahan role untuk suatu fitur cukup dilakukan di file konfigurasi terpusat tersebut agar seluruh rute, sidebar, pencarian cepat, dan endpoint API otomatis sinkron.
 
 ---
 

@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.11.0",
+    "date": "2026-11-25",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Modul Aktivitas Pegawai & Halaman Publik QR Code: Menggabungkan jadwal Perjalanan Dinas (dengan penanda pembebanan biaya), Rapat, dan kegiatan manual (cuti, WFH, lapangan, pelatihan, lainnya), dilengkapi cetak QR massal/terpilih, halaman publik QR mobile-first dengan direktori pegawai per satker, proxy foto Wawai, Form Request validasi, dan Feature Test." },
+      { "type": "added", "scope": "FE & BE", "description": "Konfigurasi Role Terpusat (Centralized RBAC): Seluruh pengecekan hak akses role dimigrasikan 100% ke frontend/src/constants/roles.js (72 file) dan backend/config/roles.php + App\\Support\\RoleGroups (24 file) tanpa hardcoded role tersisa, serta ditetapkan secara resmi di CODING_STANDARDS.md." },
+      { "type": "added", "scope": "FE & BE", "description": "Notifikasi Keuangan WhatsApp via Sadewa: Kategori & template dinamis, pengiriman WhatsApp individu maupun kolektif dari browser operator, serta rekap bulanan dari data impor (penghasilan, potongan, total bersih)." },
+      { "type": "added", "scope": "FE & BE", "description": "Laporan Publik Perjalanan Dinas v2: Tabel khusus perjadin_laporan_public_links dengan PIN 6 kotak OTP, masa berlaku, banner catatan penolakan, sticky menubar dengan auto-save & tombol Keluar, alur 5 langkah termasuk unggah PDF bertanda tangan (TTD/e-TTD), endpoint streaming berkas, dan penyelarasan opsi Jenis Biaya sesuai role perjadin-operator." },
+      { "type": "added", "scope": "BE & FE", "description": "Backup & Restore Berkas Storage: Arsip ZIP cadangan database kini turut menyertakan dan memulihkan file lampiran di storage/app/public." },
+      { "type": "added", "scope": "FE", "description": "Pilihan Animasi Loading Tema: Opsi animasi pemuatan halaman (spinner tiga warna, tiga titik, bar tiga warna, dan dadu berputar) disimpan per browser pada Pengaturan Tema." },
+      { "type": "changed", "scope": "FE & BE", "description": "Standarisasi Coding & Adopsi TanStack Query: Modularisasi file menjadi <300 baris, penerapan Form Request & Service layer, optimasi query database, sentralisasi helper tanggal di dateUtils.js, serta caching TanStack Query lintas modul." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan render HTML pada Popup & Tabel Informasi (eliminasi tag <p> mentah), perbaikan migrasi database & default output_kegiatan surat tugas, perbaikan duplikasi ikon di Button.jsx, serta perbaikan CORS origin pengembangan." }
+    ]
+  },
+  {
     "version": "1.10.0",
     "date": "2026-11-17",
     "changes": [

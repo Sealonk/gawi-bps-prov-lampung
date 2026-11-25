@@ -1,6 +1,6 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.11.0`)
 
-Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Pelatihan, Zoom Meeting, dan hal-hal administratif lainnya.
+Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 
 ## Struktur Proyek
 
@@ -24,7 +24,7 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 - **Batas Baris Kode (100 - 300 Baris):** Setiap file non-bawaan sistem (*custom code*) dibatasi maksimal 100–300 baris kode melalui modularisasi (komponen terpisah, custom hooks, dan service layer).
 - **Caching Frontend (TanStack Query):** Data master dan data bervolume besar wajib di-cache di client menggunakan TanStack Query (`useQuery`) untuk mengurangi beban server dan memastikan UI instan.
 - **Optimasi Query Backend (Laravel):** Seluruh query wajib efisien (bebas N+1 dengan *eager loading* terarah, seleksi kolom spesifik, chunking data masal, dan indeks database).
-- **Transaksi Database & Keamanan:** Operasi multi-tabel wajib dibungkus `DB::transaction()`, Form Request validation mandatori, validasi ketat unggah berkas, dan enkripsi payload data sensitif.
+- **Transaksi Database & Keamanan:** Operasi multi-tabel wajib dibungkus `DB::transaction()`, Form Request validation mandatori, validasi ketat unggah berkas, enkripsi payload data sensitif, dan **RBAC Role Terpusat** (dilarang hardcode array role — gunakan `frontend/src/constants/roles.js` & `backend/config/roles.php` + `App\Support\RoleGroups`).
 - **Konvensi Penamaan & Respon Seragam:** Standar penamaan terpadu (PascalCase/camelCase) dan format response API JSON seragam (`{ status, message, data, errors }`).
 - **Standar Bahasa Komentar & Pesan Error:** Komentar kode dan pesan error/validasi wajib menggunakan **Bahasa Indonesia** yang komunikatif (istilah teknis Bahasa Inggris diizinkan jika ambigu saat diterjemahkan).
 - **Kaidah Refactoring Resmi (Refactoring Guru):** Menerapkan 6 kelompok teknik refactoring (*Composing Methods*, *Moving Features between Objects*, *Organizing Data*, *Simplifying Conditional Expressions / Guard Clauses*, *Simplifying Method Calls*, *Dealing with Generalization*).
@@ -39,8 +39,10 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 |-------|-----------|
 | **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
 | **Master Data** | Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
-| **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan, Rincian Biaya, Monitoring, Rekapitulasi |
-| **Rapat** | Booking ruangan (multi-hari), Approval workflow, Dokumentasi, Monitoring kalender, Rekapitulasi |
+| **Perjalanan Dinas** | Permohonan, Surat Tugas, Laporan (internal & publik ber-PIN 6 digit), Rincian Biaya, Monitoring, Rekapitulasi |
+| **Aktivitas Pegawai** | Rekap lintas modul (Perjadin, Rapat, kegiatan manual), halaman publik QR Code, direktori pegawai, dan cetak QR massal |
+| **Rapat** | Booking ruangan (multi-hari), Approval workflow, Dokumentasi, Tindak Lanjut, Monitoring kalender, Rekapitulasi |
+| **Keuangan** | Notifikasi Keuangan WhatsApp via Sadewa (kategori/template dinamis, individu/kolektif, rekap bulanan impor) |
 | **Arsip** | Pengelolaan arsip dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring sebaran arsip |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
 | **Pengaturan** | Konfigurasi aplikasi, Pengaturan Tema, Role & Permission, Backup & Restore |
@@ -63,15 +65,16 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 - **Dokumentasi Relation Key**: `panduans.user_email`, `diskusis.user_email`, dan `diskusi_votes.user_email` mereferensikan `users.email` (bukan `users.id`).
 - **Import/Export**: Seluruh master data dan modul utama (Permohonan, Surat Tugas) mendukung import/export Excel. Import Permohonan dan Surat Tugas hanya dapat dilakukan oleh superadmin.
 
-## Perubahan Terbaru
+## Perubahan Terbaru (`v1.11.0` — 25 November 2026)
 
-- **Aktivitas Pegawai**: Daftar aktivitas dengan pencarian nama/NIP, filter satuan kerja dan rentang tanggal, kegiatan manual, serta tautan publik dan cetak QR untuk pegawai terpilih.
-- **Keuangan → Notifikasi**: Kategori dan template dinamis, pengiriman WhatsApp individu atau kolektif yang dipicu operator lewat Sadewa dari browser, serta rekap bulanan dari data impor.
-- **Perjalanan Dinas**: Tautan publik laporan dengan PIN enam digit, masa berlaku, dan tampilan alasan penolakan.
-- **Pengaturan → Tema**: Pilihan animasi pemuatan halaman (spinner, titik, bar, atau dadu) disimpan per browser. Aksi keluar tetap tersedia di menu profil.
-- **Cache frontend**: TanStack Query mengurangi permintaan API berulang untuk lookup, pengaturan, dashboard, notifikasi, dan daftar berfilter. Cache sesi dibersihkan saat logout atau berganti akun.
+- **Konfigurasi Role Terpusat (Centralized RBAC) (v1.11.0)**: Seluruh hak akses role di frontend (72 file) dan backend (24 file) dimigrasikan 100% ke `frontend/src/constants/roles.js` dan `backend/config/roles.php` + `App\Support\RoleGroups` tanpa hardcoded role tersisa, serta ditetapkan di `CODING_STANDARDS.md`.
+- **Aktivitas Pegawai & Halaman Publik QR Code (v1.11.0)**: Daftar aktivitas lintas modul (perjalanan dinas, rapat, kegiatan manual) dengan pencarian *debounce*, filter satuan kerja (`SearchableSelect`), rentang tanggal, halaman publik QR mobile-first, direktori pegawai, cetak QR massal/terpilih, dan Feature Test.
+- **Laporan Publik Perjalanan Dinas v2 (v1.11.0)**: Tautan publik khusus dengan input PIN 6 kotak OTP, masa berlaku, banner catatan penolakan, sticky menubar (auto-save + tombol Keluar), alur 5 langkah (termasuk unggah PDF TTD/e-TTD), dan penyelarasan opsi Jenis Biaya sesuai `perjadin-operator`.
+- **Keuangan → Notifikasi (v1.11.0)**: Kategori dan template dinamis, pengiriman WhatsApp individu atau kolektif yang dipicu operator lewat Sadewa dari browser, serta rekap bulanan dari data impor.
+- **Backup & Restore Berkas Storage (v1.11.0)**: Arsip cadangan `.zip` kini mencakup berkas lampiran di `storage/app/public`.
+- **Standarisasi Coding, TanStack Query, & Animasi Tema (v1.11.0)**: Modularisasi file `<300` baris, adopsi TanStack Query lintas modul, perbaikan render HTML pada Informasi, dan pilihan animasi pemuatan halaman (spinner, titik, bar, dadu) per browser.
 
-Rincian perubahan tersedia di [Changelog](CHANGELOG.md).
+Rincian lengkap setiap versi tersedia di [Changelog](CHANGELOG.md).
 
 - **Modernisasi Integrasi Login SSO BPS (Keycloak OIDC) (v1.9.6)**: Migrasi alur autentikasi SSO ke standar OpenID Connect murni berbasis Laravel HTTP client tanpa dependensi wrapper usang. Mendukung konfigurasi dinamis via `.env` (`KEYCLOAK_URL`, `REALM`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`), validasi CSRF state ganda (session & cache store), resolusi pencocokan akun multi-level (email, username, NIP), dan penanganan error komunikatif pada halaman login.
 - **Identitas Khusus Admin pada Diskusi ("Mimin") & Hak Edit/Hapus Booking Draft bagi Pembuat (v1.9.5)**: Pada menu Pusat Informasi &rarr; Diskusi, pengguna dengan peran Admin atau Superadmin otomatis memiliki nama samaran resmi "Mimin" pada kotak balasan cepat, modal balasan, serta daftar tanggapan. Pada tabel Booking Rapat dan halaman detail, pembuat booking yang sah kini memiliki tombol aksi Edit dan Hapus saat status booking masih berstatus Draf. Menyelesaikan galat *Array to string conversion* pada model Diskusi saat memproses pengguna non-admin.

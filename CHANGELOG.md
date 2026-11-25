@@ -3,24 +3,42 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum Dirilis]
+## [1.11.0] - 2026-11-25
 
 ### Added
-- **Aktivitas Pegawai**: Menggabungkan perjalanan dinas, rapat, dan kegiatan manual. Detail pegawai menyediakan QR, tautan publik, serta aksi unduh, salin, dan reset. QR dapat dicetak untuk beberapa pegawai terpilih.
-- **Notifikasi Keuangan**: Kategori dan template dinamis, notifikasi individu dan kolektif, serta rekap bulanan dari data impor yang memisahkan penghasilan, potongan, dan total bersih. Operator memicu pengiriman WhatsApp langsung dari frontend melalui Sadewa.
-- **Laporan Perjalanan Dinas**: Tautan publik dengan PIN enam digit, masa berlaku, dan tampilan alasan penolakan.
-- **Tema**: Pilihan spinner tiga warna, tiga titik, bar tiga warna, dan dadu berputar, dengan pratinjau dan penyimpanan per browser.
+- **(FE & BE)** Modul Aktivitas Pegawai & Halaman Publik QR Code:
+  - Backend: Migrasi tabel `aktivitas_kegiatans` & kolom `aktivitas_token` pada `pegawais`, `AktivitasService` yang menggabungkan jadwal Perjalanan Dinas (termasuk penanda pembebanan biaya), Rapat, dan kegiatan manual (cuti, WFH, lapangan, pelatihan, lainnya), serta proxy foto Wawai dengan cache 30 menit.
+  - Backend: Endpoint admin (`AktivitasController`) dengan Form Request terpisah (`StoreAktivitasKegiatanRequest`, `UpdateAktivitasKegiatanRequest`) dan endpoint publik QR tanpa login (`AktivitasPublicController`) lengkap dengan direktori pegawai per satuan kerja dan Feature Test (`AktivitasTest`).
+  - Frontend: Halaman `Aktivitas.jsx` (modular `<300` baris dengan TanStack Query, debounce pencarian, `SearchableSelect` Satuan Kerja, modal detail + QR, modal kegiatan manual), `AktivitasCetakQr.jsx` (cetak QR massal/terpilih), dan `AktivitasPublic.jsx` (tampilan mobile-first dengan navigasi tanggal & direktori pegawai).
+- **(FE & BE)** Konfigurasi Role Terpusat (Centralized RBAC):
+  - Frontend: File `frontend/src/constants/roles.js` sebagai *single source of truth* untuk seluruh konstanta `ROLES` dan grup hak akses fitur (`PERMOHONAN_PENUGASAN_ROLES`, `PERJADIN_ADMIN_ROLES`, `AKTIVITAS_ADMIN_ROLES`, `RAPAT_ADMIN_ROLES`, dll.) — 72 file dimigrasi dengan 0 hardcoded role tersisa.
+  - Backend: File `backend/config/roles.php` dan helper `App\Support\RoleGroups::hasGroup()` dengan dukungan wildcard — 24 file controller, model, dan service dimigrasi dengan 0 hardcoded role tersisa.
+  - Dokumentasi: Aturan wajib RBAC terpusat ditetapkan di `docs/standards/CODING_STANDARDS.md` dan `AGENTS.md`.
+- **(FE & BE)** Notifikasi Keuangan WhatsApp via Sadewa:
+  - Kategori dan template dinamis, pengiriman notifikasi individu maupun kolektif langsung dari browser operator via Sadewa, serta rekap bulanan dari data impor yang memisahkan penghasilan, potongan, dan total bersih.
+- **(FE & BE)** Tautan Publik Laporan Perjalanan Dinas v2 (PIN 6 Digit & Unggah PDF Bertanda Tangan):
+  - Backend: Tabel khusus `perjadin_laporan_public_links` dengan PIN 6 digit, masa berlaku tautan, banner catatan penolakan (reject), dan endpoint streaming berkas bertanda tangan (`GET /api/laporan/publik/{token}/file-laporan`).
+  - Frontend: Input PIN 6 kotak bergaya OTP (`PinBoxesInput`), sticky top menubar dengan indikator auto-save dan tombol Keluar, alur 5 langkah (Pelaksana Tugas → Hasil Perjalanan → Rincian Biaya → Review & Unduh PDF → Unggah PDF TTD/e-TTD & Submit), dropzone unggah bukti dukung, serta penyelarasan opsi Jenis Biaya mengikuti role `perjadin-operator`.
+- **(BE & FE)** Backup & Restore Menyertakan Berkas Storage:
+  - Arsip `.zip` backup database kini turut mencadangkan dan memulihkan file lampiran di `storage/app/public` sehingga berkas tetap dapat diakses setelah migrasi/restore aplikasi.
+- **(FE)** Pilihan Animasi Loading Tema:
+  - Opsi animasi pemuatan halaman (spinner tiga warna, tiga titik, bar tiga warna, dan dadu berputar) pada Pengaturan → Tema dengan pratinjau langsung dan penyimpanan per browser.
 
 ### Changed
-- **Aktivitas Pegawai**: Panel filter terpisah dari tabel, dengan pencarian singkat, satuan kerja, dan rentang tanggal. Tata letak modal detail diperbarui, tombol detail serta tambah kegiatan per baris memakai ikon, dan cetak QR tersedia dari Aksi Lainnya.
-- **Navigasi**: Tombol Keluar di bagian bawah sidebar dihapus; menu profil tetap menyediakan aksi keluar.
-- **Cache frontend**: TanStack Query berbagi cache lookup satuan kerja, pengaturan aplikasi, roles, dan `FILTER_TAHUN` (10 menit); dashboard dan informasi aktif (2 menit); notifikasi (30 detik); serta daftar Aktivitas dan Permohonan Perjalanan Dinas (1 menit). Cache daftar mengikuti filter dan halaman, diinvalidasi setelah perubahan terkait, dan dipisahkan menurut sesi.
-- **Backend Aktivitas**: Query perjalanan dinas dan peserta rapat menggunakan join dengan kolom terpilih.
+- **(FE & BE)** Refactoring Menyeluruh Mengikuti Standar Coding (`CODING_STANDARDS.md`):
+  - Modularisasi file besar menjadi komponen, custom hook, service, dan Form Request berukuran `<300` baris.
+  - Adopsi TanStack Query (`useQuery`, `keepPreviousData`, invalidasi cache terstruktur) untuk lookup satuan kerja, pengaturan aplikasi, roles, `FILTER_TAHUN`, dashboard, informasi aktif, notifikasi, Aktivitas Pegawai, dan Permohonan Perjalanan Dinas.
+  - Sentralisasi helper tanggal (`toIsoDate`, `addDaysIso`, `isValidIsoDate`, `formatTanggalIndo`) di `frontend/src/lib/dateUtils.js`.
+  - Penambahan `docs/standards/CODING_STANDARDS.md` dan folder template siap pakai `docs/templates/`.
+- **(FE)** Navigasi: Tombol Keluar di bagian bawah sidebar dihapus; aksi keluar tetap tersedia di menu profil header.
 
 ### Fixed
-- **Notifikasi Keuangan**: Daftar kategori menangani respons non-array dan rute CRUD kategori memakai metode controller yang sesuai.
-- **Frontend**: Preferensi animasi digunakan oleh pemuat halaman bersama. Teks pencarian Aktivitas terlihat pada tema terang dan gelap, dan `leftIcon` tidak lagi diteruskan ke elemen DOM.
-- **Lookup Satuan Kerja**: Filter menampilkan pesan ketika lookup gagal tanpa tombol muat ulang. Aturan origin pengembangan dipisahkan dari produksi melalui `APP_ENV=local`.
+- **(FE)** Informasi Popup & Tabel: Perbaikan rendering konten `isi_berita` menggunakan `RichTextContent` dan pembersihan multi-pass `getPlainText` agar tag HTML mentah (`<p>...</p>`) tidak lagi tampil sebagai teks literal.
+- **(BE)** Migrasi & Surat Tugas: Penambahan guard `Schema::hasTable` pada migrasi `rapat_booking_pesertas`, pengecekan aman drop index pada migrasi `perjadin_laporan_public_links`, perbaikan default `output_kegiatan` saat simpan surat tugas, serta perbaikan casting model (`Pegawai`, `SatuanKerja`, `TimKerja`, `User`).
+- **(FE)** Perbaikan duplikasi ikon pada `Button.jsx` ketika custom icon dilewatkan, penghilangan prop `leftIcon`/`rightIcon` yang bocor ke DOM, serta perbaikan warna latar tombol Keluar pada halaman Laporan Publik.
+- **(FE & BE)** Perbaikan respons non-array pada kategori Notifikasi Keuangan, pesan gagal lookup Satuan Kerja, dan pemisahan origin CORS pengembangan melalui `APP_ENV=local`.
+
+---
 
 ## [1.10.0] - 2026-11-17
 

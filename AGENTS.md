@@ -21,7 +21,7 @@ Before writing, refactoring, or reviewing any code in this repository:
 5. **Security & Form Requests:**
    - Always use `$request->validated()` from Form Requests; never `Model::create($request->all())`.
    - Validate file uploads strictly (MIME types, size limits, UUID filenames).
-   - Protect routes with Spatie RBAC and frontend `RoleRoute`.
+   - Protect routes and actions using centralized RBAC role groups: **never hardcode role arrays inline**; always define/import from `frontend/src/constants/roles.js` (with `RoleRoute` / `checkRole`) and `backend/config/roles.php` + `App\Support\RoleGroups::hasGroup()`.
 6. **Naming & Uniform API Responses:**
    - Follow PascalCase for classes/components, camelCase for methods/hooks, UPPER_SNAKE_CASE for constants.
    - API JSON structure must be uniform: `{ status: 'success'|'error', message, data, errors }`.
