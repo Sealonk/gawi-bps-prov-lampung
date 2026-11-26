@@ -43,6 +43,7 @@ class Settings:
     max_image_size_kb: int = 500
     max_pdf_size_kb: int = 1024
     max_other_size_kb: int = 1024
+    max_zip_size_kb: int = 32768
     allowed_extensions: tuple[str, ...] = (
         "pdf",
         "jpg",
@@ -55,6 +56,7 @@ class Settings:
         "xlsx",
         "ppt",
         "pptx",
+        "zip",
     )
     cors_origins: tuple[str, ...] = ("*",)
 
@@ -65,6 +67,8 @@ class Settings:
             return self.max_image_size_kb
         if clean_ext == "pdf":
             return self.max_pdf_size_kb
+        if clean_ext == "zip":
+            return self.max_zip_size_kb
         return self.max_other_size_kb
 
     def max_size_bytes_for_ext(self, ext: str) -> int:
@@ -88,7 +92,7 @@ def get_settings() -> Settings:
     allowed_extensions = _parse_csv(
         os.getenv(
             "ALLOWED_EXTENSIONS",
-            "pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx",
+            "pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx,zip",
         ),
         lowercase=True,
     )
@@ -110,6 +114,7 @@ def get_settings() -> Settings:
         max_image_size_kb=int(os.getenv("MAX_IMAGE_SIZE_KB", "500")),
         max_pdf_size_kb=int(os.getenv("MAX_PDF_SIZE_KB", "1024")),
         max_other_size_kb=int(os.getenv("MAX_OTHER_SIZE_KB", "1024")),
+        max_zip_size_kb=int(os.getenv("MAX_ZIP_SIZE_KB", "32768")),
         allowed_extensions=allowed_extensions,
         cors_origins=cors_origins or ("*",),
     )

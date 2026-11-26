@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import mimetypes
 import tempfile
 import zipfile
@@ -31,6 +32,7 @@ async def health_check(settings: Settings = Depends(get_settings)) -> dict:
             "max_image_size_kb": settings.max_image_size_kb,
             "max_pdf_size_kb": settings.max_pdf_size_kb,
             "max_other_size_kb": settings.max_other_size_kb,
+            "max_zip_size_kb": settings.max_zip_size_kb,
         },
         "errors": None,
     }
@@ -182,6 +184,42 @@ async def delete_file(
     }
 
 
+@router.get("/api/v1/files/list", tags=["File"])
+async def list_files(
+    prefix: str = Query(default="", description="Prefix direktori relatif di storage, mis. pengaturan/backup"),
+    _: str = Depends(verify_api_token),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Menampilkan daftar file di dalam prefix direktori tertentu (terurut dari terbaru)."""
+    storage_root = settings.storage_root.resolve()
+    clean_prefix = prefix.strip().replace("\\", "/").strip("/")
+    base_dir = resolve_safe_path(clean_prefix, settings) if clean_prefix else storage_root
+
+    items: list[dict] = []
+    if base_dir.is_dir():
+        for file_path in base_dir.rglob("*"):
+            if not file_path.is_file() or file_path.name in {".gitkeep", ".gitignore"}:
+                continue
+            rel = file_path.relative_to(storage_root).as_posix()
+            meta = get_file_metadata(file_path, rel)
+            if file_path.suffix.lower() == ".zip":
+                try:
+                    with zipfile.ZipFile(file_path, mode="r") as zf:
+                        if "manifest.json" in zf.namelist():
+                            meta["manifest"] = json.loads(zf.read("manifest.json").decode("utf-8"))
+                except Exception:
+                    pass
+            items.append(meta)
+
+    items.sort(key=lambda item: item.get("modified_at", ""), reverse=True)
+    return {
+        "status": "success",
+        "message": "Daftar file berhasil diambil.",
+        "data": items,
+        "errors": None,
+    }
+
+
 @router.get("/api/v1/files/backup", tags=["Backup"])
 async def backup_storage_zip(
     background_tasks: BackgroundTasks,
@@ -201,6 +239,9 @@ async def backup_storage_zip(
             if not file_path.is_file() or file_path.name in {".gitkeep", ".gitignore"}:
                 continue
             rel = file_path.relative_to(storage_root).as_posix()
+            # Hindari memasukkan arsip backup sebelumnya agar ukuran ZIP tidak menggembung rekursif
+            if rel.startswith("pengaturan/backup/"):
+                continue
             zf.write(file_path, arcname=rel)
 
     background_tasks.add_task(tmp_path.unlink, True)

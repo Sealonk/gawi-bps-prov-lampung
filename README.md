@@ -1,4 +1,4 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.13.0`)
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.14.0`)
 
 Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 
@@ -41,12 +41,12 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 | **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
 | **Master Data** | Pegawai (Keycloak/Wawai + foto profil), Satuan Kerja, Tim Kerja, Mitra (pindah ke Stakeholder), Stakeholder, Pengguna (bulk role), Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi |
 | **Perjalanan Dinas** | Permohonan, Surat Tugas (font `public/fonts`), Laporan (internal & publik ber-PIN 6 digit), Rincian Biaya (opsi DPR manual), Monitoring, Rekapitulasi |
-| **Aktivitas Pegawai** | Rekap lintas modul (Perjalanan Dinas, Penugasan, Rapat, kegiatan manual), statistik pill tabs (Ada/Tanpa Aktivitas), Export Excel, halaman publik QR Code, dan Download QR (PDF/PNG) |
+| **Aktivitas Pegawai** | Rekap lintas modul (Perjalanan Dinas, Penugasan, Rapat, kegiatan manual), statistik pill tabs (Ada/Tanpa Aktivitas), Export Excel, halaman publik QR Code bertema server (Scan QRCode, Pilih Bulan, Tentang Aktivitas `v0.1.0`), dan Download QR (PDF/PNG) |
 | **Rapat** | Booking ruangan satu halaman (multi-hari, peserta Organik/Stakeholder/Mitra + simpan cepat ke Master), Approval workflow, Dokumentasi, Tindak Lanjut, Statistik (tab Selesai & Belum Selesai), Kalender, Rekapitulasi |
 | **Keuangan** | Notifikasi Keuangan WhatsApp via Sadewa (kategori/template dinamis, individu/kolektif, rekap bulanan impor) |
 | **Arsip** | Pengelolaan arsip dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring sebaran arsip |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |
-| **Pengaturan** | Konfigurasi aplikasi, Pengaturan Tema, Role & Permission, Backup & Restore |
+| **Pengaturan** | Konfigurasi aplikasi, Pengaturan Tema, Role & Permission, Backup & Restore ZIP (maks. 32 MB terintegrasi Uploader API per satker) |
 
 ## Teknologi
 

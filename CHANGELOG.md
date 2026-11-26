@@ -3,6 +3,33 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.14.0] - 2026-11-26
+
+### Added
+- **(Uploader & BE)** Integrasi Backup & Restore ZIP dengan Uploader API (Maks. 32 MB) & Isolasi Satker Dinamis:
+  - Uploader (`uploader/app/config.py`, `storage.py`, `routes.py`, `.env.example`): Dukungan ekstensi `.zip` dengan batas `MAX_ZIP_SIZE_KB=32768` (32 MB), validasi *magic bytes* ZIP, endpoint baru `GET /api/v1/files/list` yang turut membaca metadata `manifest.json` di dalam arsip, serta pengecualian folder `pengaturan/backup/` dari backup media agar tidak rekursif.
+  - Backend (`UploaderStorageService.php`, `BackupRestoreController.php`): Metode `uploadLocalFile()`, `listFiles()`, dan `downloadToTempFile()`; seluruh operasi backup (`store`, `upload`, `index`, `download`, `restore`, `destroy`) otomatis melalui Uploader API dengan kode satker dinamis per pengguna (`resolveBackupSatker`), bukan hardcoded `1800`.
+- **(FE & BE)** Peningkatan Halaman Publik Aktivitas Pegawai (`/aktivitas-public/:token`, `v0.1.0`):
+  - Backend (`AktivitasPublicController.php`): Menambahkan payload `bulan_ini`, `bulan_label`, dan `foto_url` pada respons detail publik tanpa login.
+  - Frontend (`AktivitasPublic.jsx`, `AktivitasPublicNavbar.jsx`, `AktivitasPublicModals.jsx`, `useAktivitasPublic.js`): Mengikuti tema warna dinamis server (`--color-primary` → `--color-primary-hover`), menu titik tiga (`MoreVertical`) di pojok kanan atas dengan 3 modal slide-up berukuran seragam (`max-w-md`): **Scan QRCode** (kamera langsung, unggah gambar QR, atau tempel tautan), **Pilih Bulan** (bulan & tahun), dan **Tentang Aktivitas** (`v0.1.0`).
+- **(FE)** Kolom **Pelaksana** & **Status** pada Tabel Rincian Biaya (`RincianBiayaTable.jsx`):
+  - Menambahkan kolom **Pelaksana** di sebelah Satuan Kerja (menampilkan badge jumlah pelaksana beserta tooltip daftar nama) dan kolom **Status** laporan.
+
+### Changed
+- **(FE)** Penyempurnaan UX Mobile Halaman Publik Aktivitas (`AktivitasPublicNavbar.jsx`, `AktivitasPublicDirectory.jsx`, `AktivitasPublic.jsx`):
+  - Mengganti ikon burger dengan ikon **GAWI** untuk membuka sidebar mobile; header sidebar bertema warna server dengan ikon GAWI + judul `AKTIVITAS PEGAWAI`, searchbar ukuran `sm`, ringkasan jumlah pegawai & satker, lalu heading `Daftar Pegawai`.
+  - Memperbesar font judul `AKTIVITAS PEGAWAI` pada navbar, memindahkan **NIP** tepat di bawah nama pegawai, dan meringkas tampilan jabatan di frontend (`formatJabatanRingkas`) agar akhiran unit seperti `BPS Provinsi` / `BPS Kabupaten/Kota` tidak berulang.
+- **(FE)** Standarisasi Ikon Aksi Tabel Rincian Biaya (`RincianBiayaTable.jsx`):
+  - Menyeragamkan seluruh tombol aksi (Detail `Info`, Edit `Pencil`, PDF `PdfIcon`, Word `FileText`, SPD `FileCheck2`) ke gaya tombol ikon flat tanpa border berukuran seragam `20×20` mengikuti standar tabel Laporan.
+
+### Fixed
+- **(FE & BE)** Perbaikan Tabel, Rute Detail, dan Cetak PDF Kwitansi Rincian Biaya (`RincianBiayaService.php`, `RincianBiaya.jsx`, `useRincianBiaya.js`):
+  - Melengkapi eager loading `suratTugas.satuanKerja:kode,nama`, filter `status`, serta field `id`, `nomor_surat_tugas`, `judul_kegiatan`, `satuan_kerja`, dan `total_biaya` agar kolom tabel tidak lagi kosong (`-` / `0`).
+  - Memperbaiki rute navigasi detail & edit ke `/perjalanan-dinas/rincian-biaya/:slug` dan `/perjalanan-dinas/rincian-biaya/edit/:slug`.
+  - Memperbaiki galat HTTP 422 saat cetak PDF Kwitansi dengan mengirim parameter `pelaksana_id`, `spd_no`, dan `spd_tanggal` beserta pembacaan pesan error JSON dari respons Blob.
+
+---
+
 ## [1.13.0] - 2026-11-26
 
 ### Added

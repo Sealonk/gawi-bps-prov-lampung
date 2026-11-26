@@ -33,6 +33,7 @@ MAGIC_SIGNATURES: dict[str, tuple[bytes, ...]] = {
     "docx": (b"PK\x03\x04", b"PK\x05\x06"),
     "xlsx": (b"PK\x03\x04", b"PK\x05\x06"),
     "pptx": (b"PK\x03\x04", b"PK\x05\x06"),
+    "zip": (b"PK\x03\x04", b"PK\x05\x06"),
 }
 
 

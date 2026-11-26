@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.14.0",
+    "date": "2026-11-26",
+    "changes": [
+      { "type": "added", "scope": "Uploader & BE", "description": "Integrasi Backup & Restore ZIP via Uploader API (Maks. 32 MB) & Isolasi Satker Dinamis: Uploader mendukung ekstensi .zip hingga 32 MB, validasi magic bytes, dan endpoint GET /api/v1/files/list dengan pembacaan metadata manifest.json; BackupRestoreController otomatis menyimpan/mengambil arsip di folder pengaturan/backup/<kode_satker>/<tahun>/ sesuai satker pengguna." },
+      { "type": "added", "scope": "FE & BE", "description": "Halaman Publik Aktivitas Pegawai (v0.1.0): Mengikuti tema dinamis server, menampilkan rekap aktivitas bulanan, dan menyediakan menu titik tiga dengan 3 modal slide-up seragam (Scan QRCode kamera/galeri/tautan, Pilih Bulan & Tahun, serta Tentang Aktivitas)." },
+      { "type": "added", "scope": "FE", "description": "Kolom Pelaksana & Status pada Tabel Rincian Biaya: Menampilkan badge jumlah pelaksana beserta tooltip nama pelaksana di sebelah Satuan Kerja dan status laporan perjalanan dinas." },
+      { "type": "changed", "scope": "FE", "description": "Penyempurnaan UX Halaman Publik Aktivitas & Standarisasi Ikon Rincian Biaya: Ikon GAWI menggantikan tombol burger, header sidebar bertema server dengan searchbar ukuran sm, NIP dipindah di bawah nama dengan jabatan ringkas (menghapus akhiran BPS Provinsi/Kabupaten/Kota), serta seluruh ikon aksi Rincian Biaya diseragamkan menjadi ikon flat 20px (Info, Pencil, PdfIcon, FileText, FileCheck2)." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan Tabel, Rute Detail, dan Cetak PDF Kwitansi Rincian Biaya: Melengkapi data satuan_kerja, nomor surat, judul, dan total_biaya dari RincianBiayaService, memperbaiki rute detail/edit Rincian Biaya, serta memperbaiki error 422 generate-pdf dengan menyertakan pelaksana_id, spd_no, dan spd_tanggal." }
+    ]
+  },
+  {
     "version": "1.13.0",
     "date": "2026-11-26",
     "changes": [

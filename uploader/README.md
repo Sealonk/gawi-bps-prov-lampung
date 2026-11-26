@@ -13,7 +13,8 @@ storage/
 ├── rapat/undangan/<kode_satker>/<tahun>/<nama_file>.pdf
 ├── rapat/daftar-hadir/<kode_satker>/<tahun>/<nama_file>.pdf
 ├── rapat/notulen/<kode_satker>/<tahun>/<nama_file>.pdf
-└── rapat/dokumentasi/<kode_satker>/<tahun>/<nama_file>.pdf
+├── rapat/dokumentasi/<kode_satker>/<tahun>/<nama_file>.pdf
+└── pengaturan/backup/<kode_satker>/<tahun>/<nama_file>.zip   # maks. 32 MB
 ```
 
 Formula bersifat dinamis: fitur baru apa pun (selama menggunakan huruf kecil, angka, tanda hubung `-`, dan garis miring `/`) akan otomatis dibuatkan foldernya saat pertama kali upload.
@@ -48,6 +49,7 @@ Semua endpoint `/api/v1/*` wajib menyertakan header:
 | `GET` | `/api/v1/files/read?path=...` | Baca / preview file secara `inline` |
 | `GET` | `/api/v1/files/download?path=...` | Unduh file sebagai `attachment` |
 | `GET` | `/api/v1/files/info?path=...` | Cek keberadaan & metadata file |
+| `GET` | `/api/v1/files/list?fitur=...&kode_satker=...` | Daftar file pada fitur/satker tertentu (beserta metadata `manifest.json` untuk `.zip`) |
 | `DELETE` | `/api/v1/files?path=...` | Hapus file berdasarkan path |
 
 ### Contoh Penggunaan (`curl`)
