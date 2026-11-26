@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.13.0",
+    "date": "2026-11-26",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Standarisasi Summary Pill Tabs Lintas 18 Halaman & 15 Controller: Komponen reusable SummaryPillTabs.jsx diterapkan pada seluruh 14 submenu Master -> Data (Satuan Kerja, Tim Kerja, POK, Pegawai, Mitra, Stakeholder, Ruangan, Akun Zoom, Akun Bank, Jabatan Perjadin, Pengguna, Configs, Roles, Permissions), Informasi, Backup & Restore, Panduan, dan Diskusi, lengkap dengan agregasi SQL summary di backend serta panduan di CODING_STANDARDS.md dan docs/templates/." },
+      { "type": "added", "scope": "FE", "description": "Modal Sinkronisasi Pegawai Wawai (Client-Side & Upload/Paste JSON): Mendukung pengambilan langsung dari browser maupun unggah/tempel JSON Wawai sebagai solusi bila server hosting diblokir DNS Sinkhole." },
+      { "type": "changed", "scope": "FE", "description": "Tabel Statistik Rapat (MonitoringTable): Menggabungkan kolom Tanggal ke bawah nama kegiatan pada kolom Kegiatan dan menambahkan kolom Penanggung Jawab setelah kolom Lokasi." },
+      { "type": "changed", "scope": "FE", "description": "Avatar Profil Pegawai 3-Tier (Header & Profil): Memprioritaskan foto_url HTTPS langsung sebelum proxy backend dan avatar inisial default." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan Sidebar Superadmin (guard hideAllMasters agar superadmin yang merangkap role operator tetap melihat seluruh Master Data), default periode modal detail Aktivitas (tanggal 1 s/d hari ini), serta alias rute /api/pengaturan/cadangan-data untuk mencegah HTTP 403 WAF/ModSecurity pada endpoint backup." }
+    ]
+  },
+  {
+    "version": "1.12.0",
+    "date": "2026-11-26",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Aktivitas Pegawai: Baris pill statistik & filter cepat (Semua, Ada Aktivitas, Tanpa Aktivitas, Perjalanan Dinas, Penugasan, Rapat, Kegiatan), Export Excel sesuai filter aktif, dan fitur Download QR Code dalam format PDF A4 multi-halaman serta PNG resolusi tinggi." },
+      { "type": "added", "scope": "FE & BE", "description": "Peserta Rapat 3 Kategori (Organik, Stakeholder, Mitra) & Simpan Cepat ke Master: Migrasi kolom kategori rapat_booking_pesertas, input manual peserta non-database, serta checkbox opsional simpan permanen ke Master Stakeholder/Mitra." },
+      { "type": "added", "scope": "FE", "description": "Tab Daftar Rapat Selesai & Belum Selesai pada Monitoring -> Statistik Rapat lengkap dengan badge jumlah dan kolom Status berwarna." },
+      { "type": "added", "scope": "FE & BE", "description": "Penyempurnaan Master Data & DPR Rincian Biaya: Filter otomatis status aktif untuk operator, hak tambah/edit/hapus milik sendiri (created_by) pada Mitra & Stakeholder, fitur pindah Mitra ke Stakeholder, pencarian pegawai eksternal Keycloak BPS + satker luar Lampung, serta checkbox opsional Masuk DPR pada Transport & E-Toll di Rincian Biaya." },
+      { "type": "changed", "scope": "FE & BE", "description": "Formulir Booking Rapat Satu Halaman (tanpa wizard 4 langkah), perubahan label surat tugas tanpa pembebanan menjadi Penugasan pada Aktivitas, pemindahan font Surat Tugas ke backend/public/fonts/ dengan fallback aman, serta penambahan *.zip ke .gitignore seluruh repositori." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan filter bulan/tahun Cek Ketersediaan Booking Rapat, penghilangan double scrollbar pada Modal Bulk Role (MultiSelect portal), pemulihan tampilan Kalender Monitoring Perjalanan Dinas, pemisah koma pada detail Matriks, dan pembatasan role Aktivitas operator." }
+    ]
+  },
+  {
     "version": "1.11.0",
     "date": "2026-11-25",
     "changes": [
