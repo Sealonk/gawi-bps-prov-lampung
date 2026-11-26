@@ -1,6 +1,7 @@
 import React from 'react';
-import { Layers, Plus } from 'lucide-react';
+import { Layers, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
+import SummaryPillTabs from '../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../components/ui/TableToolbar';
 import Pagination from '../../components/ui/Pagination';
 import PageLoading from '../../components/ui/PageLoading';
@@ -24,8 +25,9 @@ import { useStandardPage } from './hooks/useStandardPage';
  */
 const StandardPage = () => {
   const {
-    // State data tabel & pagination
+    // State data tabel, ringkasan & pagination
     items,
+    summary,
     loading,
     pagination,
     setPage,
@@ -33,6 +35,8 @@ const StandardPage = () => {
     // Filter & pencarian
     search,
     setSearch,
+    filterStatus,
+    setFilterStatus,
     filterSatkerId,
     setFilterSatkerId,
     satuanKerjaList,
@@ -53,6 +57,19 @@ const StandardPage = () => {
     isSubmitting,
   } = useStandardPage();
 
+  // Konfigurasi pill statistik & filter cepat dari summary backend
+  const summaryPillItems = [
+    { key: 'all', label: 'Semua', count: summary?.total ?? 0, icon: <Layers size={14} />, variant: 'emerald' },
+    { key: 'approved', label: 'Disetujui', count: summary?.approved ?? 0, icon: <CheckCircle2 size={14} />, variant: 'teal' },
+    { key: 'pending', label: 'Menunggu', count: summary?.pending ?? 0, icon: <Clock size={14} />, variant: 'amber' },
+    { key: 'rejected', label: 'Ditolak', count: summary?.rejected ?? 0, icon: <XCircle size={14} />, variant: 'rose' },
+  ];
+
+  const handleStatusPillChange = (nextKey) => {
+    setFilterStatus(nextKey);
+    setPage(1);
+  };
+
   return (
     <div className="space-y-6">
       {/* 1. Header Halaman Standar GAWI */}
@@ -66,7 +83,14 @@ const StandardPage = () => {
         ]}
       />
 
-      {/* 2. Toolbar Standar: Pencarian, Filter Satker, dan Tombol Tambah */}
+      {/* 2. Pill Ringkasan Status & Filter Cepat (Wajib di atas TableToolbar) */}
+      <SummaryPillTabs
+        items={summaryPillItems}
+        activeKey={filterStatus || 'all'}
+        onChange={handleStatusPillChange}
+      />
+
+      {/* 3. Toolbar Standar: Pencarian, Filter Satker, dan Tombol Tambah */}
       <TableToolbar
         search={search}
         onSearchChange={setSearch}

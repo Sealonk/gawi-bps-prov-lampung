@@ -17,9 +17,9 @@ docs/templates/
 ├── frontend/                          # Template & Panduan untuk React 19 + Tailwind CSS
 │   ├── LayoutAndNavigationGuide.jsx   # Panduan Sidebar, Header, Breadcrumb, PageHeader, & Footer
 │   ├── FormInputGuide.jsx             # Panduan Input (Text/Number/Date), Select, Searchable, FileUpload
-│   ├── TableAndPaginationGuide.jsx    # Panduan TableToolbar, Table, Status Badge, Tombol Aksi, & Pagination
+│   ├── TableAndPaginationGuide.jsx    # Panduan SummaryPillTabs, TableToolbar, Table, Status Badge, Tombol Aksi, & Pagination
 │   ├── ButtonGuide.jsx                # Panduan varian Intent & Icon Button (Submit, Cancel, Delete, dll)
-│   ├── StandardPage.jsx               # Kerangka halaman utama (CRUD List Orchestrator)
+│   ├── StandardPage.jsx               # Kerangka halaman utama (PageHeader + SummaryPillTabs + TableToolbar + CRUD Orchestrator)
 │   ├── useStandardPage.js             # Custom Hook (State, fetching TanStack Query, filter, pagination)
 │   ├── StandardTable.jsx              # Sub-komponen Tabel & tombol aksi baris
 │   ├── StandardFormModal.jsx          # Sub-komponen Modal Form (Tambah / Ubah Data)
@@ -57,6 +57,7 @@ Pengembang yang akan membangun fitur baru **tidak perlu memikirkan lagi tata let
 
 ### 3. Membangun Tabel Data & Paginasi
 - **Rujukan:** `frontend/TableAndPaginationGuide.jsx` & `frontend/StandardTable.jsx`
+- Pasang `<SummaryPillTabs>` tepat di atas `<TableToolbar>` untuk menampilkan pill ringkasan status/kategori dari objek `summary` backend sekaligus filter cepat (reset halaman ke `1` saat berpindah pill).
 - Pasang `<TableToolbar>` di atas tabel untuk menyediakan kotak pencarian (debounced) dan filter status.
 - Gunakan status badge dengan warna konsisten (Hijau untuk disetujui/aktif, Kuning untuk menunggu/draft, Merah untuk ditolak/batal).
 - Pada kolom aksi, gunakan `<Button>` dengan intent:
@@ -83,6 +84,7 @@ Misalkan Anda ingin membuat modul Master bernama **Kategori Dokumen**:
 
 ## Checklist Review Mandiri Sebelum Kirim Pull Request:
 - [ ] Apakah setiap file kustom berukuran antara **100 hingga 300 baris**?
+- [ ] Apakah seluruh halaman daftar/tabel telah menampilkan `<SummaryPillTabs>` di atas `<TableToolbar>` dengan sumber data `summary` dari backend?
 - [ ] Apakah seluruh modal menggunakan animasi transisi `animate-modal-slide-up`?
 - [ ] Apakah seluruh tombol memiliki ikon aksi (`leftIcon` atau `rightIcon`) dan `intent` yang tepat?
 - [ ] Apakah dataset besar di frontend sudah di-cache menggunakan **TanStack Query** (`useQuery`)?

@@ -1,28 +1,31 @@
 import React, { useState } from 'react';
 import Card from '@/components/ui/Card';
+import SummaryPillTabs from '@/components/ui/SummaryPillTabs';
 import TableToolbar from '@/components/ui/TableToolbar';
 import Table from '@/components/ui/Table';
 import Pagination from '@/components/ui/Pagination';
 import Button from '@/components/ui/Button';
-import { Eye, Edit, Trash2, CheckCircle2, Clock, XCircle, Plus, FileSpreadsheet } from 'lucide-react';
+import { Eye, Edit, Trash2, CheckCircle2, Clock, XCircle, Plus, FileSpreadsheet, Layers } from 'lucide-react';
 
 /**
  * ============================================================================
  * TABLE & PAGINATION STANDARDS & TEMPLATE GUIDE - GAWI APP
  * ============================================================================
- * Panduan dan template implementasi tabel data, toolbar filter, status badge,
- * dan paginasi di GAWI App.
+ * Panduan dan template implementasi pill ringkasan, tabel data, toolbar filter,
+ * status badge, dan paginasi di GAWI App.
  *
  * STANDAR TABEL & DATA:
- * 1. Selalu gunakan `TableToolbar` di atas tabel untuk menyediakan search input & filter dropdown.
- * 2. Input search WAJIB memiliki debounce (300-500ms) agar tidak membebani server/caching.
- * 3. Status data WAJIB ditampilkan dalam badge berwarna konsisten:
+ * 1. Selalu gunakan `SummaryPillTabs` tepat di atas `TableToolbar` untuk menampilkan
+ *    ringkasan jumlah per status/kategori (dari objek `summary` backend) sekaligus filter cepat.
+ * 2. Selalu gunakan `TableToolbar` di atas tabel untuk menyediakan search input & filter dropdown.
+ * 3. Input search WAJIB memiliki debounce (300-500ms) agar tidak membebani server/caching.
+ * 4. Status data WAJIB ditampilkan dalam badge berwarna konsisten:
  *    - Hijau: Selesai / Disetujui / Aktif (`bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400`)
  *    - Kuning: Menunggu Verifikasi / Draft / Diproses (`bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400`)
  *    - Merah: Ditolak / Dibatalkan / Tidak Hadir (`bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400`)
  *    - Biru: Sedang Berjalan / Terbit (`bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400`)
- * 4. Kolom Aksi WAJIB menggunakan Button dengan `intent` yang sesuai (`view`, `edit`, `delete`) dan berikon.
- * 5. Paginasi WAJIB menyajikan total baris, halaman aktif, dan pilihan limit baris per halaman.
+ * 5. Kolom Aksi WAJIB menggunakan Button dengan `intent` yang sesuai (`view`, `edit`, `delete`) dan berikon.
+ * 6. Paginasi WAJIB menyajikan total baris, halaman aktif, dan pilihan limit baris per halaman.
  */
 export const TableAndPaginationGuide = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -83,6 +86,28 @@ export const TableAndPaginationGuide = () => {
     }
   };
 
+  // Contoh objek summary yang dikembalikan backend index() via agregasi SQL
+  const mockSummary = {
+    total: 48,
+    approved: 30,
+    pending: 12,
+    rejected: 6,
+  };
+
+  // Konfigurasi item pill ringkasan untuk SummaryPillTabs
+  const summaryPillItems = [
+    { key: 'all', label: 'Semua', count: mockSummary.total, icon: <Layers size={14} />, variant: 'emerald' },
+    { key: 'approved', label: 'Disetujui', count: mockSummary.approved, icon: <CheckCircle2 size={14} />, variant: 'teal' },
+    { key: 'pending', label: 'Menunggu', count: mockSummary.pending, icon: <Clock size={14} />, variant: 'amber' },
+    { key: 'rejected', label: 'Ditolak', count: mockSummary.rejected, icon: <XCircle size={14} />, variant: 'rose' },
+  ];
+
+  // Handler pergantian pill: ubah filter status dan reset halaman ke 1
+  const handleStatusPillChange = (key) => {
+    setFilterStatus(key);
+    setCurrentPage(1);
+  };
+
   return (
     <div className="space-y-6 p-6 max-w-6xl mx-auto">
       <div>
@@ -90,12 +115,19 @@ export const TableAndPaginationGuide = () => {
           Panduan Standar Tabel Data & Paginasi
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          Template implementasi TableToolbar, header kolom, status badge, tombol aksi berikon, dan kontrol paginasi.
+          Template implementasi SummaryPillTabs, TableToolbar, header kolom, status badge, tombol aksi berikon, dan kontrol paginasi.
         </p>
       </div>
 
       <Card className="space-y-4">
-        {/* 1. TABLE TOOLBAR */}
+        {/* 1. SUMMARY PILL TABS (Wajib tepat di atas TableToolbar) */}
+        <SummaryPillTabs
+          items={summaryPillItems}
+          activeKey={filterStatus}
+          onChange={handleStatusPillChange}
+        />
+
+        {/* 2. TABLE TOOLBAR */}
         <TableToolbar
           searchPlaceholder="Cari berdasarkan nomor surat atau kegiatan..."
           searchValue={searchTerm}

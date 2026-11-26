@@ -3,6 +3,32 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.13.0] - 2026-11-26
+
+### Added
+- **(FE & BE)** Standarisasi Komponen `SummaryPillTabs` pada 18 Halaman & 15 Controller:
+  - Frontend: Komponen reusable `frontend/src/components/ui/SummaryPillTabs.jsx` (8 varian warna, ikon, badge jumlah, dan reset paginasi) diterapkan pada seluruh 14 submenu **Master → Data** (`SatuanKerja`, `TimKerja`, `POK`, `Pegawai`, `Mitra`, `Stakeholder`, `RapatRuangan`, `AkunZoom`, `AkunBank`, `JabatanPerjadin`, `Pengguna`, `Configs`, `Roles`, `Permissions`), serta `Informasi`, `BackupRestore`, `Panduan`, dan `Diskusi`.
+  - Backend: Agregasi SQL `summary` dan parameter filter cepat pada 15 controller (`SatuanKerjaController`, `TimKerjaController`, `PokController`, `PegawaiController`, `MitraController`, `StakeholderController`, `RapatRoomController`, `ZoomAccountController`, `BankAccountController`, `PerjadinJabatanController`, `UserController`, `ConfigController`, `InformasiController`, `PanduanController`, dan `DiskusiController`).
+  - Dokumentasi: Standar wajib `SummaryPillTabs` dituangkan di `docs/standards/CODING_STANDARDS.md`, `docs/templates/frontend/TableAndPaginationGuide.jsx`, `docs/templates/frontend/StandardPage.jsx`, dan `docs/templates/README.md`.
+- **(FE)** Modal Sinkronisasi Pegawai Wawai (`SyncPegawaiModal.jsx`):
+  - Mendukung mode ambil langsung dari browser (`VITE_PEGAWAI_SYNC_URL`) maupun tab **Upload / Paste JSON Wawai** (dilengkapi tombol buka JSON Wawai) sebagai solusi bila server hosting diblokir `DNS Sinkhole` atau CORS.
+
+### Changed
+- **(FE)** Tabel Statistik Rapat (`MonitoringTable.jsx`):
+  - Kolom **Tanggal** digabungkan ke bawah nama kegiatan pada kolom **Kegiatan** (mendukung format rentang multi-hari), dan kolom **Penanggung Jawab** ditambahkan setelah kolom **Lokasi**.
+- **(FE)** Avatar Profil Pegawai 3-Tier (`Header.jsx` & `ProfilAkunSection.jsx`):
+  - Memprioritaskan `pegawai.foto_url` (HTTPS langsung) terlebih dahulu, lalu fallback ke proxy `/api/pegawai/{nip}/foto`, dan terakhir ke avatar inisial default.
+- **(FE)** Default Periode Modal Detail Aktivitas (`useAktivitas.js`):
+  - Disamakan menjadi tanggal 1 bulan berjalan s/d hari ini (mengikuti filter periode tabel utama).
+
+### Fixed
+- **(FE)** Sidebar Master Data untuk Superadmin (`Sidebar.jsx`):
+  - Memperbaiki guard `hideAllMasters`, `hideSuratTugas`, dan `showPenugasan` agar akun `superadmin`/`admin` yang juga memiliki role operator/kepala tetap melihat seluruh menu Master Data dan Penugasan.
+- **(BE)** Hardening Sinkronisasi Pegawai (`PegawaiController.php`):
+  - Menambahkan `User-Agent`, `Accept: application/json`, fallback saat payload `data` kosong, serta pesan diagnostik HTTP 502 yang informatif jika respons Wawai bukan JSON valid.
+
+---
+
 ## [1.12.0] - 2026-11-26
 
 ### Added

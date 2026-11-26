@@ -44,7 +44,7 @@ frontend/src/pages/master/nama-fitur/
 1. **Custom Hook (`useFitur`):** Pisahkan semua logika bisnis, panggilan `axios`/service, filter state, pagination, dan handler SweetAlert dari tampilan UI.
 2. **Sub-komponen Tabel:** Jangan gabungkan `Table`, `TableHeaderCell`, dan mapping baris ke dalam halaman utama. Buat file `FiturTable.jsx` terpisah.
 3. **Sub-komponen Modal:** Setiap modal (Form Create/Edit, Detail, Verifikasi) **wajib** dipisah ke filenya masing-masing.
-4. **UI Shared Components:** Gunakan komponen siap pakai dari `@/components/ui/` (`PageHeader`, `TableToolbar`, `Button`, `Modal`, `Input`, `Select`, `Pagination`).
+4. **UI Shared Components:** Gunakan komponen siap pakai dari `@/components/ui/` (`PageHeader`, `SummaryPillTabs`, `TableToolbar`, `Button`, `Modal`, `Input`, `Select`, `Pagination`).
 5. **Standar Caching Data dengan TanStack Query (React Query):**
    - **Tujuan Utama:** Data bervolume besar (seperti master data pegawai, satker, POK, histori arsip, booking rapat) **wajib di-cache terlebih dahulu** menggunakan TanStack Query (`useQuery`) agar tidak membebani server dan performa browser dengan request berulang saat pengguna berpindah tab/halaman.
    - **Stale Time & Cache Time (gcTime):**
@@ -140,11 +140,19 @@ Developer dilarang membuat elemen input HTML mentah tanpa styling seragam. Gunak
    - Sediakan area pratinjau (*preview*) berkas terunggah serta tombol hapus berkas berikon silang.
 
 ### C. Standar Tabel Data & Paginasi
-1. **Toolbar Tabel (`TableToolbar.jsx`):**
-   - Setiap tabel data wajib didahului oleh toolbar pencarian dan filter di atasnya.
+1. **Baris Pill Statistik & Filter Cepat (`SummaryPillTabs.jsx` — Wajib di Seluruh Halaman Daftar/Tabel):**
+   - Seluruh halaman daftar/tabel pada modul **Master Data, Transaksional, Monitoring, Dokumentasi, dan Pengaturan** **wajib** menggunakan komponen standar `@/components/ui/SummaryPillTabs`.
+   - **Posisi:** Diletakkan tepat di atas `TableToolbar` / bar filter di dalam kartu utama (atau area daftar utama halaman).
+   - **Kontrak Backend:** Endpoint `index()` wajib mengembalikan objek `summary` yang dihitung melalui agregasi SQL (misalnya `COUNT` / `SUM(CASE WHEN ...)`) pada query dasar **sebelum** menerapkan filter pill aktif agar seluruh angka ringkasan tetap akurat lintas halaman paginasi.
+   - **Penggunaan Frontend:** Impor `SummaryPillTabs` dari `@/components/ui/SummaryPillTabs`, lalu oper:
+     - `items`: array objek `{ key, label, count, icon, variant }` (varian warna standar: `emerald`, `teal`, `blue`, `indigo`, `violet`, `amber`, `rose`, `slate`).
+     - `activeKey`: kunci status/kategori yang sedang aktif (contoh: `'all'`).
+     - `onChange`: handler perpindahan pill yang menyinkronkan parameter filter dan **wajib me-reset halaman paginasi ke halaman `1`**.
+2. **Toolbar Tabel (`TableToolbar.jsx`):**
+   - Setiap tabel data wajib didahului oleh toolbar pencarian dan filter di atasnya (tepat di bawah `SummaryPillTabs`).
    - Pencarian wajib menggunakan *debounce* (300–500ms).
    - Sediakan dropdown filter status atau kategori data.
-2. **Penyajian Tabel (`Table.jsx`):**
+3. **Penyajian Tabel (`Table.jsx`):**
    - Bungkus tabel dalam kontainer responsif `overflow-x-auto`.
    - Header kolom menggunakan huruf kapital tebal berukuran kecil (`text-xs font-semibold uppercase text-gray-500`).
    - Setiap baris memiliki transisi hover (`hover:bg-gray-50 dark:hover:bg-gray-800/50`).
@@ -153,9 +161,9 @@ Developer dilarang membuat elemen input HTML mentah tanpa styling seragam. Gunak
      - Kuning (`bg-yellow-100 text-yellow-700`): Menunggu Verifikasi, Dalam Proses, Draft.
      - Merah (`bg-red-100 text-red-700`): Ditolak, Dibatalkan, Tidak Hadir.
      - Biru (`bg-blue-100 text-blue-700`): Sedang Berjalan, Terbit.
-3. **Kolom Aksi:**
+4. **Kolom Aksi:**
    - Gunakan tombol aksi berukuran kecil (`size="sm"`) dengan `intent` yang sesuai (`view`, `edit`, `delete`) dan berikon jelas (`Eye`, `Edit`, `Trash2`).
-4. **Paginasi (`Pagination.jsx`):**
+5. **Paginasi (`Pagination.jsx`):**
    - Menampilkan informasi rentang data aktif (contoh: *"Menampilkan 1-10 dari 48 data"*).
    - Menyediakan tombol navigasi halaman (Sebelumnya, Nomor Halaman, Selanjutnya).
    - Menyediakan selector batas baris per halaman (10, 25, 50, 100 baris).
@@ -460,9 +468,9 @@ Untuk mempermudah pengembang baru maupun existing mengikuti seluruh kaidah di at
 1. **Formulir Satu Halaman Terstruktur (Single-Page Sectioned Form):**
    - Untuk halaman Tambah/Edit data (seperti Booking Rapat), **utamakan formulir satu halaman yang dibagi dalam kartu-kartu bagian bernomor** (contoh: `BookingFormSinglePage.jsx`) dibandingkan wizard multi-step, kecuali alur benar-benar membutuhkan verifikasi bertahap antar-langkah.
    - Sediakan validasi sisi klien dengan pesan Bahasa Indonesia yang jelas sebelum memanggil API.
-2. **Baris Pill Statistik & Filter Cepat (Summary Pill Tabs):**
-   - Halaman monitoring dan rekapitulasi yang membutuhkan pemantauan status/kategori (seperti Aktivitas Pegawai & Statistik Rapat) menggunakan baris tombol pill `rounded-full` dengan ikon dan badge jumlah di bagian atas card (`AktivitasStatsTabs.jsx`, `MonitoringTable.jsx`).
-   - Perhitungan angka `summary` dilakukan di backend lintas seluruh dataset sesuai filter aktif (bukan hanya menghitung halaman paginasi saat ini).
+2. **Baris Pill Statistik & Filter Cepat (`SummaryPillTabs`):**
+   - Seluruh halaman daftar/tabel (Master Data, Transaksional, Monitoring, Dokumentasi, Pengaturan) wajib menggunakan komponen terpusat `@/components/ui/SummaryPillTabs` berupa baris tombol pill `rounded-full` dengan ikon dan badge jumlah tepat di atas `TableToolbar`.
+   - Perhitungan angka `summary` dilakukan di backend melalui agregasi SQL sebelum menerapkan filter pill aktif (bukan hanya menghitung halaman paginasi saat ini).
 3. **Dropdown di Dalam Modal Menggunakan React Portal (`createPortal`):**
    - Komponen dropdown/multi-select yang berada di dalam Modal wajib merender daftar opsinya menggunakan `createPortal(..., document.body)` dengan posisi `fixed` (contoh: `MultiSelect.jsx`) agar tidak terpotong `overflow-hidden` atau memunculkan *double scrollbar*.
 4. **Penyimpanan Aset Statis & Font di Luar `storage/`:**

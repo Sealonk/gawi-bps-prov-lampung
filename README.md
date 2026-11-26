@@ -1,4 +1,4 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.12.0`)
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.13.0`)
 
 Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 
@@ -66,7 +66,13 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 - **Dokumentasi Relation Key**: `panduans.user_email`, `diskusis.user_email`, dan `diskusi_votes.user_email` mereferensikan `users.email` (bukan `users.id`).
 - **Import/Export**: Seluruh master data dan modul utama (Permohonan, Surat Tugas) mendukung import/export Excel. Import Permohonan dan Surat Tugas hanya dapat dilakukan oleh superadmin.
 
-## Perubahan Terbaru (`v1.12.0` — 26 November 2026)
+## Perubahan Terbaru (`v1.13.0` — 26 November 2026)
+
+- **Standarisasi Summary Pill Tabs Lintas 18 Halaman & 15 Controller Backend (v1.13.0)**: Komponen reusable `SummaryPillTabs.jsx` diterapkan secara seragam pada seluruh 14 submenu **Master → Data** (Satuan Kerja, Tim Kerja, POK, Pegawai, Mitra, Stakeholder, Ruangan, Akun Zoom, Akun Bank, Jabatan Perjadin, Pengguna, Configs, Roles, Permissions), **Informasi**, **Backup & Restore**, **Panduan**, dan **Diskusi**, lengkap dengan agregasi `summary` SQL di backend serta dituangkan dalam `CODING_STANDARDS.md` dan `docs/templates/`.
+- **Sinkronisasi Pegawai Wawai (Client-Side & Upload/Paste JSON) & Avatar Profil 3-Tier (v1.13.0)**: Modal `SyncPegawaiModal.jsx` mendukung pengambilan langsung dari browser dan *Upload/Paste JSON Wawai* (solusi server terkena DNS Sinkhole); avatar profil di `Header.jsx` dan `ProfilAkunSection.jsx` memprioritaskan `foto_url` HTTPS langsung sebelum proxy dan inisial default.
+- **Perbaikan Sidebar Superadmin, Statistik Rapat, & Periode Detail Aktivitas (v1.13.0)**: Memperbaiki guard `hideAllMasters` di `Sidebar.jsx` agar akun `superadmin`/`admin` yang merangkap role operator tetap melihat seluruh menu Master Data; menggabungkan kolom Tanggal ke bawah Kegiatan serta menambah kolom Penanggung Jawab pada tabel Statistik Rapat; menyamakan periode default modal detail Aktivitas menjadi tanggal 1 s/d hari ini.
+
+### Sebelumnya (`v1.12.0` — 26 November 2026)
 
 - **Aktivitas Pegawai: Statistik Pill Tabs, Label Penugasan, Export Excel, & Download QR PDF/PNG (v1.12.0)**: Penambahan baris pill statistik & filter cepat (`Semua`, `Ada Aktivitas`, `Tanpa Aktivitas`, `Perjalanan Dinas`, `Penugasan`, `Rapat`, `Kegiatan`), perubahan label surat tugas tanpa pembebanan menjadi `Penugasan`, Export Excel mengikuti filter aktif, serta penggantian `Cetak QR` menjadi `Download QR` (PDF A4 multi-halaman & PNG resolusi tinggi).
 - **Booking & Statistik Rapat v2 (v1.12.0)**: Formulir Tambah/Edit Booking Rapat diubah dari wizard 4 langkah menjadi formulir satu halaman terstruktur (`BookingFormSinglePage`), perbaikan filter bulan/tahun Cek Ketersediaan, dukungan peserta 3 kategori (`Organik`, `Stakeholder`, `Mitra`) dengan input manual + opsi simpan cepat ke Master Data, serta tab `Daftar Rapat (Selesai)` dan `Daftar Rapat (Belum Selesai)` pada Statistik Rapat.
