@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.15.1",
+    "date": "2026-11-30",
+    "changes": [
+      { "type": "added", "scope": "FE", "description": "Fitur Duplikat POK pada Master POK: Tombol aksi Copy pada setiap baris tabel membuka modal Duplikat POK dengan seluruh data terisi otomatis untuk disesuaikan sebelum disimpan sebagai data baru." },
+      { "type": "added", "scope": "FE", "description": "Opsi Masukkan ke Daftar Pengeluaran Riil (DPR) pada Modal Tambah & Edit Rincian Biaya Tambahan: Memungkinkan perjadin-operator-keuangan/admin langsung mencentang Masuk DPR saat menambah/mengubah biaya tambahan (mis. transportasi tanpa bukti resmi), lengkap dengan tampilan badge dan perhitungan total otomatis." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan penamaan file unduhan PDF Rincian Biaya agar sesuai format resmi (Rincian Biaya-{NoSurat}-{NamaPelaksana}.pdf) dari header Content-Disposition, serta perbaikan pembacaan opsi Satuan Kerja di modal form POK." }
+    ]
+  },
+  {
     "version": "1.15.0",
     "date": "2026-11-30",
     "changes": [

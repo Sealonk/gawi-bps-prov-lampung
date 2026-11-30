@@ -3,6 +3,22 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.15.1] - 2026-11-30
+
+### Added
+- **(FE)** Tombol **Duplikat POK** pada Master POK (`PokTable.jsx`, `usePok.js`, `PokFormModal.jsx`, `POK.jsx`):
+  - Menambahkan ikon aksi `Copy` pada setiap baris tabel untuk menduplikasi item POK ke modal *Duplikat POK* dengan seluruh field terisi otomatis agar mudah disesuaikan sebelum disimpan sebagai entri baru.
+- **(FE)** Opsi **Masukkan ke Daftar Pengeluaran Riil (DPR)** pada Modal Tambah & Edit Rincian Biaya Tambahan (`RincianBiayaCreateModal.jsx`, `RincianBiayaEditModal.jsx`, `useRincianBiayaActions.js`, `useRincianBiayaDetail.js`, `RincianBiayaItemsTable.jsx`):
+  - Memudahkan `perjadin-operator-keuangan` / admin menandai biaya tambahan (mis. transportasi tanpa bukti resmi) agar masuk ke halaman DPR langsung saat membuat atau mengubah item, disertai perhitungan live total di modal.
+
+### Fixed
+- **(FE)** Penamaan File Unduhan PDF Rincian Biaya (`useRincianBiaya.js`):
+  - Mengembalikan unduhan langsung (`<a download>`) memakai nama file dari header `Content-Disposition` (`Rincian Biaya-{NoSurat}-{NamaPelaksana}.pdf`) menggantikan `window.open(blobUrl)` yang sebelumnya menghasilkan nama acak UUID.
+- **(FE)** Dropdown Satuan Kerja pada Modal Form POK (`PokFormModal.jsx`):
+  - Menambahkan fallback `kode_satuan_kerja || kode` dan `nama_satuan_kerja || nama` agar opsi satuan kerja tampil konsisten.
+
+---
+
 ## [1.15.0] - 2026-11-30
 
 ### Added
