@@ -3,6 +3,38 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.15.0] - 2026-11-30
+
+### Added
+- **(FE & BE)** Import Excel Template pada Master Stakeholder & Relasi Daerah:
+  - Backend: `ImportStakeholderRequest`, `StakeholderImport` (`WithHeadingRow` & `WithMultipleSheets`, hanya membaca sheet pertama, normalisasi enum & label ramah untuk Jenis Kelamin, Tingkat Daerah, dan Status, upsert berdasarkan NIP atau Nama+Instansi, rollback atomik per baris), endpoint `POST /api/master/stakeholder/import`, serta Feature Test `StakeholderImportTest`.
+  - Frontend: Utilitas `stakeholderExcel.js` (download `template_stakeholder.xlsx` beserta sheet *Petunjuk Pengisian* & format teks `@` untuk NIP/HP, plus validasi awal client) dan menu dropdown *Download Template Excel* / *Upload / Import Data Excel* di `Stakeholder.jsx`.
+- **(FE & BE)** Pilihan Kategori **Stakeholder** pada Modal *Tambah Pelaksana, Lokasi, & Waktu* (`PermohonanFormBase.jsx`):
+  - Dropdown Jenis Pelaksana kini mendukung **`Organik`**, **`Mitra`**, dan **`Stakeholder`** lengkap dengan pencarian live `lookupStakeholder`, penyimpanan `stakeholder_ids` di `PelaksanaParserService` & `PermohonanGeneratorService`, serta relasi `stakeholder()` pada `PerjadinPermohonanPelaksana`.
+- **(BE)** Factory mPDF Terpusat (`MpdfFactory.php`) & Pengujian (`MpdfFactoryTest.php`):
+  - Mendaftarkan font TrueType lokal (`Arial` & `Bookman Old Style` dari `backend/public/fonts`) secara otomatis ke seluruh generator PDF Perjalanan Dinas (`LaporanController`, `LaporanDocumentService`, `RincianBiayaPdfService`, `SuratPernyataanController`).
+
+### Changed
+- **(FE & BE)** Penyeragaman RBAC 3-Tingkat pada Master Data (`Pegawai`, `Mitra`, `Stakeholder`):
+  - Dipusatkan di `backend/app/Support/MasterDataAccess.php`, `backend/config/roles.php`, dan `frontend/src/constants/roles.js`:
+    1. `superadmin` & `admin`: akses penuh seluruh data (aktif & tidak aktif, seluruh satker) dan seluruh aksi CRUD/import/export/sync.
+    2. `perjadin-operator-keuangan` & `general-operator-keuangan`: dapat tambah, edit, hapus, import, dan export khusus pada satuan kerjanya sendiri.
+    3. `perjadin-operator` & `general-operator`: *read-only* (hanya lihat data aktif & tombol detail `Info`; seluruh endpoint mutasi mengembalikan HTTP 403).
+- **(FE & BE)** Pencarian Pegawai Eksternal Murni via REST API Data Pegawai BPS (Keycloak):
+  - Menghapus fallback API Wawai pada `PegawaiController::searchExternal()`, memperjelas pesan error saat gagal memperoleh token `client_credentials` di `BpsKeycloakPegawaiService`, mendukung seluruh endpoint (`/username`, `/email`, `/nip`, `/nipbaru`, `/unit`), serta menstandarkan form pencarian di `Pegawai.jsx` menggunakan `<Select>`, `<Input>`, dan `<Button>`.
+- **(FE & BE)** Batas Ukuran Unggah Foto Dokumentasi Laporan menjadi **Maksimal 500 KB**:
+  - Memperbarui keterangan form dan validasi client pada `LaporanCreate.jsx` & `LaporanPublic.jsx` serta validasi backend `foto_1..4` (`max:500`) di `LaporanController.php`.
+
+### Fixed
+- **(BE)** Perbaikan Font PDF Laporan Perjalanan Dinas (Arial Asli):
+  - Mengganti file `backend/public/fonts/Arial - Regular.ttf` (yang sebelumnya keliru berisi `Arial Black`) dan varian Arial lainnya dengan font TrueType **Arial asli** (`ArialMT`), serta menerapkan `MpdfFactory` agar hasil generate PDF tidak lagi jatuh ke `DejaVuSans` maupun tampil tebal semua.
+- **(FE)** Penyatuan Modal *Input Data SPD & Generate PDF* pada Rincian Biaya (`RincianBiayaModals.jsx`, `useRincianBiaya.js`, `RincianBiayaTable.jsx`):
+  - Mengembalikan alur pilih Pelaksana + isi Nomor SPD & Tanggal SPD + Generate PDF dalam satu modal terpadu (dengan payload `{ no, tgl }` yang sesuai kontrak `PelaksanaController::updateSpd`) serta menyatukan ikon aksi ke kolom `Aksi`.
+- **(FE & BE)** Visibilitas Data Menu Laporan Perjalanan Dinas untuk Superadmin & Admin:
+  - Membuat pencocokan pola `RoleGroups::matchPattern()` bersifat *case-insensitive*, menambahkan `superadmin`/`Super Admin`/`admin`/`Admin` pada grup `perjadin_admin`, memperbaiki `LaporanController::index()` & `eligibleSuratTugas()`, serta menggunakan `ALL_ADMIN_ROLES` di `Laporan.jsx`.
+
+---
+
 ## [1.14.0] - 2026-11-26
 
 ### Added

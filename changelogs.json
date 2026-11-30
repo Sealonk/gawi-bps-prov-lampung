@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.15.0",
+    "date": "2026-11-30",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Import Excel Template Master Stakeholder & Relasi Daerah: Endpoint POST /api/master/stakeholder/import (StakeholderImport + ImportStakeholderRequest dengan validasi atomik per baris, normalisasi label enum, dan upsert NIP/Nama+Instansi), utilitas download template_stakeholder.xlsx beserta sheet Petunjuk Pengisian, serta Feature Test StakeholderImportTest." },
+      { "type": "added", "scope": "FE & BE", "description": "Opsi Kategori Stakeholder pada Modal Tambah Pelaksana, Lokasi, & Waktu (Permohonan Surat Tugas): Mendukung pilihan Organik, Mitra, dan Stakeholder secara penuh dari form frontend hingga penyimpanan backend (PelaksanaParserService & PermohonanGeneratorService)." },
+      { "type": "changed", "scope": "FE & BE", "description": "Penyeragaman RBAC 3-Tingkat Master Data (Pegawai, Mitra, Stakeholder): Superadmin/Admin berhak penuh atas data aktif & tidak aktif lintas satker; Operator Keuangan (perjadin/general-operator-keuangan) dapat CRUD, Import, dan Export khusus satker sendiri; Operator biasa (perjadin/general-operator) hanya lihat data aktif & detail (read-only)." },
+      { "type": "changed", "scope": "FE & BE", "description": "Tab Cari dari API Pegawai BPS Murni Keycloak: Menghapus fallback Wawai, menampilkan pesan error eksplisit bila gagal memperoleh token client_credentials, mendukung pencarian berdasarkan Username, Email BPS, NIP Baru, NIP Lama, dan Kode Unit, serta menstandarkan komponen Select, Input, dan Button." },
+      { "type": "changed", "scope": "FE & BE", "description": "Batas Upload Foto Dokumentasi Laporan 500 KB: Menyelaraskan keterangan form, validasi client (LaporanCreate & LaporanPublic), dan validasi backend (LaporanController) menjadi maksimal 500 KB per foto." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Font Arial Asli pada Generate PDF Perjalanan Dinas: Membuat MpdfFactory terpusat dan mengganti file Arial - Regular.ttf (yang sebelumnya keliru berisi Arial Black) dengan font TrueType ArialMT asli sehingga PDF Laporan, Rincian Biaya, dan Surat Pernyataan tampil rapi." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Penyatuan Modal Input Data SPD & Generate PDF Rincian Biaya (pilih Pelaksana + Nomor/Tanggal SPD + Generate PDF dalam satu modal) serta perbaikan visibilitas data Laporan Perjalanan Dinas untuk Superadmin & Admin (RoleGroups case-insensitive)." }
+    ]
+  },
+  {
     "version": "1.14.0",
     "date": "2026-11-26",
     "changes": [
