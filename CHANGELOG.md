@@ -3,6 +3,33 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.15.2] - 2026-12-01
+
+### Added
+- **(FE & BE)** Dukungan Pemilik **Stakeholder** pada Master Akun Bank (`2026_12_01_100001_add_stakeholder_support_to_bank_accounts_table.php`, `BankAccount.php`, `SaveBankAccountRequest.php`, `BankAccountService.php`, `BankAccountController.php`, `BankAccountImport.php`, `useStakeholderLookup`, `AkunBank.jsx`, `AkunBankFormModal.jsx`, `AkunBankTable.jsx`):
+  - Memperluas tipe pemilik rekening bank dari Pegawai & Mitra menjadi **Pegawai, Mitra, dan Stakeholder** (mendukung stakeholder dengan maupun tanpa NIP melalui relasi `stakeholder_id`), lengkap dengan tab ringkasan, filter, validasi duplikasi, impor Excel, dan pengujian `BankAccountTest`.
+- **(FE & BE)** Opsi **Uang Representatif** pada Rincian Biaya khusus role `perjadin-operator-keuangan` (`config/roles.php`, `RincianBiayaController.php`, `roles.js`, `roleHelper.js`, `RincianBiayaDetail.jsx`, `RincianBiayaCreateModal.jsx`, `RincianBiayaEditModal.jsx`, `RincianBiayaItemsTable.jsx`):
+  - Menambahkan jenis biaya `Uang Representatif` dengan proteksi ketat di UI (`hasExactRole`) dan API (HTTP 403 untuk selain `perjadin-operator-keuangan`).
+- **(FE & BE)** **Summary Pill Tabs** & **Modal Daftar Pelaksana Surat Tugas** pada menu Rincian Biaya (`RincianBiayaService.php`, `RincianBiayaController.php`, `RincianBiaya.jsx`, `RincianBiayaTable.jsx`, `RincianBiayaModals.jsx`):
+  - Menambahkan tab ringkasan status (`Semua`, `Menunggu Verifikasi`, `Disetujui`, `Perlu Revisi`, `Selesai`) dengan agregasi `summary` dari backend.
+  - Badge jumlah pelaksana pada tabel Rincian Biaya kini dapat diklik untuk melihat daftar pelaksana lengkap (Nama, NIP/NIK, Ketua Tim, Tipe Pelaksana, dan Status Kehadiran).
+- **(FE)** Dialog Pesan Terstruktur & Pengaturan Animasi Transisi di Tema (`sweetalert.js`, `alertTransition.js`, `AlertTransitionSection.jsx`, `Theme.jsx`, `index.css`, `errorHandler.js`):
+  - Merombak tampilan alert menjadi struktur Header (ikon bulat semantik + judul), Content (rincian pesan & daftar poin validasi), dan Footer (tombol aksi berikon tanpa auto-dismiss untuk error/warning), dengan 5 pilihan animasi transisi (`Bottom-Up`, `Top-Down`, `Fade Halus`, `Slide Samping`, `Zoom Tengah`) di Pengaturan Tema.
+
+### Changed
+- **(FE)** Tata Letak & Visualisasi **Dashboard** (`Dashboard.jsx`, `StatCard.jsx`):
+  - Memindahkan 4 kartu KPI utama ke bagian atas (di atas **Perlu Tindak Lanjut**), mengubah background kartu KPI menjadi gradien berwarna solid agar kontras dengan kartu outline **Perlu Tindak Lanjut**, serta memformat seluruh angka ribuan menggunakan pemisah titik (`id-ID`).
+- **(FE)** Pembersihan Header **Kalender Rapat** & **Statistik Rapat** (`Kalender.jsx`, `Monitoring.jsx`):
+  - Menghapus tombol dropdown **Aksi Lainnya** yang tidak diperlukan dari header kedua halaman tersebut.
+
+### Fixed
+- **(FE)** Filter **Cek Ketersediaan** Jadwal Rapat (`Step1.jsx`, `Step1Ketersediaan.jsx`):
+  - Menyertakan jadwal **Hybrid** saat memilih jenis rapat **Offline** maupun **Online** (serta menampilkan seluruh jenis saat memilih **Hybrid**) lengkap dengan badge jenis rapat pada tabel ketersediaan.
+- **(FE)** Format Batas Ukuran Berkas di `errorHandler.js`:
+  - Memperbaiki tampilan batas ukuran `< 1024 KB` agar tampil dalam satuan `KB` (bukan `0 MB`) dan mengumpulkan daftar error validasi multi-field.
+
+---
+
 ## [1.15.1] - 2026-11-30
 
 ### Added

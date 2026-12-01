@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.15.2",
+    "date": "2026-12-01",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Dukungan Pemilik Stakeholder pada Master Akun Bank: Menambahkan opsi Stakeholder (mendukung stakeholder dengan maupun tanpa NIP via stakeholder_id), tab ringkasan, filter, validasi impor Excel, serta pengujian BankAccountTest." },
+      { "type": "added", "scope": "FE & BE", "description": "Opsi Uang Representatif pada Rincian Biaya Khusus perjadin-operator-keuangan: Pembatasan ketat di UI (hasExactRole) dan API (HTTP 403) sehingga hanya role perjadin-operator-keuangan yang dapat menambah, mengubah, atau menghapus Uang Representatif." },
+      { "type": "added", "scope": "FE & BE", "description": "Summary Pill Tabs & Modal Daftar Pelaksana di Menu Rincian Biaya: Menambahkan ringkasan status (Semua, Menunggu Verifikasi, Disetujui, Perlu Revisi, Selesai) serta tombol pelaksana interaktif yang membuka modal Daftar Pelaksana Surat Tugas." },
+      { "type": "added", "scope": "FE", "description": "Dialog Pesan Terstruktur & Pengaturan Animasi Transisi di Tema: Desain dialog Header (ikon bulat semantik + judul), Content (rincian pesan & daftar error validasi), dan Footer (tombol berikon tanpa auto-dismiss untuk error/warning), dilengkapi 5 pilihan animasi transisi dan tombol uji di halaman Pengaturan Tema." },
+      { "type": "changed", "scope": "FE", "description": "Penyempurnaan Dashboard & Header Monitoring Rapat: Kartu KPI dipindah ke bagian atas dengan latar gradien berwarna solid dan pemformatan angka ribuan pemisah titik (id-ID), kartu Perlu Tindak Lanjut tetap bergaya outline, serta tombol Aksi Lainnya dihapus dari Kalender Rapat dan Statistik Rapat." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan Filter Cek Ketersediaan Rapat & Format Error Validasi: Jadwal Hybrid kini ikut tampil saat memilih rapat Offline maupun Online beserta badge jenis rapat, dan batas ukuran berkas < 1024 KB pada errorHandler.js kini tampil dalam satuan KB." }
+    ]
+  },
+  {
     "version": "1.15.1",
     "date": "2026-11-30",
     "changes": [
