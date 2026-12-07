@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.16.0",
+    "date": "2026-12-07",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Dukungan Multi-Ruangan Booking Rapat (maksimal 2 ruangan dalam satu Satuan Kerja dengan 1x approval Umum): Tabel pivot rapat_booking_rooms, deteksi bentrok jadwal lintas ruangan, serta tampilan daftar multi-ruangan pada tabel, detail, kalender, dashboard, dan aktivitas." },
+      { "type": "added", "scope": "FE & BE", "description": "Dukungan Pelaksana Stakeholder pada Surat Tugas & Laporan Perjalanan Dinas (Internal & Publik): Pilihan Stakeholder dengan pencarian async (lookupStakeholder) pada tambah/edit Surat Tugas, badge & modal detail Surat Tugas, badge amber Stakeholder pada Laporan Publik, serta helper terpusat PerjadinPelaksana::resolveNama() untuk Organik, Mitra, dan Stakeholder." },
+      { "type": "added", "scope": "FE & BE", "description": "Hak Akses Hapus Booking Rapat Ter-approve untuk rapat-operator-umum & rapat-operator-ti: Kedua role operator kini dapat menghapus booking rapat yang sudah berstatus disetujui atau memiliki approval approve (selama belum selesai) untuk mengantisipasi rapat yang batal dilaksanakan." },
+      { "type": "added", "scope": "FE & BE", "description": "Akses Verifikasi Booking Rapat untuk Admin & Superadmin serta Perbaikan Verifikasi Hybrid: Menambahkan admin & superadmin ke grup operator TI/Umum, memastikan ikon verifikasi tetap tampil selama approval TI/Umum masih pending (termasuk rapat Hybrid), membatasi penyimpanan approval TI khusus online/hybrid dan Umum khusus offline/hybrid, serta memakai endpoint lookup akun Zoom." },
+      { "type": "added", "scope": "FE & BE", "description": "Filter Satuan Kerja & Ketua Tim serta Tombol Salin & Terapkan Template Uraian Kegiatan pada Buat Laporan Perjalanan Dinas, ditambah dukungan kredensial opsional terpisah REST API Pegawai BPS (SSO_BPS_API_CLIENT_ID & SSO_BPS_API_CLIENT_SECRET)." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan Tanggal Booking Rapat (Off-by-One UTC) saat Edit, Modal Edit Pelaksana Step 2 Permohonan (>1 pelaksana tampil lengkap sebagai chip beserta lokasi tujuan lainnya), pencocokan role case-insensitive di roleHelper.js, serta pencegahan autofill password & tampilan rincian error validasi 422 pada Master Pengguna." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Nama Pelaksana Kosong pada PDF/Word Surat Tugas & Laporan Perjalanan Dinas (fallback nama_gelar kosong ke nama untuk Organik, Mitra, dan Stakeholder) serta perbaikan error Foreign Key 1452 (pembuat_laporan_nip_baru) saat submit Laporan Publik oleh pelaksana Stakeholder/Mitra." }
+    ]
+  },
+  {
     "version": "1.15.2",
     "date": "2026-12-01",
     "changes": [
