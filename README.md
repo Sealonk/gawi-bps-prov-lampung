@@ -1,4 +1,4 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.15.2`)
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.16.0`)
 
 Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 
@@ -40,9 +40,9 @@ Untuk menjaga kualitas, kerapian arsitektur, dan kemudahan pemeliharaan aplikasi
 |-------|-----------|
 | **Dashboard** | Ringkasan statistik, chart, highlight kegiatan hari ini, dan popup informasi/pengumuman |
 | **Master Data** | Pegawai (REST API Data Pegawai BPS Keycloak + foto profil), Satuan Kerja, Tim Kerja, Mitra (pindah ke Stakeholder), Stakeholder (import Excel template), Pengguna (bulk role), Zoom Account, POK, Rekening Bank, Jabatan Perjadin, Ruangan Rapat, Informasi — dengan RBAC 3-tingkat (Admin, Operator Keuangan per satker, Operator read-only) |
-| **Perjalanan Dinas** | Permohonan (pelaksana Organik/Mitra/Stakeholder), Surat Tugas (font `public/fonts`), Laporan (internal & publik ber-PIN 6 digit, foto maks. 500 KB, PDF Arial asli), Rincian Biaya (modal terpadu Input SPD & Generate PDF, opsi DPR manual), Monitoring, Rekapitulasi |
+| **Perjalanan Dinas** | Permohonan (pelaksana Organik/Mitra/Stakeholder), Surat Tugas (pelaksana Organik/Mitra/Stakeholder, font `public/fonts`), Laporan (internal & publik ber-PIN 6 digit, template uraian kegiatan, foto maks. 500 KB, PDF Arial asli), Rincian Biaya (modal terpadu Input SPD & Generate PDF, opsi DPR manual, Uang Representatif), Monitoring, Rekapitulasi |
 | **Aktivitas Pegawai** | Rekap lintas modul (Perjalanan Dinas, Penugasan, Rapat, kegiatan manual), statistik pill tabs (Ada/Tanpa Aktivitas), Export Excel, halaman publik QR Code bertema server (Scan QRCode, Pilih Bulan, Tentang Aktivitas `v0.1.0`), dan Download QR (PDF/PNG) |
-| **Rapat** | Booking ruangan satu halaman (multi-hari, peserta Organik/Stakeholder/Mitra + simpan cepat ke Master), Approval workflow, Dokumentasi, Tindak Lanjut, Statistik (tab Selesai & Belum Selesai), Kalender, Rekapitulasi |
+| **Rapat** | Booking ruangan satu halaman (multi-hari, multi-ruangan maks. 2 ruang/satker, peserta Organik/Stakeholder/Mitra + simpan cepat ke Master), Approval workflow (Operator TI/Umum, Admin, Superadmin + hak hapus booking ter-approve), Dokumentasi, Tindak Lanjut, Statistik (tab Selesai & Belum Selesai), Kalender, Rekapitulasi |
 | **Keuangan** | Notifikasi Keuangan WhatsApp via Sadewa (kategori/template dinamis, individu/kolektif, rekap bulanan impor) |
 | **Arsip** | Pengelolaan arsip dokumen (Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS), Monitoring sebaran arsip |
 | **Dokumentasi** | Panduan/SOP, Diskusi internal dengan voting, Log Perubahan |

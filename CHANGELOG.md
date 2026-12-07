@@ -3,6 +3,35 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.16.0] - 2026-12-07
+
+### Added
+- **(FE & BE)** Dukungan **Multi-Ruangan Booking Rapat** (maksimal 2 ruangan dalam satu Satuan Kerja yang sama dengan 1x approval Umum) (`2026_12_02_100001_create_rapat_booking_rooms_table.php`, `RapatBooking.php`, `RapatBookingController.php`, `DashboardService.php`, `AktivitasService.php`, `rapatRoomHelper.js`, `Step1.jsx`, `BookingCreate.jsx`, `BookingEdit.jsx`, `Booking.jsx`, `BookingTable.jsx`, `BookingInfoCards.jsx`, `KalenderModals.jsx`).
+- **(FE & BE)** Dukungan Pelaksana **Stakeholder** secara menyeluruh pada **Surat Tugas** dan **Laporan Perjalanan Dinas (Internal & Publik)**:
+  - Menambahkan pilihan `Stakeholder` dengan pencarian async (`lookupStakeholder`) pada tambah/edit Surat Tugas (`SuratTugasCreate.jsx`, `SuratTugasEdit.jsx`), badge jumlah & modal detail (`SuratTugas.jsx`), serta badge warna amber pada Laporan Publik (`LaporanPublic.jsx`).
+  - Menambahkan relasi `stakeholder()`, `resolveStakeholder()` (fallback `STK-{id}`), dan `resolveNama()` pada `PerjadinPelaksana.php`, serta dukungan penuh di `PelaksanaController.php`, `PelaksanaService.php`, `SuratTugasController.php`, `SuratTugasService.php`, `SuratTugasMutationService.php`, `SuratTugasDocumentService.php`, `LaporanController.php`, `LaporanPublicController.php`, `LaporanPublicService.php`, dan `LaporanDocumentService.php`.
+- **(FE & BE)** Hak Akses **Hapus Booking Rapat Ter-approve** untuk `rapat-operator-umum` & `rapat-operator-ti` (`RapatBookingController.php`, `Booking.jsx`, `BookingDetail.jsx`, `useBookingDetail.js`):
+  - Mengizinkan operator rapat menghapus booking yang sudah berstatus `disetujui` atau memiliki approval `approve` (selama belum `selesai`) untuk mengantisipasi pembatalan kegiatan rapat.
+- **(FE & BE)** Akses **Verifikasi Booking Rapat** untuk `admin` & `superadmin` serta Penyempurnaan Verifikasi Hybrid (`config/roles.php`, `constants/roles.js`, `RapatBookingController.php`, `Booking.jsx`, `BookingTable.jsx`, `akunZoomService.js`):
+  - Menambahkan `admin` dan `superadmin` ke grup `rapat_operator_ti` dan `rapat_operator_umum`.
+  - Memastikan ikon verifikasi tetap tampil ketika approval TI atau Umum masih pending (termasuk pada rapat Hybrid), membatasi penyimpanan approval TI khusus `online`/`hybrid` dan Umum khusus `offline`/`hybrid`, serta menggunakan `/master/lookup/akun-zoom`.
+- **(FE & BE)** Filter Satuan Kerja & Ketua Tim serta Tombol **Salin Template** & **Terapkan Template** pada Buat Laporan Perjalanan Dinas (`LaporanController.php`, `LaporanCreate.jsx`).
+- **(BE)** Kredensial Opsional Terpisah untuk REST API Pegawai BPS (`SSO_BPS_API_CLIENT_ID` & `SSO_BPS_API_CLIENT_SECRET`) pada `config/services.php`, `BpsKeycloakPegawaiService.php`, dan `.env.example` (fallback otomatis ke `CLIENT_ID` / `CLIENT_SECRET`).
+
+### Fixed
+- **(FE & BE)** Pergeseran Tanggal (Off-by-One UTC) saat Edit Booking Rapat (`RapatBooking.php`, `BookingEdit.jsx`).
+- **(FE)** Modal Edit Pelaksana Step 2 Permohonan (`PermohonanFormBase.jsx`, `MultiSelect.jsx`):
+  - Menampilkan seluruh pelaksana terpilih (>1 orang) sebagai chip dan mengisi otomatis lokasi tujuan/tujuan lainnya saat modal edit dibuka.
+- **(FE)** Pencocokan Role *Case-Insensitive* di `roleHelper.js` (`checkRole` & `hasExactRole`) agar selaras dengan backend.
+- **(FE)** Password Autofill & Pesan Error Validasi 422 pada Master Pengguna (`Pengguna.jsx`):
+  - Menambahkan `autoComplete="off"` pada form dan `autoComplete="new-password"` pada kolom password, serta menampilkan detail error validasi 422 per field.
+- **(BE)** Nama Pelaksana Kosong pada PDF/Word Surat Tugas & Laporan Perjalanan Dinas (`SuratTugasController.php`, `SuratTugasDocumentService.php`, `LaporanController.php`, `LaporanPublicController.php`, `LaporanPublicService.php`, `LaporanDocumentService.php`):
+  - Memperbaiki fallback `nama_gelar` kosong (`""`) agar jatuh ke `nama` dan meresolusi seluruh tipe pelaksana (`Organik`, `Mitra`, `Stakeholder`) melalui `PerjadinPelaksana::resolveNama()`.
+- **(BE)** Error Foreign Key 1452 (`pembuat_laporan_nip_baru`) saat Submit Laporan Publik oleh Pelaksana Stakeholder/Mitra (`LaporanPublicController.php`, `LaporanPublicService.php`):
+  - Memvalidasi kandidat NIP pembuat laporan terhadap `pegawais.nip_baru` dengan fallback ke pelaksana Organik lain → pembuat Surat Tugas → `null`.
+
+---
+
 ## [1.15.2] - 2026-12-01
 
 ### Added
