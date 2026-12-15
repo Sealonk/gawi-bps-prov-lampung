@@ -1,4 +1,4 @@
-# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.16.0`)
+# GAWI — Gerakan Administrasi Wujudkan Integrasi (`v1.16.1`)
 
 Aplikasi terintegrasi untuk mengelola berbagai modul administratif di lingkungan **BPS Provinsi Lampung**, termasuk Perjalanan Dinas, Rapat, Aktivitas Pegawai, Notifikasi Keuangan, Arsip, dan layanan administratif lainnya.
 

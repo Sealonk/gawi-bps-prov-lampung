@@ -3,6 +3,27 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.16.1] - 2026-12-15
+
+### Added
+- **(FE & BE)** Filter **Tanggal Permohonan Dibuat** pada menu Permohonan (`PermohonanSuratTugasService.php`, `Permohonan.jsx`):
+  - Menambahkan filter `tanggal_dibuat` (`whereDate('created_at', ...)`) yang tersinkronisasi antara daftar tabel, ringkasan status pill tabs, dan filter tahun.
+- **(FE & BE)** Filter **Tanggal Surat Tugas** pada menu Surat Tugas (`SuratTugasController.php`, `SuratTugasService.php`, `SuratTugas.jsx`):
+  - Menambahkan filter `tgl_surat` (`whereDate('tgl_surat', ...)`) pada query utama & ringkasan status, lengkap dengan sinkronisasi otomatis ke filter tahun.
+- **(FE & BE)** Filter **Bulan** (ditempatkan sebelum filter Tahun) pada menu Booking Rapat (`Booking.jsx`, `RapatBookingController.php`):
+  - Menambahkan dropdown pilih bulan (`Semua Bulan`, `Januari`–`Desember`) dan menyelaraskan perhitungan `$summaryQuery` untuk rapat multi-hari saat bulan dan tahun dipilih bersamaan.
+
+### Fixed
+- **(FE & BE)** Anomali Booking Rapat Tidak Muncul di Daftar Booking (`RapatBookingController.php`, `RapatBookingService.php`, `Booking.jsx`):
+  - Memperbaiki bug SQL `Unknown column 'penanggung_jawab'` pada pencarian (`search`) menjadi pencarian ke `nama_kegiatan`, `penanggung_jawab_nip_baru`, dan relasi `penanggungJawab` (`nama`/`nama_gelar`).
+  - Membuka akses pilihan **Semua Satuan Kerja** pada filter satker untuk `admin`, `superadmin`, `rapat-operator-ti`, dan `rapat-operator-umum` agar selaras dengan Monitoring Statistik.
+- **(BE)** Nomor Surat Tugas Sisipan (mis. `B-123.a`) Dianggap Duplikat (`SuratTugasController.php`, `PelaksanaParserService.php`):
+  - Mempertahankan akhiran sisipan setelah angka urutan yang dipad 2 digit (mis. `B-123.a` → `B-123.a/18000/KP.650/2026`, `5.a` → `B-05.a/18000/KP.650/2026`).
+- **(FE)** Error Validasi `pegawai.0.pegawai_id is invalid` pada Tambah Surat Tugas (`SuratTugasCreate.jsx`, `SuratTugasEdit.jsx`):
+  - Mengubah nilai opsi dropdown Pegawai dari `nip_baru` menjadi `id` (sambil menyimpan `nip` terpisah untuk `nip_nik` dan `ketua_tim_nip_baru`) serta menambahkan `initialLabel` saat edit pelaksana.
+
+---
+
 ## [1.16.0] - 2026-12-07
 
 ### Added

@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.16.1",
+    "date": "2026-12-15",
+    "changes": [
+      { "type": "added", "scope": "FE & BE", "description": "Filter Tanggal Permohonan Dibuat pada Menu Permohonan (PermohonanSuratTugasService & Permohonan.jsx) serta Filter Tanggal Surat Tugas pada Menu Surat Tugas (SuratTugasController, SuratTugasService & SuratTugas.jsx) yang tersinkronisasi dengan ringkasan status dan filter tahun." },
+      { "type": "added", "scope": "FE & BE", "description": "Filter Bulan (sebelum Tahun) pada Menu Booking Rapat (Booking.jsx) beserta penyelarasan perhitungan ringkasan status untuk rapat multi-hari di RapatBookingController." },
+      { "type": "fixed", "scope": "FE & BE", "description": "Perbaikan Anomali Booking Rapat Tidak Muncul: Memperbaiki bug SQL Unknown column 'penanggung_jawab' saat pencarian di RapatBookingController & RapatBookingService (diganti ke nama_kegiatan, penanggung_jawab_nip_baru, dan relasi penanggungJawab) serta membuka akses filter Semua Satuan Kerja untuk admin, superadmin, rapat-operator-ti, dan rapat-operator-umum." },
+      { "type": "fixed", "scope": "BE", "description": "Perbaikan Format Nomor Surat Tugas Sisipan (mis. B-123.a): Mempertahankan suffix sisipan setelah nomor urutan di SuratTugasController & PelaksanaParserService agar tidak lagi bentrok dengan nomor induk." },
+      { "type": "fixed", "scope": "FE", "description": "Perbaikan Validasi pegawai_id pada Tambah Surat Tugas (SuratTugasCreate.jsx & SuratTugasEdit.jsx): Mengirim item.id sebagai pegawai_id dan menyimpan nip_baru secara terpisah untuk nip_nik dan ketua_tim_nip_baru." }
+    ]
+  },
+  {
     "version": "1.16.0",
     "date": "2026-12-07",
     "changes": [
