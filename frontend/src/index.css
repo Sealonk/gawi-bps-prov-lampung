@@ -1,0 +1,432 @@
+@import "tailwindcss";
+
+/* Force class-based dark mode so it doesn't follow system preferences */
+@variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter/Inter-Variable.woff2") format("woff2-variations"),
+       url("/fonts/inter/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("/fonts/material-symbols/MaterialSymbolsOutlined.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: block;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+@theme {
+  --color-primary: #f27f0d;
+  --color-primary-hover: #d9700a;
+
+  --color-action-submit: var(--color-primary);
+  --color-action-submit-hover: var(--color-primary-hover);
+
+  --color-action-cancel: #ffffff;
+  --color-action-cancel-hover: #f3f4f6;
+  --color-action-cancel-border: #d1d5db;
+  --color-action-cancel-text: #374151;
+
+  --color-action-back: #ffffff;
+  --color-action-back-hover: #fff7ed;
+  --color-action-back-border: var(--color-primary);
+  --color-action-back-text: var(--color-primary);
+
+  --color-action-logout: #4b5563;
+  --color-action-logout-hover: #374151;
+
+  --color-action-view: #059669;
+  --color-action-view-hover: #047857;
+
+  --color-action-edit: #2563eb;
+  --color-action-edit-hover: #1d4ed8;
+
+  --color-action-delete: #dc2626;
+  --color-action-delete-hover: #b91c1c;
+
+  --color-action-verify: #4f46e5;
+  --color-action-verify-hover: #4338ca;
+  
+  --color-background-light: #f8f9fa;
+  --color-background-dark: #1a1d21;
+  
+  --color-surface-light: #ffffff;
+  --color-surface-dark: #212529;
+  
+  --color-border-light: #e9ecef;
+  --color-border-dark: #343a40;
+  
+  --color-text-main: #212529;
+  --color-text-muted: #6c757d;
+
+  --font-display: Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@layer base {
+  :root, [data-theme="orange"] {
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    color-scheme: light;
+    --color-primary: #f27f0d;
+    --color-primary-hover: #d9700a;
+    --color-action-submit: #f27f0d;
+    --color-action-submit-hover: #d9700a;
+    --color-action-back-border: #f27f0d;
+    --color-action-back-text: #f27f0d;
+  }
+
+  [data-theme="blue"] {
+    --color-primary: #1d68cd;
+    --color-primary-hover: #1653a7;
+    --color-action-submit: #1d68cd;
+    --color-action-submit-hover: #1653a7;
+    --color-action-back-border: #1d68cd;
+    --color-action-back-text: #1d68cd;
+  }
+
+  [data-theme="emerald"] {
+    --color-primary: #059669;
+    --color-primary-hover: #047857;
+    --color-action-submit: #059669;
+    --color-action-submit-hover: #047857;
+    --color-action-back-border: #059669;
+    --color-action-back-text: #059669;
+  }
+
+  [data-theme="indigo"] {
+    --color-primary: #4f46e5;
+    --color-primary-hover: #4338ca;
+    --color-action-submit: #4f46e5;
+    --color-action-submit-hover: #4338ca;
+    --color-action-back-border: #4f46e5;
+    --color-action-back-text: #4f46e5;
+  }
+
+  [data-theme="violet"] {
+    --color-primary: #7c3aed;
+    --color-primary-hover: #6d28d9;
+    --color-action-submit: #7c3aed;
+    --color-action-submit-hover: #6d28d9;
+    --color-action-back-border: #7c3aed;
+    --color-action-back-text: #7c3aed;
+  }
+
+  [data-theme="teal"] {
+    --color-primary: #0d9488;
+    --color-primary-hover: #0f766e;
+    --color-action-submit: #0d9488;
+    --color-action-submit-hover: #0f766e;
+    --color-action-back-border: #0d9488;
+    --color-action-back-text: #0d9488;
+  }
+
+  [data-theme="rose"] {
+    --color-primary: #e11d48;
+    --color-primary-hover: #be123c;
+    --color-action-submit: #e11d48;
+    --color-action-submit-hover: #be123c;
+    --color-action-back-border: #e11d48;
+    --color-action-back-text: #e11d48;
+  }
+
+  [data-theme="cyan"] {
+    --color-primary: #0284c7;
+    --color-primary-hover: #0369a1;
+    --color-action-submit: #0284c7;
+    --color-action-submit-hover: #0369a1;
+    --color-action-back-border: #0284c7;
+    --color-action-back-text: #0284c7;
+  }
+
+  /* Sidebar Dark Theme Variations */
+  :root, [data-sidebar="slate"] {
+    --sidebar-bg: #0f172a;
+    --sidebar-border: #1e293b;
+    --sidebar-hover: #1e293b;
+  }
+
+  [data-sidebar="midnight"] {
+    --sidebar-bg: #0b1329;
+    --sidebar-border: #172554;
+    --sidebar-hover: #172554;
+  }
+
+  [data-sidebar="zinc"] {
+    --sidebar-bg: #121316;
+    --sidebar-border: #27272a;
+    --sidebar-hover: #27272a;
+  }
+  
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    @apply bg-background-light text-text-main antialiased;
+  }
+
+  label {
+    @apply text-sm font-medium text-gray-700 dark:text-gray-300;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']),
+  select {
+    @apply h-10 text-sm;
+  }
+
+  textarea {
+    @apply text-sm;
+  }
+}
+
+@layer utilities {
+  @keyframes progress-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  .animate-progress-indeterminate {
+    animation: progress-indeterminate 1.5s infinite linear;
+    width: 100%;
+  }
+
+  /* Animasi Transisi Modal: Muncul dari bawah ke tengah (Slide Up + Fade) */
+  @keyframes modal-slide-up {
+    0% {
+      opacity: 0;
+      transform: translateY(2.5rem) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  .animate-modal-slide-up {
+    animation: modal-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Animasi Backdrop Modal: Fade in halus */
+  @keyframes modal-backdrop-fade {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  .animate-modal-backdrop {
+    animation: modal-backdrop-fade 0.22s ease-out forwards;
+  }
+
+  /* =========================================================
+   * Animasi Transisi Pesan & Dialog (GAWI Structured Alert)
+   * ========================================================= */
+  @keyframes gawi-alert-in-bottom-up {
+    0% { opacity: 0; transform: translateY(2.25rem) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes gawi-alert-out-bottom-up {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(1.5rem) scale(0.96); }
+  }
+  .gawi-alert-in-bottom-up { animation: gawi-alert-in-bottom-up 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .gawi-alert-out-bottom-up { animation: gawi-alert-out-bottom-up 0.18s ease-in forwards; }
+
+  @keyframes gawi-alert-in-top-down {
+    0% { opacity: 0; transform: translateY(-2.25rem) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes gawi-alert-out-top-down {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-1.5rem) scale(0.96); }
+  }
+  .gawi-alert-in-top-down { animation: gawi-alert-in-top-down 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .gawi-alert-out-top-down { animation: gawi-alert-out-top-down 0.18s ease-in forwards; }
+
+  @keyframes gawi-alert-in-fade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes gawi-alert-out-fade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .gawi-alert-in-fade { animation: gawi-alert-in-fade 0.22s ease-out forwards; }
+  .gawi-alert-out-fade { animation: gawi-alert-out-fade 0.16s ease-in forwards; }
+
+  @keyframes gawi-alert-in-slide-right {
+    0% { opacity: 0; transform: translateX(2.5rem) scale(0.97); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes gawi-alert-out-slide-right {
+    0% { opacity: 1; transform: translateX(0) scale(1); }
+    100% { opacity: 0; transform: translateX(2rem) scale(0.97); }
+  }
+  .gawi-alert-in-slide-right { animation: gawi-alert-in-slide-right 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .gawi-alert-out-slide-right { animation: gawi-alert-out-slide-right 0.18s ease-in forwards; }
+
+  @keyframes gawi-alert-in-zoom {
+    0% { opacity: 0; transform: scale(0.86); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes gawi-alert-out-zoom {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.9); }
+  }
+  .gawi-alert-in-zoom { animation: gawi-alert-in-zoom 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .gawi-alert-out-zoom { animation: gawi-alert-out-zoom 0.16s ease-in forwards; }
+}
+
+/* =========================================================
+ * Gaya Dialog Pesan Terstruktur GAWI (Header / Content / Footer)
+ * ========================================================= */
+.gawi-alert-popup {
+  padding: 0 !important;
+  border-radius: 1rem !important;
+  overflow: hidden !important;
+  width: 28.5rem !important;
+  max-width: calc(100vw - 2rem) !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.25) !important;
+}
+
+.dark .gawi-alert-popup {
+  background: #1f2937 !important;
+  color: #f3f4f6 !important;
+  border-color: #374151 !important;
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.6) !important;
+}
+
+.gawi-alert-html {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+
+.swal2-popup.gawi-alert-popup .swal2-actions.gawi-alert-actions {
+  margin: 0 !important;
+  padding: 0.75rem 1.25rem !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  background: #f8fafc !important;
+  border-top: 1px solid #e5e7eb !important;
+}
+
+.dark .swal2-popup.gawi-alert-popup .swal2-actions.gawi-alert-actions {
+  background: #111827 !important;
+  border-top-color: #374151 !important;
+}
+
+.gawi-alert-btn {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.4rem !important;
+  padding: 0.5rem 1.05rem !important;
+  border-radius: 0.625rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25rem !important;
+  white-space: nowrap !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease !important;
+}
+
+.gawi-alert-btn[style*="display: none"],
+.gawi-alert-btn[style*="display:none"] {
+  display: none !important;
+}
+
+.gawi-alert-btn:active {
+  transform: scale(0.98);
+}
+
+.gawi-alert-btn-cancel {
+  background: #ffffff !important;
+  color: #374151 !important;
+  border-color: #d1d5db !important;
+}
+.gawi-alert-btn-cancel:hover {
+  background: #f3f4f6 !important;
+}
+.dark .gawi-alert-btn-cancel {
+  background: #1f2937 !important;
+  color: #e5e7eb !important;
+  border-color: #4b5563 !important;
+}
+.dark .gawi-alert-btn-cancel:hover {
+  background: #374151 !important;
+}
+
+.gawi-alert-btn-primary {
+  background: var(--color-primary, #f27f0d) !important;
+  color: #ffffff !important;
+}
+.gawi-alert-btn-primary:hover {
+  background: var(--color-primary-hover, #d9700a) !important;
+}
+
+.gawi-alert-btn-error {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+.gawi-alert-btn-error:hover {
+  background: #be123c !important;
+}
+
+.gawi-alert-btn-warning {
+  background: #d97706 !important;
+  color: #ffffff !important;
+}
+.gawi-alert-btn-warning:hover {
+  background: #b45309 !important;
+}
+
+.gawi-alert-btn-success {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+.gawi-alert-btn-success:hover {
+  background: #047857 !important;
+}
+
+.gawi-alert-btn-info {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+.gawi-alert-btn-info:hover {
+  background: #1d4ed8 !important;
+}
