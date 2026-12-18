@@ -225,7 +225,10 @@ export const RAPAT_OPERATOR_UMUM_ROLES = [
 // --- Modul BMN, Keuangan, & Dokumentasi ---
 
 /** Role untuk modul BMN (Monitoring & Pengajuan). */
-export const BMN_ADMIN_ROLES = ALL_ADMIN_ROLES;
+export const BMN_ADMIN_ROLES = [
+    ...ALL_ADMIN_ROLES,
+    ROLES.GENERAL_SUPERADMIN,
+];
 
 /** Role untuk modul Notifikasi Keuangan. */
 export const KEUANGAN_NOTIFIKASI_ROLES = [
@@ -358,5 +361,6 @@ export const INFORMASI_ADMIN_ROLES = [
 export const BMN_SUPERADMIN_ROLES = [
     ROLES.ANY_SUPERADMIN,
     ROLES.SUPERADMIN,
+    ROLES.GENERAL_SUPERADMIN,
     ROLES.ADMIN,
 ];

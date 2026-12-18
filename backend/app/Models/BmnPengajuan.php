@@ -12,16 +12,19 @@ class BmnPengajuan extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'tanggal_mulai'   => 'date',
-        'tanggal_selesai' => 'date',
-        'disetujui_pada'  => 'datetime',
-        'jumlah'          => 'integer',
+        'tanggal_mulai'       => 'date',
+        'tanggal_selesai'     => 'date',
+        'tanggal_penghapusan' => 'date',
+        'disetujui_pada'      => 'datetime',
+        'daftar_barang_ids'   => 'array',
+        'jumlah'              => 'integer',
     ];
 
     protected $appends = [
         'nama_satker',
         'lampiran_url',
         'bast_url',
+        'label_jenis_pengajuan',
     ];
 
     public function barang()
@@ -44,29 +47,38 @@ class BmnPengajuan extends Model
         return $this->satuanKerja->nama ?? ($this->satuan_kerja_kode ?: '-');
     }
 
+    public function getLabelJenisPengajuanAttribute(): string
+    {
+        return match ($this->jenis_pengajuan) {
+            'peminjaman'     => 'Peminjaman Aset',
+            'penyerahan'     => 'Penyerahan BAST Pemegang',
+            'pemeliharaan'   => 'Pemeliharaan / Perbaikan',
+            'pengadaan_baru' => 'Pengadaan Aset Baru',
+            'penghapusan'    => 'Penghapusan Barang Rusak Berat',
+            default          => ucfirst((string) $this->jenis_pengajuan),
+        };
+    }
+
     public function getLampiranUrlAttribute(): ?string
     {
-        if (! $this->file_lampiran) {
-            return null;
-        }
-
-        if (str_starts_with($this->file_lampiran, 'http://') || str_starts_with($this->file_lampiran, 'https://')) {
-            return $this->file_lampiran;
-        }
-
-        return app(\App\Services\UploaderStorageService::class)->fileUrl($this->file_lampiran);
+        return $this->resolveStorageUrl($this->file_lampiran);
     }
 
     public function getBastUrlAttribute(): ?string
     {
-        if (! $this->bast_file) {
+        return $this->resolveStorageUrl($this->bast_file);
+    }
+
+    private function resolveStorageUrl(?string $path): ?string
+    {
+        if (! $path) {
             return null;
         }
 
-        if (str_starts_with($this->bast_file, 'http://') || str_starts_with($this->bast_file, 'https://')) {
-            return $this->bast_file;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
         }
 
-        return app(\App\Services\UploaderStorageService::class)->fileUrl($this->bast_file);
+        return app(\App\Services\UploaderStorageService::class)->fileUrl($path);
     }
 }

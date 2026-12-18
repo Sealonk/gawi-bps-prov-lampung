@@ -7,34 +7,38 @@ use App\Http\Controllers\Auth\LogoutController;
 // Master Controllers
 use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\SsoController;
+use App\Http\Controllers\BMN\BmnBarangController;
+use App\Http\Controllers\BMN\BmnPengajuanController;
+use App\Http\Controllers\BMN\BmnQrTrackingController;
 use App\Http\Controllers\Dashboard\HomeController;
-use App\Http\Controllers\FileProxyController;
 use App\Http\Controllers\Dokumentasi\DiskusiController;
 use App\Http\Controllers\Dokumentasi\DiskusiVoteController;
 use App\Http\Controllers\Dokumentasi\PanduanController;
+use App\Http\Controllers\FileProxyController;
+use App\Http\Controllers\Keuangan\KeuanganNotifikasiController;
 use App\Http\Controllers\Master\BankAccountController;
 use App\Http\Controllers\Master\ConfigController;
 use App\Http\Controllers\Master\InformasiController;
 use App\Http\Controllers\Master\MitraController;
 use App\Http\Controllers\Master\PegawaiController;
-use App\Http\Controllers\Master\StakeholderController;
 // Perjalanan Dinas Controllers
 use App\Http\Controllers\Master\PerjadinJabatanController;
 use App\Http\Controllers\Master\PokController;
 use App\Http\Controllers\Master\SatuanKerjaController;
+use App\Http\Controllers\Master\StakeholderController;
 use App\Http\Controllers\Master\TimKerjaController;
 use App\Http\Controllers\Master\UserController;
 use App\Http\Controllers\Master\ZoomAccountController;
 use App\Http\Controllers\Pengaturan\AplikasiController;
 use App\Http\Controllers\Pengaturan\BackupRestoreController;
-use App\Http\Controllers\Pengaturan\ThemeController;
 // Dokumentasi Controllers
 use App\Http\Controllers\Pengaturan\PermissionController;
 use App\Http\Controllers\Pengaturan\RoleController;
-use App\Http\Controllers\PerjalananDinas\LaporanPublicController;
+use App\Http\Controllers\Pengaturan\ThemeController;
 use App\Http\Controllers\PerjalananDinas\LaporanController;
 // Pengaturan Controllers
 use App\Http\Controllers\PerjalananDinas\LaporanFotoController;
+use App\Http\Controllers\PerjalananDinas\LaporanPublicController;
 use App\Http\Controllers\PerjalananDinas\MonitoringController;
 use App\Http\Controllers\PerjalananDinas\PelaksanaController;
 use App\Http\Controllers\PerjalananDinas\PermohonanSuratTugasController;
@@ -50,9 +54,6 @@ use App\Http\Controllers\Rapat\RapatBookingController;
 use App\Http\Controllers\Rapat\RapatDocumentController;
 use App\Http\Controllers\Rapat\RapatRoomController;
 use App\Http\Controllers\Rapat\RapatTindakLanjutController;
-use App\Http\Controllers\BMN\BmnBarangController;
-use App\Http\Controllers\BMN\BmnPengajuanController;
-use App\Http\Controllers\Keuangan\KeuanganNotifikasiController;
 use Illuminate\Http\Request;
 // Dashboard Controllers
 use Illuminate\Support\Facades\Route;
@@ -206,7 +207,7 @@ Route::get('storage/{path}', function ($path) {
 // Aktivitas pegawai: halaman publik hasil scan QR (tanpa auth)
 Route::get('aktivitas/publik/{token}/direktori', [AktivitasPublicController::class, 'direktori'])->middleware('throttle:30,1');
 Route::get('aktivitas/publik/{token}/foto', [AktivitasPublicController::class, 'foto'])->middleware('throttle:600,1');
-Route::get('aktivitas/publik/{token}',[AktivitasPublicController::class, 'show'])->middleware('throttle:60,1');
+Route::get('aktivitas/publik/{token}', [AktivitasPublicController::class, 'show'])->middleware('throttle:60,1');
 
 // Aktivitas pegawai: admin
 Route::middleware('auth:sanctum')->prefix('aktivitas')->group(function () {
@@ -363,11 +364,21 @@ Route::middleware('auth:sanctum')->prefix('rapat')->group(function () {
 
 // BMN (Barang Milik Negara) Routes
 Route::middleware('auth:sanctum')->prefix('bmn')->group(function () {
+    // Master Data Inventaris BMN (custom routes sebelum apiResource)
     Route::get('barangs/summary', [BmnBarangController::class, 'summary']);
     Route::get('barangs/clearance', [BmnBarangController::class, 'clearance']);
-    Route::get('barangs/export', [BmnBarangController::class, 'export']);
+    Route::get('barangs/template', [BmnBarangController::class, 'downloadTemplate']);
+    Route::post('barangs/import', [BmnBarangController::class, 'import']);
+    Route::match(['get', 'post'], 'barangs/export', [BmnBarangController::class, 'export']);
+    Route::post('barangs/{id}/tracking', [BmnQrTrackingController::class, 'storeTracking']);
     Route::apiResource('barangs', BmnBarangController::class);
 
+    // QR Code Scan, Cetak Label Batch & Generate Dokumen BAST/BHST
+    Route::get('scan/{qrToken}', [BmnQrTrackingController::class, 'scan']);
+    Route::post('qr/labels', [BmnQrTrackingController::class, 'batchLabels']);
+    Route::post('bast/generate', [BmnQrTrackingController::class, 'generateBast']);
+
+    // Pengajuan BMN (Peminjaman, Penyerahan, Pemeliharaan, Pengadaan Baru, Penghapusan Rusak Berat)
     Route::get('pengajuans/summary', [BmnPengajuanController::class, 'summary']);
     Route::get('pengajuans/template', [BmnPengajuanController::class, 'downloadTemplate']);
     Route::post('pengajuans/import', [BmnPengajuanController::class, 'import']);
