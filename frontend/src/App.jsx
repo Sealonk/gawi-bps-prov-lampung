@@ -5,6 +5,7 @@ import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
 import AuthProvider from './contexts/AuthProvider';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import { IS_BMN_DEMO } from './lib/demoMode';
 import RoleRoute from './components/layout/RoleRoute';
 import Loading from './components/ui/Loading';
 import {
@@ -102,6 +103,12 @@ const DokumenMonitoring = lazy(() => import('./pages/dokumen/Monitoring'));
 // BMN (Barang Milik Negara)
 const BmnMonitoring = lazy(() => import('./pages/bmn/BmnMonitoring'));
 const BmnPengajuan = lazy(() => import('./pages/bmn/BmnPengajuan'));
+const BmnPengajuanFormulir = lazy(() => import('./pages/bmn/BmnPengajuanFormulir'));
+const BmnDataMaster = lazy(() => import('./pages/bmn/BmnDataMaster'));
+const BmnTindakLanjut = lazy(() => import('./pages/bmn/BmnTindakLanjut'));
+const BmnTindakLanjutDetail = lazy(() => import('./pages/bmn/BmnTindakLanjutDetail'));
+const BmnPenghapusan = lazy(() => import('./pages/bmn/BmnPenghapusan'));
+const BmnScan = lazy(() => import('./pages/bmn/BmnScan'));
 
 // Keuangan
 const KeuanganNotifikasi = lazy(() => import('./pages/keuangan/KeuanganNotifikasi'));
@@ -116,12 +123,10 @@ const Profil = lazy(() => import('./pages/pengaturan/Profil'));
 const Theme = lazy(() => import('./pages/pengaturan/Theme'));
 const PengaturanAplikasi = lazy(() => import('./pages/pengaturan/PengaturanAplikasi'));
 
-const BmnScanRedirect = () => {
+// Stiker QR lama memakai alamat /bmn/qr/{token}
+const BmnQrRedirect = () => {
   const { qrToken } = useParams();
-  const target = qrToken
-    ? `/bmn/monitoring?qr=${encodeURIComponent(qrToken)}`
-    : '/bmn/monitoring';
-  return <Navigate to={target} replace />;
+  return <Navigate to={`/bmn/scan/${encodeURIComponent(qrToken)}`} replace />;
 };
 
 function App() {
@@ -133,7 +138,7 @@ function App() {
             <Suspense fallback={<Loading />}>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/login" element={<Login />} />
+                <Route path="/login" element={IS_BMN_DEMO ? <Navigate to="/bmn/monitoring" replace /> : <Login />} />
                 <Route path="/auth/sso/callback" element={<SsoCallback />} />
                 <Route path="/sso/callback" element={<SsoCallback />} />
                 <Route path="/laporan-public/:token" element={<LaporanPublic />} />
@@ -266,8 +271,14 @@ function App() {
                   <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
                     <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
                     <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
-                    <Route path="/bmn/scan/:qrToken" element={<BmnScanRedirect />} />
-                    <Route path="/bmn/qr/:qrToken" element={<BmnScanRedirect />} />
+                    <Route path="/bmn/pengajuan/formulir" element={<BmnPengajuanFormulir />} />
+                    <Route path="/bmn/data-master" element={<BmnDataMaster />} />
+                    <Route path="/bmn/tindak-lanjut" element={<BmnTindakLanjut />} />
+                    <Route path="/bmn/tindak-lanjut/:id" element={<BmnTindakLanjutDetail />} />
+                    <Route path="/bmn/penghapusan" element={<BmnPenghapusan />} />
+                    <Route path="/bmn/scan" element={<BmnScan />} />
+                    <Route path="/bmn/scan/:qrToken" element={<BmnScan />} />
+                    <Route path="/bmn/qr/:qrToken" element={<BmnQrRedirect />} />
                     <Route path="/bmn" element={<Navigate to="/bmn/monitoring" replace />} />
                   </Route>
 

@@ -5,6 +5,8 @@ import { ROLES, RINCIAN_BIAYA_ROLES, KEUANGAN_NOTIFIKASI_SIDEBAR_ROLES, AKTIVITA
 import { checkRole } from '../../utils/roleHelper';
 import logo from '../../assets/img/gawi.png';
 import Button from '../ui/Button';
+import { IS_BMN_DEMO } from '../../lib/demoMode';
+import useBmnMenu from '../../hooks/useBmnMenu';
 
 const hasActiveDescendant = (nodes, pathname) => {
   return React.Children.toArray(nodes).some((child) => {
@@ -12,6 +14,9 @@ const hasActiveDescendant = (nodes, pathname) => {
       return false;
     }
     if (child.props.to && child.props.to === pathname) {
+      return true;
+    }
+    if (child.props.activePrefix && pathname.startsWith(child.props.activePrefix)) {
       return true;
     }
     if (child.props.children) {
@@ -130,9 +135,9 @@ const SidebarLink = ({ to, icon, label, active, children }) => {
   );
 };
 
-const SubLink = ({ to, label }) => {
+const SubLink = ({ to, label, activePrefix }) => {
   const location = useLocation();
-  const isActive = location.pathname === to;
+  const isActive = location.pathname === to || Boolean(activePrefix && location.pathname.startsWith(activePrefix));
 
   return (
     <Link
@@ -163,6 +168,7 @@ const SectionTitle = ({ title }) => {
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
   const { user } = useAuth();
   const location = useLocation();
+  const bmnMenu = useBmnMenu();
 
   const isPengajuanActive = location.pathname.startsWith('/dokumen/pengajuan');
 
@@ -334,6 +340,8 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
   }, []);
 
   const isCollapsed = !isOpen && isDesktop;
+  // Mode demo BMN berjalan tanpa backend, jadi menu modul lain disembunyikan
+  const tampilModulLain = !IS_BMN_DEMO;
 
   return (
     <>
@@ -398,18 +406,18 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
 
             {/* Scrollable / Visible Navigation */}
             <div className={`flex-1 ${isCollapsed ? 'overflow-visible px-2 py-3 space-y-1.5' : 'overflow-y-auto px-3 py-4 space-y-1 custom-scrollbar'}`}>
-              <SidebarLink to="/" icon="dashboard" label="Dashboard" />
+              {tampilModulLain && <SidebarLink to="/" icon="dashboard" label="Dashboard" />}
 
               {showUtama && <SectionTitle title="UTAMA" />}
 
-              {showPenugasan && (
+              {tampilModulLain && showPenugasan && (
                 <SidebarLink icon="assignment" label="Penugasan">
                   <SubLink to="/penugasan/permohonan" label="Permohonan" />
                   {showSuratTugas && <SubLink to="/penugasan/surat-tugas" label="Surat Tugas" />}
                 </SidebarLink>
               )}
 
-              {showPerjalananDinas && (
+              {tampilModulLain && showPerjalananDinas && (
                 <SidebarLink icon="business_center" label="Perjalanan Dinas">
                   {showLaporan && <SubLink to="/perjalanan-dinas/laporan" label="Laporan" />}
                   {showRincianBiaya && <SubLink to="/perjalanan-dinas/rincian-biaya" label="Rincian Biaya" />}
@@ -446,7 +454,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {showRapat && (
+              {tampilModulLain && showRapat && (
                 <SidebarLink icon="groups" label="Rapat">
                   {showRapatBooking && <SubLink to="/rapat/booking" label="Booking" />}
                   {showRapatTindakLanjut && <SubLink to="/rapat/tindak-lanjut" label="Tindak Lanjut" />}
@@ -469,7 +477,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {showDokumen && (
+              {tampilModulLain && showDokumen && (
                 <SidebarLink icon="archive" label="Arsip">
                   {showDokumenPengajuan && (
                     <details className="group/sub" open={isPengajuanActive}>
@@ -500,16 +508,17 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {showAktivitas && <SidebarLink to="/aktivitas" icon="event_note" label="Aktivitas" />}
+              {tampilModulLain && showAktivitas && <SidebarLink to="/aktivitas" icon="event_note" label="Aktivitas" />}
 
               {showBMN && (
                 <SidebarLink icon="inventory_2" label="BMN">
-                  <SubLink to="/bmn/monitoring" label="Monitoring" />
-                  <SubLink to="/bmn/pengajuan" label="Pengajuan" />
+                  {bmnMenu.map(({ to, label }) => (
+                    <SubLink key={to} to={to} label={label} activePrefix={`${to}/`} />
+                  ))}
                 </SidebarLink>
               )}
 
-              {showKeuangan && (
+              {tampilModulLain && showKeuangan && (
                 <SidebarLink icon="payments" label="Keuangan">
                   <SubLink to="/keuangan/notifikasi" label="Notifikasi" />
                   <SubLink to="/keuangan/kategori" label="Kategori" />
@@ -517,7 +526,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {(showMaster || showInformasi) && (
+              {tampilModulLain && (showMaster || showInformasi) && (
                 <>
                   <SectionTitle title="MASTER" />
                   {showMaster && (
@@ -556,7 +565,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </>
               )}
 
-              {showPengaturan && (
+              {tampilModulLain && showPengaturan && (
                 <>
                   <SectionTitle title="PENGATURAN" />
                   <SidebarLink icon="settings" label="Konfigurasi">
@@ -567,7 +576,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </>
               )}
 
-              {showDokumentasi && (
+              {tampilModulLain && showDokumentasi && (
                 <>
                   <SectionTitle title="DOKUMENTASI" />
                   {(showPanduan || showDiskusi) && (
