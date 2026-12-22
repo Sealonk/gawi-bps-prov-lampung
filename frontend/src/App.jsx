@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -18,10 +18,23 @@ import {
   BMN_ADMIN_ROLES,
   KEUANGAN_NOTIFIKASI_ROLES,
 } from './constants/roles';
+import {
+  SuratMasuk,
+  SuratKeluar,
+  Sertifikat,
+  Penghargaan,
+  LaporanDokumen,
+  NotaDinas,
+  Memo,
+  SOP,
+  Koperasi,
+  DWP,
+  FPBOS,
+} from './pages/dokumen';
 
 // Lazy imports
 const Login = lazy(() => import('./pages/auth/Login'));
-const SsoCallback = lazy(() => import('./pages/auth/SsoCallback')); // Import SsoCallback
+const SsoCallback = lazy(() => import('./pages/auth/SsoCallback'));
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
 
 // Penugasan (Permohonan & Surat Tugas)
@@ -84,19 +97,6 @@ const Diskusi = lazy(() => import('./pages/dokumentasi/Diskusi'));
 const LogPerubahan = lazy(() => import('./pages/dokumentasi/LogPerubahan'));
 
 // Dokumen
-import {
-  SuratMasuk,
-  SuratKeluar,
-  Sertifikat,
-  Penghargaan,
-  LaporanDokumen,
-  NotaDinas,
-  Memo,
-  SOP,
-  Koperasi,
-  DWP,
-  FPBOS,
-} from './pages/dokumen';
 const DokumenMonitoring = lazy(() => import('./pages/dokumen/Monitoring'));
 
 // BMN (Barang Milik Negara)
@@ -116,180 +116,187 @@ const Profil = lazy(() => import('./pages/pengaturan/Profil'));
 const Theme = lazy(() => import('./pages/pengaturan/Theme'));
 const PengaturanAplikasi = lazy(() => import('./pages/pengaturan/PengaturanAplikasi'));
 
+const BmnScanRedirect = () => {
+  const { qrToken } = useParams();
+  const target = qrToken
+    ? `/bmn/monitoring?qr=${encodeURIComponent(qrToken)}`
+    : '/bmn/monitoring';
+  return <Navigate to={target} replace />;
+};
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <Router>
           <AuthProvider>
-          <Suspense fallback={<Loading />}>
-          <Routes>
-          {/* Public Routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/auth/sso/callback" element={<SsoCallback />} />
-          <Route path="/sso/callback" element={<SsoCallback />} />
-          <Route path="/laporan-public/:token" element={<LaporanPublic />} />
-          <Route path="/aktivitas-public/:token" element={<AktivitasPublic />} />
+            <Suspense fallback={<Loading />}>
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/login" element={<Login />} />
+                <Route path="/auth/sso/callback" element={<SsoCallback />} />
+                <Route path="/sso/callback" element={<SsoCallback />} />
+                <Route path="/laporan-public/:token" element={<LaporanPublic />} />
+                <Route path="/aktivitas-public/:token" element={<AktivitasPublic />} />
 
-          {/* Protected Routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Dashboard />} />
+                {/* Protected Routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/" element={<Dashboard />} />
 
-            {/* Penugasan - Permohonan */}
-            <Route path="/penugasan/permohonan" element={<Permohonan />} />
-            <Route path="/penugasan/permohonan/create" element={<PermohonanCreate />} />
-            <Route path="/penugasan/permohonan/edit/:slug" element={<PermohonanEdit />} />
-            <Route path="/penugasan/permohonan/view/:slug" element={<PermohonanDetail />} />
-            <Route path="/penugasan/permohonan/verify/:slug" element={<PermohonanVerify />} />
-            <Route path="/penugasan/permohonan/:slug/create-surat" element={<PermohonanCreateSurat />} />
+                  {/* Penugasan - Permohonan */}
+                  <Route path="/penugasan/permohonan" element={<Permohonan />} />
+                  <Route path="/penugasan/permohonan/create" element={<PermohonanCreate />} />
+                  <Route path="/penugasan/permohonan/edit/:slug" element={<PermohonanEdit />} />
+                  <Route path="/penugasan/permohonan/view/:slug" element={<PermohonanDetail />} />
+                  <Route path="/penugasan/permohonan/verify/:slug" element={<PermohonanVerify />} />
+                  <Route path="/penugasan/permohonan/:slug/create-surat" element={<PermohonanCreateSurat />} />
 
-            {/* Backwards compatibility: old Perjalanan Dinas URLs for Permohonan */}
-            <Route path="/perjalanan-dinas/permohonan" element={<Permohonan />} />
-            <Route path="/perjalanan-dinas/permohonan/create" element={<PermohonanCreate />} />
-            <Route path="/perjalanan-dinas/permohonan/edit/:slug" element={<PermohonanEdit />} />
-            <Route path="/perjalanan-dinas/permohonan/view/:slug" element={<PermohonanDetail />} />
-            <Route path="/perjalanan-dinas/permohonan/verify/:slug" element={<PermohonanVerify />} />
-            <Route path="/perjalanan-dinas/permohonan/:slug/create-surat" element={<PermohonanCreateSurat />} />
+                  {/* Backwards compatibility: old Perjalanan Dinas URLs for Permohonan */}
+                  <Route path="/perjalanan-dinas/permohonan" element={<Permohonan />} />
+                  <Route path="/perjalanan-dinas/permohonan/create" element={<PermohonanCreate />} />
+                  <Route path="/perjalanan-dinas/permohonan/edit/:slug" element={<PermohonanEdit />} />
+                  <Route path="/perjalanan-dinas/permohonan/view/:slug" element={<PermohonanDetail />} />
+                  <Route path="/perjalanan-dinas/permohonan/verify/:slug" element={<PermohonanVerify />} />
+                  <Route path="/perjalanan-dinas/permohonan/:slug/create-surat" element={<PermohonanCreateSurat />} />
 
-            {/* Penugasan - Surat Tugas: Excluded for Kepala */}
-            <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
-              <Route path="/penugasan/surat-tugas" element={<SuratTugas />} />
-              <Route path="/penugasan/surat-tugas/create" element={<SuratTugasCreate />} />
-              <Route path="/penugasan/surat-tugas/edit/:slug" element={<SuratTugasEdit />} />
-              <Route path="/penugasan/surat-tugas/view/:slug" element={<SuratTugasDetail />} />
+                  {/* Penugasan - Surat Tugas: Excluded for Kepala */}
+                  <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
+                    <Route path="/penugasan/surat-tugas" element={<SuratTugas />} />
+                    <Route path="/penugasan/surat-tugas/create" element={<SuratTugasCreate />} />
+                    <Route path="/penugasan/surat-tugas/edit/:slug" element={<SuratTugasEdit />} />
+                    <Route path="/penugasan/surat-tugas/view/:slug" element={<SuratTugasDetail />} />
 
-              {/* Backwards compatibility: old Perjalanan Dinas URLs for Surat Tugas */}
-              <Route path="/perjalanan-dinas/surat-tugas" element={<SuratTugas />} />
-              <Route path="/perjalanan-dinas/surat-tugas/create" element={<SuratTugasCreate />} />
-              <Route path="/perjalanan-dinas/surat-tugas/edit/:slug" element={<SuratTugasEdit />} />
-              <Route path="/perjalanan-dinas/surat-tugas/view/:slug" element={<SuratTugasDetail />} />
-            </Route>
+                    {/* Backwards compatibility: old Perjalanan Dinas URLs for Surat Tugas */}
+                    <Route path="/perjalanan-dinas/surat-tugas" element={<SuratTugas />} />
+                    <Route path="/perjalanan-dinas/surat-tugas/create" element={<SuratTugasCreate />} />
+                    <Route path="/perjalanan-dinas/surat-tugas/edit/:slug" element={<SuratTugasEdit />} />
+                    <Route path="/perjalanan-dinas/surat-tugas/view/:slug" element={<SuratTugasDetail />} />
+                  </Route>
 
-            {/* Laporan: Accessible to all (based on 'kecuali surat laporan' for Kepala) */}
-            <Route path="/perjalanan-dinas/laporan" element={<Laporan />} />
-            <Route path="/perjalanan-dinas/laporan/create" element={<LaporanCreate />} />
-            <Route path="/perjalanan-dinas/laporan/edit/:slug" element={<LaporanEdit />} />
-            <Route path="/perjalanan-dinas/laporan/view/:slug" element={<LaporanDetail />} />
+                  {/* Laporan: Accessible to all (based on 'kecuali surat laporan' for Kepala) */}
+                  <Route path="/perjalanan-dinas/laporan" element={<Laporan />} />
+                  <Route path="/perjalanan-dinas/laporan/create" element={<LaporanCreate />} />
+                  <Route path="/perjalanan-dinas/laporan/edit/:slug" element={<LaporanEdit />} />
+                  <Route path="/perjalanan-dinas/laporan/view/:slug" element={<LaporanDetail />} />
 
-            {/* Rincian Biaya: Excluded for Kepala */}
-            <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
-              <Route path="/perjalanan-dinas/rincian-biaya" element={<RincianBiaya />} />
-              <Route path="/perjalanan-dinas/rincian-biaya/:slug" element={<RincianBiayaDetail mode="view" />} />
-              <Route path="/perjalanan-dinas/rincian-biaya/edit/:slug" element={<RincianBiayaDetail mode="edit" />} />
-            </Route>
-            
-            <Route path="/perjalanan-dinas/rekap/akun" element={<RekapAkun />} />
-            <Route path="/perjalanan-dinas/rekap/pegawai" element={<RekapPegawai />} />
-            
-            {/* Monitoring Routes */}
-            {/* Monitoring: Accessible to all (based on 'kecuali monitoring' for Kepala) */}
-            <Route path="/monitoring/kalender" element={<Kalender />} />
-            <Route path="/monitoring/matriks" element={<Matriks />} />
-            
-            {/* Aktivitas Pegawai: superadmin, admin, kepala, operator */}
-            <Route element={<RoleRoute allowed={AKTIVITAS_ACCESS_ROLES} />}>
-              <Route path="/aktivitas" element={<Aktivitas />} />
-              <Route path="/aktivitas/cetak-qr" element={<AktivitasCetakQr />} />
-            </Route>
+                  {/* Rincian Biaya: Excluded for Kepala */}
+                  <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
+                    <Route path="/perjalanan-dinas/rincian-biaya" element={<RincianBiaya />} />
+                    <Route path="/perjalanan-dinas/rincian-biaya/:slug" element={<RincianBiayaDetail mode="view" />} />
+                    <Route path="/perjalanan-dinas/rincian-biaya/edit/:slug" element={<RincianBiayaDetail mode="edit" />} />
+                  </Route>
 
-            {/* Master Data */}
-            {/* Satuan Kerja, Tim Kerja, Pegawai, Mitra: Excluded for Kepala */}
-            <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
-              <Route path="/master/satuan-kerja" element={<SatuanKerja />} />
-              <Route path="/master/tim-kerja" element={<TimKerja />} />
-              <Route path="/master/pok" element={<POK />} />
-              <Route path="/master/pegawai" element={<Pegawai />} />
-              <Route path="/master/mitra" element={<Mitra />} />
-              <Route path="/master/stakeholder" element={<Stakeholder />} />
-              <Route path="/master/ruangan" element={<RapatRuangan />} />
-            </Route>
+                  <Route path="/perjalanan-dinas/rekap/akun" element={<RekapAkun />} />
+                  <Route path="/perjalanan-dinas/rekap/pegawai" element={<RekapPegawai />} />
 
-            <Route element={<RoleRoute allowed={MASTER_PERJADIN_ROLES} />}>
-              <Route path="/master/akun-bank" element={<AkunBank />} />
-              <Route path="/master/jabatan-perjadin" element={<JabatanPerjadin />} />
-            </Route>
+                  {/* Monitoring Routes */}
+                  <Route path="/monitoring/kalender" element={<Kalender />} />
+                  <Route path="/monitoring/matriks" element={<Matriks />} />
 
-            {/* Akun Zoom, Pengguna, Configs: Only for Admins/Superadmins */}
-            <Route element={<RoleRoute allowed={ADMIN_ROLES} />}>
-              <Route path="/master/akun-zoom" element={<AkunZoom />} />
-              <Route path="/master/pengguna" element={<Pengguna />} />
-              <Route path="/master/configs" element={<Configs />} />
-            </Route>
+                  {/* Aktivitas Pegawai: superadmin, admin, kepala, operator */}
+                  <Route element={<RoleRoute allowed={AKTIVITAS_ACCESS_ROLES} />}>
+                    <Route path="/aktivitas" element={<Aktivitas />} />
+                    <Route path="/aktivitas/cetak-qr" element={<AktivitasCetakQr />} />
+                  </Route>
 
-            {/* Informasi: For Admins/Superadmins and informasi-* roles */}
-            <Route element={<RoleRoute allowed={INFORMASI_ROLES} />}>
-              <Route path="/master/informasi" element={<Informasi />} />
-            </Route>
-            
-            {/* Rapat */}
-            <Route element={<RoleRoute excluded={RAPAT_KEPALA_EXCLUDED_ROLES} />}>
-              <Route path="/rapat/booking" element={<RapatBooking />} />
-              <Route path="/rapat/booking/create" element={<RapatBookingCreate />} />
-              <Route path="/rapat/booking/edit/:slug" element={<RapatBookingEdit />} />
-              <Route path="/rapat/booking/view/:slug" element={<RapatBookingDetail />} />
-              <Route path="/rapat/booking/submit/:slug" element={<RapatBookingSubmit />} />
-              <Route path="/rapat/tindak-lanjut" element={<RapatTindakLanjut />} />
-              <Route path="/rapat/monitoring/kalender" element={<RapatKalender />} />
-              <Route path="/rapat/monitoring/statistik" element={<RapatMonitoring />} />
-              <Route path="/rapat/monitoring/rekapitulasi" element={<RapatRekapitulasi />} />
-            </Route>
-            <Route path="/rapat/kalender" element={<Navigate to="/rapat/monitoring/kalender" replace />} />
-            <Route path="/rapat/monitoring" element={<Navigate to="/rapat/monitoring/statistik" replace />} />
-            <Route path="/rapat/rekapitulasi" element={<Navigate to="/rapat/monitoring/rekapitulasi" replace />} />
-            
-            {/* Dokumentasi: All */}
-            <Route path="/dokumentasi/panduan" element={<Panduan />} />
-            <Route path="/dokumentasi/diskusi" element={<Diskusi />} />
-            <Route path="/dokumentasi/log-perubahan" element={<LogPerubahan />} />
+                  {/* Master Data */}
+                  <Route element={<RoleRoute excluded={KEPALA_EXCLUDED_ROLES} />}>
+                    <Route path="/master/satuan-kerja" element={<SatuanKerja />} />
+                    <Route path="/master/tim-kerja" element={<TimKerja />} />
+                    <Route path="/master/pok" element={<POK />} />
+                    <Route path="/master/pegawai" element={<Pegawai />} />
+                    <Route path="/master/mitra" element={<Mitra />} />
+                    <Route path="/master/stakeholder" element={<Stakeholder />} />
+                    <Route path="/master/ruangan" element={<RapatRuangan />} />
+                  </Route>
 
-            {/* Dokumen */}
-            <Route path="/dokumen/pengajuan/surat-masuk" element={<SuratMasuk />} />
-            <Route path="/dokumen/pengajuan/surat-keluar" element={<SuratKeluar />} />
-            <Route path="/dokumen/pengajuan/sertifikat" element={<Sertifikat />} />
-            <Route path="/dokumen/pengajuan/penghargaan" element={<Penghargaan />} />
-            <Route path="/dokumen/pengajuan/laporan" element={<LaporanDokumen />} />
-            <Route path="/dokumen/pengajuan/nota-dinas" element={<NotaDinas />} />
-            <Route path="/dokumen/pengajuan/memo" element={<Memo />} />
-            <Route path="/dokumen/pengajuan/sop" element={<SOP />} />
-            <Route path="/dokumen/pengajuan/koperasi" element={<Koperasi />} />
-            <Route path="/dokumen/pengajuan/dwp" element={<DWP />} />
-            <Route path="/dokumen/pengajuan/fp-bos" element={<FPBOS />} />
-            <Route path="/dokumen/monitoring" element={<DokumenMonitoring />} />
-            
-            {/* BMN (Barang Milik Negara) - Superadmin & Admin */}
-            <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
-              <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
-              <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
-              <Route path="/bmn" element={<Navigate to="/bmn/monitoring" replace />} />
-            </Route>
+                  <Route element={<RoleRoute allowed={MASTER_PERJADIN_ROLES} />}>
+                    <Route path="/master/akun-bank" element={<AkunBank />} />
+                    <Route path="/master/jabatan-perjadin" element={<JabatanPerjadin />} />
+                  </Route>
 
-            {/* Keuangan - Superadmin, Admin, Keuangan Roles */}
-            <Route element={<RoleRoute allowed={KEUANGAN_NOTIFIKASI_ROLES} />}>
-              <Route path="/keuangan/notifikasi" element={<KeuanganNotifikasi />} />
-              <Route path="/keuangan/kategori" element={<KeuanganKategori />} />
-              <Route path="/keuangan/blast" element={<KeuanganBlast />} />
-              <Route path="/keuangan" element={<Navigate to="/keuangan/notifikasi" replace />} />
-            </Route>
+                  {/* Akun Zoom, Pengguna, Configs: Only for Admins/Superadmins */}
+                  <Route element={<RoleRoute allowed={ADMIN_ROLES} />}>
+                    <Route path="/master/akun-zoom" element={<AkunZoom />} />
+                    <Route path="/master/pengguna" element={<Pengguna />} />
+                    <Route path="/master/configs" element={<Configs />} />
+                  </Route>
 
-            {/* Pengaturan */}
-            {/* Admin Tools & Konfigurasi: Only for Superadmins */}
-            <Route element={<RoleRoute allowed={SUPERADMIN_ROLES} />}>
-              <Route path="/pengaturan/aplikasi" element={<PengaturanAplikasi />} />
-              <Route path="/pengaturan/theme" element={<Theme />} />
-              <Route path="/pengaturan/tema" element={<Navigate to="/pengaturan/theme" replace />} />
-              <Route path="/pengaturan/backup-restore" element={<BackupRestore />} />
-              <Route path="/pengaturan/roles" element={<Roles />} />
-              <Route path="/pengaturan/permissions" element={<Permissions />} />
-            </Route>
+                  {/* Informasi: For Admins/Superadmins and informasi-* roles */}
+                  <Route element={<RoleRoute allowed={INFORMASI_ROLES} />}>
+                    <Route path="/master/informasi" element={<Informasi />} />
+                  </Route>
 
-            {/* Profil: All */}
-            <Route path="/pengaturan/profil" element={<Profil />} />
-          </Route>
-        </Routes>
-        </Suspense>
-      </AuthProvider>
-    </Router>
-    </ThemeProvider>
+                  {/* Rapat */}
+                  <Route element={<RoleRoute excluded={RAPAT_KEPALA_EXCLUDED_ROLES} />}>
+                    <Route path="/rapat/booking" element={<RapatBooking />} />
+                    <Route path="/rapat/booking/create" element={<RapatBookingCreate />} />
+                    <Route path="/rapat/booking/edit/:slug" element={<RapatBookingEdit />} />
+                    <Route path="/rapat/booking/view/:slug" element={<RapatBookingDetail />} />
+                    <Route path="/rapat/booking/submit/:slug" element={<RapatBookingSubmit />} />
+                    <Route path="/rapat/tindak-lanjut" element={<RapatTindakLanjut />} />
+                    <Route path="/rapat/monitoring/kalender" element={<RapatKalender />} />
+                    <Route path="/rapat/monitoring/statistik" element={<RapatMonitoring />} />
+                    <Route path="/rapat/monitoring/rekapitulasi" element={<RapatRekapitulasi />} />
+                  </Route>
+                  <Route path="/rapat/kalender" element={<Navigate to="/rapat/monitoring/kalender" replace />} />
+                  <Route path="/rapat/monitoring" element={<Navigate to="/rapat/monitoring/statistik" replace />} />
+                  <Route path="/rapat/rekapitulasi" element={<Navigate to="/rapat/monitoring/rekapitulasi" replace />} />
+
+                  {/* Dokumentasi: All */}
+                  <Route path="/dokumentasi/panduan" element={<Panduan />} />
+                  <Route path="/dokumentasi/diskusi" element={<Diskusi />} />
+                  <Route path="/dokumentasi/log-perubahan" element={<LogPerubahan />} />
+
+                  {/* Dokumen */}
+                  <Route path="/dokumen/pengajuan/surat-masuk" element={<SuratMasuk />} />
+                  <Route path="/dokumen/pengajuan/surat-keluar" element={<SuratKeluar />} />
+                  <Route path="/dokumen/pengajuan/sertifikat" element={<Sertifikat />} />
+                  <Route path="/dokumen/pengajuan/penghargaan" element={<Penghargaan />} />
+                  <Route path="/dokumen/pengajuan/laporan" element={<LaporanDokumen />} />
+                  <Route path="/dokumen/pengajuan/nota-dinas" element={<NotaDinas />} />
+                  <Route path="/dokumen/pengajuan/memo" element={<Memo />} />
+                  <Route path="/dokumen/pengajuan/sop" element={<SOP />} />
+                  <Route path="/dokumen/pengajuan/koperasi" element={<Koperasi />} />
+                  <Route path="/dokumen/pengajuan/dwp" element={<DWP />} />
+                  <Route path="/dokumen/pengajuan/fp-bos" element={<FPBOS />} />
+                  <Route path="/dokumen/monitoring" element={<DokumenMonitoring />} />
+
+                  {/* BMN (Barang Milik Negara) - Superadmin & Admin */}
+                  <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
+                    <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
+                    <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
+                    <Route path="/bmn/scan/:qrToken" element={<BmnScanRedirect />} />
+                    <Route path="/bmn/qr/:qrToken" element={<BmnScanRedirect />} />
+                    <Route path="/bmn" element={<Navigate to="/bmn/monitoring" replace />} />
+                  </Route>
+
+                  {/* Keuangan - Superadmin, Admin, Keuangan Roles */}
+                  <Route element={<RoleRoute allowed={KEUANGAN_NOTIFIKASI_ROLES} />}>
+                    <Route path="/keuangan/notifikasi" element={<KeuanganNotifikasi />} />
+                    <Route path="/keuangan/kategori" element={<KeuanganKategori />} />
+                    <Route path="/keuangan/blast" element={<KeuanganBlast />} />
+                    <Route path="/keuangan" element={<Navigate to="/keuangan/notifikasi" replace />} />
+                  </Route>
+
+                  {/* Pengaturan */}
+                  <Route element={<RoleRoute allowed={SUPERADMIN_ROLES} />}>
+                    <Route path="/pengaturan/aplikasi" element={<PengaturanAplikasi />} />
+                    <Route path="/pengaturan/theme" element={<Theme />} />
+                    <Route path="/pengaturan/tema" element={<Navigate to="/pengaturan/theme" replace />} />
+                    <Route path="/pengaturan/backup-restore" element={<BackupRestore />} />
+                    <Route path="/pengaturan/roles" element={<Roles />} />
+                    <Route path="/pengaturan/permissions" element={<Permissions />} />
+                  </Route>
+
+                  {/* Profil: All */}
+                  <Route path="/pengaturan/profil" element={<Profil />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </AuthProvider>
+        </Router>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

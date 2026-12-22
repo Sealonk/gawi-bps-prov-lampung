@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LogoutController;
 // Master Controllers
 use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\SsoController;
+// BMN Controllers
 use App\Http\Controllers\BMN\BmnBarangController;
 use App\Http\Controllers\BMN\BmnPengajuanController;
 use App\Http\Controllers\BMN\BmnQrTrackingController;
@@ -370,21 +371,23 @@ Route::middleware('auth:sanctum')->prefix('bmn')->group(function () {
     Route::get('barangs/template', [BmnBarangController::class, 'downloadTemplate']);
     Route::post('barangs/import', [BmnBarangController::class, 'import']);
     Route::match(['get', 'post'], 'barangs/export', [BmnBarangController::class, 'export']);
-    Route::post('barangs/{id}/tracking', [BmnQrTrackingController::class, 'storeTracking']);
+    Route::post('barangs/{id}/tracking', [BmnQrTrackingController::class, 'storeTracking'])->whereNumber('id');
+    Route::post('barangs/{id}', [BmnBarangController::class, 'update'])->whereNumber('id'); // fallback multipart POST update
     Route::apiResource('barangs', BmnBarangController::class);
 
-    // QR Code Scan, Cetak Label Batch & Generate Dokumen BAST/BHST
+    // QR Code Scan, Cetak Label Batch (terpilih / semua) & Generate Dokumen BAST/BHST/BA Pemusnahan
     Route::get('scan/{qrToken}', [BmnQrTrackingController::class, 'scan']);
-    Route::post('qr/labels', [BmnQrTrackingController::class, 'batchLabels']);
+    Route::match(['get', 'post'], 'qr/labels', [BmnQrTrackingController::class, 'batchLabels']);
     Route::post('bast/generate', [BmnQrTrackingController::class, 'generateBast']);
 
     // Pengajuan BMN (Peminjaman, Penyerahan, Pemeliharaan, Pengadaan Baru, Penghapusan Rusak Berat)
     Route::get('pengajuans/summary', [BmnPengajuanController::class, 'summary']);
     Route::get('pengajuans/template', [BmnPengajuanController::class, 'downloadTemplate']);
     Route::post('pengajuans/import', [BmnPengajuanController::class, 'import']);
-    Route::post('pengajuans/{id}/approve', [BmnPengajuanController::class, 'approve']);
-    Route::post('pengajuans/{id}/reject', [BmnPengajuanController::class, 'reject']);
-    Route::post('pengajuans/{id}/complete', [BmnPengajuanController::class, 'complete']);
+    Route::post('pengajuans/{id}/approve', [BmnPengajuanController::class, 'approve'])->whereNumber('id');
+    Route::post('pengajuans/{id}/reject', [BmnPengajuanController::class, 'reject'])->whereNumber('id');
+    Route::post('pengajuans/{id}/complete', [BmnPengajuanController::class, 'complete'])->whereNumber('id');
+    Route::post('pengajuans/{id}', [BmnPengajuanController::class, 'update'])->whereNumber('id'); // fallback multipart POST update
     Route::apiResource('pengajuans', BmnPengajuanController::class);
 });
 

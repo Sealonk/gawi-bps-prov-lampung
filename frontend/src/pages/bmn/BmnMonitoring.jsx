@@ -156,7 +156,7 @@ const BmnMonitoring = () => {
                 </div>
                 <Select
                   value={m.filterSatker}
-                  onChange={(e) => { m.setFilterSatker(e.target.value); m.setCurrentPage(1); }}
+                  onChange={(e) => { m.setFilterSatker(e.target.value); m.setCurrentPage(1); m.setSelectedIds([]); }}
                   disabled={m.summary.meta?.can_filter_satker === false}
                   className="w-full h-10 text-sm rounded-xl disabled:bg-gray-100 disabled:opacity-85"
                 >
@@ -173,7 +173,7 @@ const BmnMonitoring = () => {
                 </label>
                 <Select
                   value={m.filterTahun}
-                  onChange={(e) => { m.setFilterTahun(e.target.value); m.setCurrentPage(1); }}
+                  onChange={(e) => { m.setFilterTahun(e.target.value); m.setCurrentPage(1); m.setSelectedIds([]); }}
                   className="w-full h-10 text-sm rounded-xl"
                 >
                   <option value="">Semua Tahun</option>
@@ -193,6 +193,7 @@ const BmnMonitoring = () => {
                     m.setFilterKategori(e.target.value);
                     if (e.target.value) m.setActiveTab(e.target.value);
                     m.setCurrentPage(1);
+                    m.setSelectedIds([]);
                   }}
                   className="w-full h-10 text-sm rounded-xl"
                 >
@@ -254,20 +255,27 @@ const BmnMonitoring = () => {
               <ActionDropdown
                 label="Aksi"
                 items={[
-                  ...(selectedObjects.length > 0
+                  ...(m.selectedIds.length > 0
                     ? [{
-                        label: `Cetak Label QR Terpilih (${selectedObjects.length})`,
+                        label: `Cetak Label QR Terpilih (${m.selectedIds.length})`,
                         icon: <QrCode size={14} />,
-                        onClick: () => m.handleOpenBatchQr(selectedObjects),
+                        onClick: () => m.handleOpenBatchQr(m.selectedIds, { fallbackItems: selectedObjects }),
                       }]
                     : []),
+                  {
+                    label: m.pagination.total > 0
+                      ? `Cetak Semua Label QR (${m.pagination.total})`
+                      : 'Cetak Semua Label QR',
+                    icon: <QrCode size={14} />,
+                    onClick: () => m.handleOpenBatchQr([], { all: true }),
+                  },
                   ...(isSuperadmin
                     ? [
                         { label: 'Unduh Template Excel BMN', icon: <Download size={14} />, onClick: m.handleDownloadTemplate },
                         { label: 'Import Master Excel BMN', icon: <Upload size={14} />, onClick: () => importInputRef.current?.click() },
                         { divider: true },
                       ]
-                    : []),
+                    : [{ divider: true }]),
                   { label: 'Ekspor Data Excel (.xlsx)', icon: <Download size={14} />, onClick: m.handleExportCsv },
                   { label: 'Muat Ulang', icon: <RefreshCw size={14} />, onClick: m.refreshAll },
                 ]}
@@ -364,9 +372,9 @@ const BmnMonitoring = () => {
           items={m.items}
           pagination={m.pagination}
           search={m.search}
-          onSearchChange={(val) => { m.setSearch(val); m.setCurrentPage(1); }}
+          onSearchChange={(val) => { m.setSearch(val); m.setCurrentPage(1); m.setSelectedIds([]); }}
           filterKondisi={m.filterKondisi}
-          onKondisiChange={(val) => { m.setFilterKondisi(val); m.setCurrentPage(1); }}
+          onKondisiChange={(val) => { m.setFilterKondisi(val); m.setCurrentPage(1); m.setSelectedIds([]); }}
           onPageChange={m.setCurrentPage}
           selectedIds={m.selectedIds}
           onSelectionChange={m.setSelectedIds}
@@ -374,7 +382,7 @@ const BmnMonitoring = () => {
           onViewDetail={m.handleOpenDetailModal}
           onOpenTracking={(item) => { m.setSelectedItem(item); m.setIsTrackingModalOpen(true); }}
           onOpenQr={(item) => m.handleOpenBatchQr([item])}
-          onOpenBatchQr={() => m.handleOpenBatchQr(selectedObjects)}
+          onOpenBatchQr={() => m.handleOpenBatchQr(m.selectedIds, { fallbackItems: selectedObjects })}
           onEdit={(item) => { m.setEditingItem(item); m.setFormErrors({}); m.setIsFormModalOpen(true); }}
           onDelete={m.handleDeleteBarang}
         />

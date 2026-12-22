@@ -18,6 +18,45 @@ import {
 } from '../services/bmnService';
 import { getSatuanKerja } from '../services/satuanKerjaService';
 
+const extractBlobErrorMessage = async (err, fallback = 'Terjadi kesalahan saat memproses permintaan') => {
+  const data = err?.response?.data;
+  if (data instanceof Blob) {
+    try {
+      const text = await data.text();
+      const parsed = JSON.parse(text);
+      if (parsed?.errors && typeof parsed.errors === 'object') {
+        const firstErrors = Object.values(parsed.errors).flat().slice(0, 3);
+        if (firstErrors.length) {
+          return `${parsed.message || fallback}: ${firstErrors.join(', ')}`;
+        }
+      }
+      if (parsed?.message) return parsed.message;
+    } catch {
+      // Abaikan jika isi Blob bukan JSON valid
+    }
+  }
+  if (data?.errors && typeof data.errors === 'object') {
+    const firstErrors = Object.values(data.errors).flat().slice(0, 3);
+    if (firstErrors.length) {
+      return `${data.message || fallback}: ${firstErrors.join(', ')}`;
+    }
+  }
+  return data?.message || err?.message || fallback;
+};
+
+const extractFilenameFromHeaders = (headers, fallbackName) => {
+  const disposition = headers?.['content-disposition'] || headers?.['Content-Disposition'] || '';
+  const match = /filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i.exec(disposition);
+  if (match?.[1]) {
+    try {
+      return decodeURIComponent(match[1].trim());
+    } catch {
+      return match[1].trim();
+    }
+  }
+  return fallbackName;
+};
+
 export default function useBmnPengajuan(user) {
   const [filterStatus, setFilterStatus] = useState('');
   const [loading, setLoading] = useState(false);
@@ -144,7 +183,16 @@ export default function useBmnPengajuan(user) {
     try {
       const payload = new FormData();
       Object.entries(formData).forEach(([k, v]) => {
-        if (v !== null && v !== undefined && v !== '') payload.append(k, v);
+        if (v === null || v === undefined || v === '') return;
+        if (Array.isArray(v)) {
+          v.forEach((entry) => {
+            if (entry !== null && entry !== undefined && entry !== '') {
+              payload.append(`${k}[]`, entry);
+            }
+          });
+        } else {
+          payload.append(k, v);
+        }
       });
       if (lampiranFile) payload.append('file_lampiran', lampiranFile);
 
@@ -177,6 +225,8 @@ export default function useBmnPengajuan(user) {
         const payload = new FormData();
         if (approvalData.catatan_admin) payload.append('catatan_admin', approvalData.catatan_admin);
         if (approvalData.bast_nomor) payload.append('bast_nomor', approvalData.bast_nomor);
+        if (approvalData.nomor_sk_penghapusan) payload.append('nomor_sk_penghapusan', approvalData.nomor_sk_penghapusan);
+        if (approvalData.tanggal_penghapusan) payload.append('tanggal_penghapusan', approvalData.tanggal_penghapusan);
         if (bastFile) payload.append('bast_file', bastFile);
         await approveBmnPengajuan(selectedItem.id, payload);
         showAlert.success('Disetujui', 'Pengajuan BMN telah disetujui');
@@ -228,17 +278,29 @@ export default function useBmnPengajuan(user) {
   };
 
   const handleDownloadBastPdf = async (item) => {
+    if (!item?.id && !item?.bmn_barang_id) {
+      showAlert.error('Gagal Generate PDF', 'Data pengajuan maupun aset BMN tidak ditemukan.');
+      return;
+    }
+
+    const jenisDokumen = item.jenis_pengajuan === 'penghapusan' ? 'BA_PEMUSNAHAN' : 'BAST';
+    const payload = { jenis_dokumen: jenisDokumen };
+    if (Number(item.id) > 0) payload.bmn_pengajuan_id = Number(item.id);
+    if (Number(item.bmn_barang_id) > 0) payload.bmn_barang_id = Number(item.bmn_barang_id);
+
     try {
       showAlert.loading('Menyusun dokumen berita acara PDF...');
-      const res = await generateBmnBastPdf({
-        bmn_pengajuan_id: item.id,
-        bmn_barang_id: item.bmn_barang_id || undefined,
-        jenis_dokumen: item.jenis_pengajuan === 'penghapusan' ? 'ba_pemusnahan' : 'bast',
-      });
-      triggerBlobDownload(res.data, `Dokumen_${item.nomor_pengajuan}.pdf`, 'application/pdf');
+      const res = await generateBmnBastPdf(payload);
+      const blobData = res?.data instanceof Blob ? res.data : res;
+      const safeNomor = String(item.nomor_pengajuan || item.id).replace(/[^A-Za-z0-9\-_]/g, '-');
+      const fallbackFilename = `${jenisDokumen}_${safeNomor}.pdf`;
+      const filename = extractFilenameFromHeaders(res?.headers, fallbackFilename);
+
+      triggerBlobDownload(blobData, filename, 'application/pdf');
       showAlert.success('Berhasil', 'Dokumen PDF berhasil diunduh');
     } catch (err) {
-      showAlert.error('Gagal Generate PDF', err?.response?.data?.message || err.message);
+      const msg = await extractBlobErrorMessage(err, 'Gagal menyusun dokumen PDF');
+      showAlert.error('Gagal Generate PDF', msg);
     }
   };
 

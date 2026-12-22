@@ -39,6 +39,45 @@ export const INITIAL_BARANG_FORM = {
   catatan: '',
 };
 
+const extractBlobErrorMessage = async (err, fallback = 'Terjadi kesalahan saat memproses permintaan') => {
+  const data = err?.response?.data;
+  if (data instanceof Blob) {
+    try {
+      const text = await data.text();
+      const parsed = JSON.parse(text);
+      if (parsed?.errors && typeof parsed.errors === 'object') {
+        const firstErrors = Object.values(parsed.errors).flat().slice(0, 3);
+        if (firstErrors.length) {
+          return `${parsed.message || fallback}: ${firstErrors.join(', ')}`;
+        }
+      }
+      if (parsed?.message) return parsed.message;
+    } catch {
+      // Abaikan jika isi Blob bukan JSON valid
+    }
+  }
+  if (data?.errors && typeof data.errors === 'object') {
+    const firstErrors = Object.values(data.errors).flat().slice(0, 3);
+    if (firstErrors.length) {
+      return `${data.message || fallback}: ${firstErrors.join(', ')}`;
+    }
+  }
+  return data?.message || err?.message || fallback;
+};
+
+const extractFilenameFromHeaders = (headers, fallbackName) => {
+  const disposition = headers?.['content-disposition'] || headers?.['Content-Disposition'] || '';
+  const match = /filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i.exec(disposition);
+  if (match?.[1]) {
+    try {
+      return decodeURIComponent(match[1].trim());
+    } catch {
+      return match[1].trim();
+    }
+  }
+  return fallbackName;
+};
+
 export default function useBmnMonitoring() {
   const [activeTab, setActiveTab] = useState('tik');
   const [chartView, setChartView] = useState('kategori');
@@ -236,7 +275,7 @@ export default function useBmnMonitoring() {
       Object.entries(trackingForm).forEach(([k, v]) => {
         if (v !== null && v !== undefined && v !== '') payload.append(k, v);
       });
-      if (fotoFile) payload.append('foto_kondisi', fotoFile);
+      if (fotoFile) payload.append('foto_bukti', fotoFile);
 
       await storeBmnTracking(barangId, payload);
       showAlert.success('Riwayat Tercatat', 'Pembaruan kondisi / mutasi aset berhasil disimpan');
@@ -247,35 +286,110 @@ export default function useBmnMonitoring() {
         if (res?.data) setSelectedItem(res.data);
       }
     } catch (err) {
-      showAlert.error('Gagal Menyimpan Riwayat', err?.response?.data?.message || err.message);
+      const msg = await extractBlobErrorMessage(err, 'Gagal menyimpan riwayat kondisi aset');
+      showAlert.error('Gagal Menyimpan Riwayat', msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleOpenBatchQr = async (targetItems) => {
-    try {
-      const ids = targetItems.map((i) => i.id);
-      const res = await generateBmnBatchQrLabels({ barang_ids: ids });
-      setQrBatchItems(res?.data?.length ? res.data : targetItems);
-    } catch {
-      setQrBatchItems(targetItems);
+  const handleOpenBatchQr = async (targetItems = [], options = {}) => {
+    const isPrintAll = Boolean(options?.all);
+    const fallbackObjects = Array.isArray(options?.fallbackItems)
+      ? options.fallbackItems
+      : (Array.isArray(targetItems) ? targetItems.filter((i) => typeof i === 'object' && i !== null) : []);
+
+    const ids = isPrintAll
+      ? []
+      : Array.from(
+          new Set(
+            (Array.isArray(targetItems) ? targetItems : [])
+              .map((i) => Number(typeof i === 'object' ? i?.id : i))
+              .filter((id) => Number.isInteger(id) && id > 0)
+          )
+        );
+
+    if (!isPrintAll && !ids.length) {
+      showAlert.error('Tidak Ada Aset Terpilih', 'Pilih minimal satu aset BMN terlebih dahulu.');
+      return;
     }
-    setIsQrModalOpen(true);
+
+    setLoading(true);
+    try {
+      const payload = isPrintAll
+        ? {
+            ids: [],
+            satuan_kerja_kode: filterSatker || undefined,
+            tahun: filterTahun || undefined,
+            kondisi: filterKondisi || undefined,
+            search: search.trim() || undefined,
+            kategori: filterKategori || (activeTab !== 'all' ? activeTab : undefined),
+          }
+        : { ids };
+
+      const res = await generateBmnBatchQrLabels(payload);
+      const labels = Array.isArray(res?.data)
+        ? res.data
+        : (Array.isArray(res?.data?.data) ? res.data.data : []);
+
+      if (!labels.length) {
+        if (isPrintAll) {
+          showAlert.error('Data Kosong', 'Tidak ada aset BMN aktif yang sesuai dengan filter saat ini.');
+          return;
+        }
+        if (fallbackObjects.length) {
+          setQrBatchItems(fallbackObjects);
+          setIsQrModalOpen(true);
+          return;
+        }
+        showAlert.error('Gagal Memuat Label', 'Data label QR untuk aset terpilih tidak ditemukan.');
+        return;
+      }
+
+      setQrBatchItems(labels);
+      setIsQrModalOpen(true);
+    } catch (err) {
+      if (!isPrintAll && fallbackObjects.length) {
+        setQrBatchItems(fallbackObjects);
+        setIsQrModalOpen(true);
+        return;
+      }
+      const msg = await extractBlobErrorMessage(err, 'Gagal memuat label QR BMN');
+      showAlert.error('Gagal Memuat Label QR', msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDownloadBastPdf = async (barang, jenisDokumen = 'bast') => {
+  const handleDownloadBastPdf = async (barang, jenisDokumen = 'BAST') => {
+    if (!barang?.id) {
+      showAlert.error('Gagal Generate PDF', 'ID aset BMN tidak ditemukan.');
+      return;
+    }
+
+    const normalizedJenis =
+      typeof jenisDokumen === 'string' && jenisDokumen.trim()
+        ? jenisDokumen.trim().toUpperCase().replace(/[\s-]+/g, '_')
+        : 'BAST';
+
     try {
       showAlert.loading('Menyusun dokumen PDF...');
       const res = await generateBmnBastPdf({
-        bmn_barang_id: barang.id,
-        jenis_dokumen: jenisDokumen,
+        bmn_barang_id: Number(barang.id),
+        jenis_dokumen: normalizedJenis,
       });
-      const prefix = jenisDokumen === 'bhst' ? 'BHST' : 'BAST';
-      triggerBlobDownload(res.data, `${prefix}_${barang.kode_barang}_${barang.nup}.pdf`, 'application/pdf');
-      showAlert.success('Dokumen Siap', `Berkas ${prefix} berhasil diunduh`);
+
+      const blobData = res?.data instanceof Blob ? res.data : res;
+      const safeKode = String(barang.kode_barang || barang.id).replace(/[^A-Za-z0-9\-_]/g, '-');
+      const safeNup = String(barang.nup || '0').replace(/[^A-Za-z0-9\-_]/g, '-');
+      const fallbackFilename = `${normalizedJenis}_${safeKode}_${safeNup}.pdf`;
+      const filename = extractFilenameFromHeaders(res?.headers, fallbackFilename);
+
+      triggerBlobDownload(blobData, filename, 'application/pdf');
+      showAlert.success('Dokumen Siap', `Berkas ${normalizedJenis} berhasil diunduh`);
     } catch (err) {
-      showAlert.error('Gagal Generate PDF', err?.response?.data?.message || err.message);
+      const msg = await extractBlobErrorMessage(err, 'Gagal menyusun dokumen PDF');
+      showAlert.error('Gagal Generate PDF', msg);
     }
   };
 
@@ -313,22 +427,25 @@ export default function useBmnMonitoring() {
   const handleExportCsv = async () => {
     try {
       showAlert.loading('Menyiapkan berkas ekspor Excel...');
+      const effectiveKategori = filterKategori || (activeTab !== 'all' ? activeTab : undefined);
       const params = {
         satuan_kerja_kode: filterSatker || undefined,
         kondisi: filterKondisi || undefined,
         tahun: filterTahun || undefined,
-        ...(activeTab !== 'all' ? { kategori: activeTab } : {}),
+        search: search.trim() || undefined,
+        ...(effectiveKategori ? { kategori: effectiveKategori } : {}),
       };
       const res = await exportBmnBarangs(params);
       const blobData = res?.data instanceof Blob ? res.data : res;
       triggerBlobDownload(
         blobData,
-        `Data_Inventaris_BMN_${activeTab}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+        `Data_Inventaris_BMN_${effectiveKategori || 'all'}_${new Date().toISOString().slice(0, 10)}.xlsx`,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
       showAlert.success('Ekspor Selesai', 'Data inventaris BMN berhasil diunduh (.xlsx)');
     } catch (err) {
-      showAlert.error('Gagal Ekspor', err?.response?.data?.message || err.message);
+      const msg = await extractBlobErrorMessage(err, 'Gagal mengekspor data inventaris BMN');
+      showAlert.error('Gagal Ekspor', msg);
     }
   };
 

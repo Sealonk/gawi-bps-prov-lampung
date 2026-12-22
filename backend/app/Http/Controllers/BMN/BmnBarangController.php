@@ -42,10 +42,11 @@ class BmnBarangController extends Controller
     public function summary(Request $request): JsonResponse
     {
         $scope = $this->resolveSatkerScope($request);
+        $filters = $request->only(['satuan_kerja_kode', 'tahun', 'kategori', 'kondisi']);
 
         return response()->json([
             'status' => 'success',
-            'data'   => $this->barangService->getSummary($scope),
+            'data'   => $this->barangService->getSummary($scope, $filters),
         ]);
     }
 
@@ -55,8 +56,14 @@ class BmnBarangController extends Controller
     public function store(StoreBmnBarangRequest $request): JsonResponse
     {
         $scope = $this->resolveSatkerScope($request);
+        $validated = $request->validated();
+
+        if (! $scope['can_filter'] && ! empty($scope['user_satker'])) {
+            $validated['satuan_kerja_kode'] = $scope['user_satker'];
+        }
+
         $barang = $this->barangService->createBarang(
-            $request->validated(),
+            $validated,
             $scope,
             $request->file('bast_file'),
             $request->file('foto_barang'),
@@ -73,15 +80,24 @@ class BmnBarangController extends Controller
     /**
      * Tampilkan detail satu aset BMN beserta riwayat kondisi dan pengajuannya.
      */
-    public function show(int|string $id): JsonResponse
+    public function show(Request $request, int|string $id): JsonResponse
     {
-        $barang = BmnBarang::with(['satuanKerja', 'pegawai', 'riwayats', 'pengajuans'])->find($id);
+        $barang = BmnBarang::with([
+            'satuanKerja',
+            'pegawai',
+            'riwayats' => fn ($q) => $q->orderByDesc('tanggal_pencatatan')->orderByDesc('id'),
+            'pengajuans' => fn ($q) => $q->latest(),
+        ])->find($id);
 
         if (! $barang) {
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Data BMN tidak ditemukan',
             ], 404);
+        }
+
+        if ($denied = $this->denyIfOutOfSatkerScope($request, $barang)) {
+            return $denied;
         }
 
         return response()->json([
@@ -104,9 +120,22 @@ class BmnBarangController extends Controller
             ], 404);
         }
 
+        $scope = $this->resolveSatkerScope($request);
+        if (! $scope['can_filter'] && ! empty($scope['user_satker']) && $barang->satuan_kerja_kode !== $scope['user_satker']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Anda tidak memiliki akses untuk memperbarui data BMN satuan kerja lain.',
+            ], 403);
+        }
+
+        $validated = $request->validated();
+        if (! $scope['can_filter'] && ! empty($scope['user_satker'])) {
+            $validated['satuan_kerja_kode'] = $scope['user_satker'];
+        }
+
         $updated = $this->barangService->updateBarang(
             $barang,
-            $request->validated(),
+            $validated,
             $request->file('bast_file'),
             $request->file('foto_barang'),
             $request->user()?->email
@@ -122,9 +151,9 @@ class BmnBarangController extends Controller
     /**
      * Hapus data BMN beserta berkas terkait.
      */
-    public function destroy(int|string $id, UploaderStorageService $uploader): JsonResponse
+    public function destroy(Request $request, int|string $id, UploaderStorageService $uploader): JsonResponse
     {
-        $barang = BmnBarang::find($id);
+        $barang = BmnBarang::with('riwayats')->find($id);
 
         if (! $barang) {
             return response()->json([
@@ -133,14 +162,31 @@ class BmnBarangController extends Controller
             ], 404);
         }
 
-        if ($barang->bast_file) {
-            $uploader->delete($barang->bast_file);
-        }
-        if ($barang->foto_barang) {
-            $uploader->delete($barang->foto_barang);
+        if ($denied = $this->denyIfOutOfSatkerScope($request, $barang)) {
+            return $denied;
         }
 
-        $barang->forceDelete();
+        $filesToDelete = array_values(array_unique(array_filter(array_merge(
+            [$barang->bast_file, $barang->foto_barang],
+            $barang->riwayats->pluck('foto_bukti')->all()
+        ))));
+
+        try {
+            $barang->forceDelete();
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal menghapus data BMN (kemungkinan masih terkait data lain): ' . $e->getMessage(),
+            ], 409);
+        }
+
+        foreach ($filesToDelete as $path) {
+            try {
+                $uploader->delete($path);
+            } catch (\Throwable) {
+                // Abaikan error hapus berkas fisik agar penghapusan DB tetap sukses
+            }
+        }
 
         return response()->json([
             'status'  => 'success',
@@ -172,9 +218,18 @@ class BmnBarangController extends Controller
      */
     public function downloadTemplate()
     {
-        $tempFile = $this->excelService->buildMasterTemplateFile();
+        try {
+            $tempFile = $this->excelService->buildMasterTemplateFile();
 
-        return response()->download($tempFile, 'Template_Import_Master_BMN.xlsx')->deleteFileAfterSend(true);
+            return response()
+                ->download($tempFile, 'Template_Import_Master_BMN.xlsx')
+                ->deleteFileAfterSend(true);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal membuat template Excel Master BMN: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -202,7 +257,11 @@ class BmnBarangController extends Controller
         $forcedSatker = ! $scope['can_filter'] ? $scope['user_satker'] : null;
 
         try {
-            $result = $this->excelService->importMasterBarang($request->file('file'), $request->user()?->email, $forcedSatker);
+            $result = $this->excelService->importMasterBarang(
+                $request->file('file'),
+                $request->user()?->email,
+                $forcedSatker
+            );
 
             if (! $result['success']) {
                 return response()->json([
@@ -230,9 +289,32 @@ class BmnBarangController extends Controller
      */
     public function export(Request $request)
     {
-        $scope = $this->resolveSatkerScope($request);
-        $tempFile = $this->excelService->exportMasterToExcel($request->all(), $scope);
+        try {
+            $scope = $this->resolveSatkerScope($request);
+            $tempFile = $this->excelService->exportMasterToExcel($request->all(), $scope);
 
-        return response()->download($tempFile, 'Data_Inventaris_BMN_' . date('Ymd_His') . '.xlsx')->deleteFileAfterSend(true);
+            return response()
+                ->download($tempFile, 'Data_Inventaris_BMN_' . date('Ymd_His') . '.xlsx')
+                ->deleteFileAfterSend(true);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal mengekspor data BMN ke Excel: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function denyIfOutOfSatkerScope(Request $request, BmnBarang $barang): ?JsonResponse
+    {
+        $scope = $this->resolveSatkerScope($request);
+
+        if (! $scope['can_filter'] && ! empty($scope['user_satker']) && $barang->satuan_kerja_kode !== $scope['user_satker']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Anda tidak memiliki akses ke data BMN satuan kerja lain.',
+            ], 403);
+        }
+
+        return null;
     }
 }

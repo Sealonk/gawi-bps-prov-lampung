@@ -25,7 +25,8 @@ class BmnBarangService
     {
         $query = BmnBarang::with(['satuanKerja', 'pegawai']);
 
-        if (empty($filters['sertakan_dihapus'])) {
+        $sertakanDihapus = filter_var($filters['sertakan_dihapus'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if (! $sertakanDihapus) {
             $query->aktif();
         }
 
@@ -34,48 +35,51 @@ class BmnBarangService
         }
 
         if (! empty($filters['jenis_bmn'])) {
-            $query->where('jenis_bmn', $filters['jenis_bmn']);
+            $query->where('jenis_bmn', trim((string) $filters['jenis_bmn']));
         }
 
         if (! empty($scope['effective_satker'])) {
             $query->where('satuan_kerja_kode', $scope['effective_satker']);
         }
 
-        if (! empty($filters['kondisi'])) {
+        if (! empty($filters['kondisi']) && in_array($filters['kondisi'], ['Baik', 'Rusak Ringan', 'Rusak Berat'], true)) {
             $query->where('kondisi', $filters['kondisi']);
         }
 
         if (! empty($filters['status_penggunaan'])) {
-            $query->where('status_penggunaan', 'like', "%{$filters['status_penggunaan']}%");
+            $status = trim((string) $filters['status_penggunaan']);
+            $query->where('status_penggunaan', 'like', "%{$status}%");
         }
 
-        if (! empty($filters['tahun'])) {
-            $query->whereYear('tanggal_perolehan', $filters['tahun']);
+        if (! empty($filters['tahun']) && is_numeric($filters['tahun'])) {
+            $query->whereYear('tanggal_perolehan', (int) $filters['tahun']);
         }
 
         if (! empty($filters['search'])) {
             $search = trim((string) $filters['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('nama_barang', 'like', "%{$search}%")
-                  ->orWhere('kode_barang', 'like', "%{$search}%")
-                  ->orWhere('nup', 'like', "%{$search}%")
-                  ->orWhere('qr_token', 'like', "%{$search}%")
-                  ->orWhere('merk', 'like', "%{$search}%")
-                  ->orWhere('tipe', 'like', "%{$search}%")
-                  ->orWhere('nama_pengguna', 'like', "%{$search}%")
-                  ->orWhere('no_psp', 'like', "%{$search}%")
-                  ->orWhere('bast_nomor', 'like', "%{$search}%")
-                  ->orWhereHas('satuanKerja', function ($sq) use ($search) {
-                      $sq->where('nama', 'like', "%{$search}%")
-                         ->orWhere('kode', 'like', "%{$search}%");
-                  });
+                    ->orWhere('kode_barang', 'like', "%{$search}%")
+                    ->orWhere('nup', 'like', "%{$search}%")
+                    ->orWhere('qr_token', 'like', "%{$search}%")
+                    ->orWhere('merk', 'like', "%{$search}%")
+                    ->orWhere('tipe', 'like', "%{$search}%")
+                    ->orWhere('nama_pengguna', 'like', "%{$search}%")
+                    ->orWhere('lokasi_ruangan', 'like', "%{$search}%")
+                    ->orWhere('no_psp', 'like', "%{$search}%")
+                    ->orWhere('bast_nomor', 'like', "%{$search}%")
+                    ->orWhereHas('satuanKerja', function ($sq) use ($search) {
+                        $sq->where('nama', 'like', "%{$search}%")
+                            ->orWhere('kode', 'like', "%{$search}%");
+                    });
             });
         }
 
         $allowedSorts = [
             'id', 'kategori', 'jenis_bmn', 'kode_barang', 'nup',
             'nama_barang', 'merk', 'tipe', 'kondisi', 'tanggal_perolehan',
-            'nilai_perolehan', 'satuan_kerja_kode', 'created_at',
+            'nilai_perolehan', 'nama_pengguna', 'lokasi_ruangan',
+            'status_penggunaan', 'bast_tanggal', 'satuan_kerja_kode', 'created_at',
         ];
 
         $requestedSortBy = $filters['sort_by'] ?? 'id';
@@ -94,49 +98,101 @@ class BmnBarangService
      */
     public function getSummary(array $scope, array $filters = []): array
     {
-        $base = BmnBarang::query()->aktif();
+        $satkerTahunBase = BmnBarang::query()->aktif();
         if (! empty($scope['effective_satker'])) {
-            $base->where('satuan_kerja_kode', $scope['effective_satker']);
+            $satkerTahunBase->where('satuan_kerja_kode', $scope['effective_satker']);
         }
-        if (! empty($filters['tahun'])) {
-            $base->whereYear('tanggal_perolehan', $filters['tahun']);
+        if (! empty($filters['tahun']) && is_numeric($filters['tahun'])) {
+            $satkerTahunBase->whereYear('tanggal_perolehan', (int) $filters['tahun']);
         }
 
-        $totalBarang   = (clone $base)->count();
-        $totalTik      = (clone $base)->where('kategori', 'tik')->count();
-        $totalNonTik   = (clone $base)->where('kategori', 'non_tik')->count();
-        $kondisiBaik   = (clone $base)->where('kondisi', 'Baik')->count();
-        $kondisiRingan = (clone $base)->where('kondisi', 'Rusak Ringan')->count();
-        $kondisiBerat  = (clone $base)->where('kondisi', 'Rusak Berat')->count();
+        $kategoriFilter = (! empty($filters['kategori']) && in_array($filters['kategori'], ['tik', 'non_tik'], true))
+            ? $filters['kategori']
+            : null;
+        $kondisiFilter = (! empty($filters['kondisi']) && in_array($filters['kondisi'], ['Baik', 'Rusak Ringan', 'Rusak Berat'], true))
+            ? $filters['kondisi']
+            : null;
+
+        $kategoriBase = (clone $satkerTahunBase)
+            ->when($kategoriFilter, fn ($q) => $q->where('kategori', $kategoriFilter));
+
+        $filteredBase = (clone $kategoriBase)
+            ->when($kondisiFilter, fn ($q) => $q->where('kondisi', $kondisiFilter));
+
+        // Counter kategori selalu mengikuti cakupan satker + tahun agar badge tab tetap akurat
+        $totalTik         = (clone $satkerTahunBase)->where('kategori', 'tik')->count();
+        $totalNonTik      = (clone $satkerTahunBase)->where('kategori', 'non_tik')->count();
+        $totalNilaiTik    = (float) (clone $satkerTahunBase)->where('kategori', 'tik')->sum('nilai_perolehan');
+        $totalNilaiNonTik = (float) (clone $satkerTahunBase)->where('kategori', 'non_tik')->sum('nilai_perolehan');
+
+        // Breakdown kondisi mengikuti satker + tahun + kategori (jika dipilih)
+        $kondisiBaik   = (clone $kategoriBase)->where('kondisi', 'Baik')->count();
+        $kondisiRingan = (clone $kategoriBase)->where('kondisi', 'Rusak Ringan')->count();
+        $kondisiBerat  = (clone $kategoriBase)->where('kondisi', 'Rusak Berat')->count();
+
+        // Total, nilai, jenis_list, dan readiness mengikuti seluruh filter aktif
+        $totalBarang = (clone $filteredBase)->count();
+        $totalNilai  = (float) (clone $filteredBase)->sum('nilai_perolehan');
 
         $totalDihapuskan = BmnBarang::query()
             ->when(! empty($scope['effective_satker']), fn ($q) => $q->where('satuan_kerja_kode', $scope['effective_satker']))
-            ->when(! empty($filters['tahun']), fn ($q) => $q->whereYear('tanggal_perolehan', $filters['tahun']))
-            ->where('status_penggunaan', 'like', '%Dihapuskan%')
-            ->count();
-
-        $tersedia = (clone $base)->where('kondisi', '!=', 'Rusak Berat')
+            ->when(! empty($filters['tahun']) && is_numeric($filters['tahun']), fn ($q) => $q->whereYear('tanggal_perolehan', (int) $filters['tahun']))
+            ->when($kategoriFilter, fn ($q) => $q->where('kategori', $kategoriFilter))
             ->where(function ($q) {
-                $q->whereNull('nama_pengguna')
-                  ->orWhere('nama_pengguna', '')
-                  ->orWhere('status_penggunaan', 'like', '%tersedia%')
-                  ->orWhere('status_penggunaan', 'like', '%ready%');
+                $q->whereNotNull('tanggal_penghapusan')
+                    ->orWhere('status_penggunaan', 'like', '%Dihapuskan%')
+                    ->orWhere('status_penggunaan', 'like', '%Dimusnahkan%');
             })
-            ->where('status_penggunaan', 'not like', '%pinjam%')
-            ->where('status_penggunaan', 'not like', '%rusak%')
-            ->where('status_penggunaan', 'not like', '%pelihara%')
             ->count();
 
-        $sedangDipinjam = (clone $base)->where('status_penggunaan', 'like', '%pinjam%')->count();
-        $dalamPerbaikan = (clone $base)->where(function ($q) {
-            $q->where('kondisi', 'Rusak Berat')
-              ->orWhere('status_penggunaan', 'like', '%pelihara%')
-              ->orWhere('status_penggunaan', 'like', '%perbaikan%')
-              ->orWhere('status_penggunaan', 'like', '%servis%');
-        })->count();
-        $dipakaiTetap = max(0, $totalBarang - ($tersedia + $sedangDipinjam + $dalamPerbaikan));
+        // Klasifikasi readiness saling eksklusif dan aman terhadap nilai NULL
+        $readinessRow = (clone $filteredBase)
+            ->selectRaw("
+                SUM(CASE
+                    WHEN COALESCE(kondisi, '') = 'Rusak Berat'
+                      OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%pelihara%'
+                      OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%perbaikan%'
+                      OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%servis%'
+                      OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%rusak%'
+                    THEN 1 ELSE 0
+                END) as dalam_perbaikan,
+                SUM(CASE
+                    WHEN NOT (
+                        COALESCE(kondisi, '') = 'Rusak Berat'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%pelihara%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%perbaikan%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%servis%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%rusak%'
+                    )
+                    AND LOWER(COALESCE(status_penggunaan, '')) LIKE '%pinjam%'
+                    THEN 1 ELSE 0
+                END) as sedang_dipinjam,
+                SUM(CASE
+                    WHEN NOT (
+                        COALESCE(kondisi, '') = 'Rusak Berat'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%pelihara%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%perbaikan%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%servis%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%rusak%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%pinjam%'
+                    )
+                    AND (
+                        nama_pengguna IS NULL
+                        OR TRIM(nama_pengguna) = ''
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%tersedia%'
+                        OR LOWER(COALESCE(status_penggunaan, '')) LIKE '%ready%'
+                    )
+                    THEN 1 ELSE 0
+                END) as tersedia
+            ")
+            ->first();
 
-        $jenisList = (clone $base)
+        $dalamPerbaikan = (int) ($readinessRow->dalam_perbaikan ?? 0);
+        $sedangDipinjam = (int) ($readinessRow->sedang_dipinjam ?? 0);
+        $tersedia       = (int) ($readinessRow->tersedia ?? 0);
+        $dipakaiTetap   = max(0, $totalBarang - ($tersedia + $sedangDipinjam + $dalamPerbaikan));
+
+        $jenisList = (clone $filteredBase)
             ->select('jenis_bmn', 'kategori', DB::raw('COUNT(*) as total'))
             ->groupBy('jenis_bmn', 'kategori')
             ->orderBy('jenis_bmn')
@@ -150,9 +206,9 @@ class BmnBarangService
             'kondisi_rusak_ringan' => $kondisiRingan,
             'kondisi_rusak_berat'  => $kondisiBerat,
             'total_dihapuskan'     => $totalDihapuskan,
-            'total_nilai'          => (float) (clone $base)->sum('nilai_perolehan'),
-            'total_nilai_tik'      => (float) (clone $base)->where('kategori', 'tik')->sum('nilai_perolehan'),
-            'total_nilai_non_tik'  => (float) (clone $base)->where('kategori', 'non_tik')->sum('nilai_perolehan'),
+            'total_nilai'          => $totalNilai,
+            'total_nilai_tik'      => $totalNilaiTik,
+            'total_nilai_non_tik'  => $totalNilaiNonTik,
             'jenis_list'           => $jenisList,
             'readiness'            => [
                 'tersedia'        => $tersedia,
@@ -178,53 +234,69 @@ class BmnBarangService
         ?UploadedFile $fotoBarang,
         ?string $actorEmail
     ): BmnBarang {
-        return DB::transaction(function () use ($data, $scope, $bastFile, $fotoBarang, $actorEmail) {
-            if (! $scope['can_filter'] && $scope['user_satker']) {
-                $data['satuan_kerja_kode'] = $scope['user_satker'];
-            }
+        $nowWib = Carbon::now('Asia/Jakarta');
+        if (! $scope['can_filter'] && ! empty($scope['user_satker'])) {
+            $data['satuan_kerja_kode'] = $scope['user_satker'];
+        }
 
-            $nowWib = Carbon::now('Asia/Jakarta');
-            $satkerKode = $data['satuan_kerja_kode'] ?? ($scope['user_satker'] ?: '0000');
-            $tahun = $nowWib->format('Y');
+        $satkerKode = $data['satuan_kerja_kode'] ?? ($scope['user_satker'] ?: '0000');
+        $tahun = $nowWib->format('Y');
+        $uploadedPaths = [];
 
+        try {
             if ($bastFile) {
                 $data['bast_file'] = $this->uploader->upload(
-                    $bastFile, 'bmn/bast', $satkerKode, $tahun, 'bast-' . $nowWib->timestamp . '-' . $bastFile->getClientOriginalName()
+                    $bastFile,
+                    'bmn/bast',
+                    $satkerKode,
+                    $tahun,
+                    $this->buildSafeFilename('bast', $nowWib, $bastFile)
                 );
+                $uploadedPaths[] = $data['bast_file'];
             }
 
             if ($fotoBarang) {
                 $data['foto_barang'] = $this->uploader->upload(
-                    $fotoBarang, 'bmn/foto', $satkerKode, $tahun, 'foto-' . $nowWib->timestamp . '-' . $fotoBarang->getClientOriginalName()
+                    $fotoBarang,
+                    'bmn/foto',
+                    $satkerKode,
+                    $tahun,
+                    $this->buildSafeFilename('foto', $nowWib, $fotoBarang)
                 );
+                $uploadedPaths[] = $data['foto_barang'];
             }
 
-            $data['created_by'] = $actorEmail;
-            $data['updated_by'] = $actorEmail;
+            return DB::transaction(function () use ($data, $nowWib, $actorEmail) {
+                $data['created_by'] = $actorEmail;
+                $data['updated_by'] = $actorEmail;
 
-            $barang = BmnBarang::create($data);
+                $barang = BmnBarang::create($data);
 
-            BmnBarangRiwayat::create([
-                'bmn_barang_id'             => $barang->id,
-                'jenis_aktivitas'           => 'registrasi_awal',
-                'kondisi_sesudah'           => $barang->kondisi,
-                'status_penggunaan_sesudah' => $barang->status_penggunaan,
-                'pemegang_sesudah_nip'      => $barang->pegawai_nip_baru,
-                'pemegang_sesudah_nama'     => $barang->nama_pengguna,
-                'lokasi_ruangan'            => $barang->lokasi_ruangan,
-                'metode_pencatatan'         => 'manual',
-                'foto_bukti'                => $barang->foto_barang,
-                'catatan'                   => 'Registrasi aset BMN baru ke sistem inventaris.',
-                'tanggal_pencatatan'        => $nowWib,
-                'dicatat_oleh'              => $actorEmail,
-            ]);
+                BmnBarangRiwayat::create([
+                    'bmn_barang_id'             => $barang->id,
+                    'jenis_aktivitas'           => 'registrasi_awal',
+                    'kondisi_sesudah'           => $barang->kondisi,
+                    'status_penggunaan_sesudah' => $barang->status_penggunaan,
+                    'pemegang_sesudah_nip'      => $barang->pegawai_nip_baru,
+                    'pemegang_sesudah_nama'     => $barang->nama_pengguna,
+                    'lokasi_ruangan'            => $barang->lokasi_ruangan,
+                    'metode_pencatatan'         => 'manual',
+                    'foto_bukti'                => $barang->foto_barang,
+                    'catatan'                   => 'Registrasi aset BMN baru ke sistem inventaris.',
+                    'tanggal_pencatatan'        => $nowWib,
+                    'dicatat_oleh'              => $actorEmail,
+                ]);
 
-            return $barang->load(['satuanKerja', 'pegawai']);
-        });
+                return $barang->load(['satuanKerja', 'pegawai']);
+            });
+        } catch (\Throwable $e) {
+            $this->deleteFilesQuietly($uploadedPaths);
+            throw $e;
+        }
     }
 
     /**
-     * Perbarui data BMN dan catat riwayat otomatis apabila terjadi perubahan kondisi/pemegang.
+     * Perbarui data BMN dan catat riwayat otomatis apabila terjadi perubahan kondisi/pemegang/lokasi.
      */
     public function updateBarang(
         BmnBarang $barang,
@@ -233,71 +305,104 @@ class BmnBarangService
         ?UploadedFile $fotoBarang,
         ?string $actorEmail
     ): BmnBarang {
-        return DB::transaction(function () use ($barang, $data, $bastFile, $fotoBarang, $actorEmail) {
-            $nowWib = Carbon::now('Asia/Jakarta');
-            $satkerKode = $data['satuan_kerja_kode'] ?? $barang->satuan_kerja_kode ?? '0000';
-            $tahun = $nowWib->format('Y');
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $satkerKode = $data['satuan_kerja_kode'] ?? $barang->satuan_kerja_kode ?? '0000';
+        $tahun = $nowWib->format('Y');
 
+        $oldBastFile = $barang->bast_file;
+        $oldFotoBarang = $barang->foto_barang;
+        $uploadedPaths = [];
+        $oldFilesToDelete = [];
+
+        try {
             if ($bastFile) {
-                if ($barang->bast_file) {
-                    $this->uploader->delete($barang->bast_file);
-                }
                 $data['bast_file'] = $this->uploader->upload(
-                    $bastFile, 'bmn/bast', $satkerKode, $tahun, 'bast-' . $nowWib->timestamp . '-' . $bastFile->getClientOriginalName()
+                    $bastFile,
+                    'bmn/bast',
+                    $satkerKode,
+                    $tahun,
+                    $this->buildSafeFilename('bast', $nowWib, $bastFile)
                 );
+                $uploadedPaths[] = $data['bast_file'];
+                if ($oldBastFile) {
+                    $oldFilesToDelete[] = $oldBastFile;
+                }
             }
 
             if ($fotoBarang) {
-                if ($barang->foto_barang) {
-                    $this->uploader->delete($barang->foto_barang);
-                }
                 $data['foto_barang'] = $this->uploader->upload(
-                    $fotoBarang, 'bmn/foto', $satkerKode, $tahun, 'foto-' . $nowWib->timestamp . '-' . $fotoBarang->getClientOriginalName()
+                    $fotoBarang,
+                    'bmn/foto',
+                    $satkerKode,
+                    $tahun,
+                    $this->buildSafeFilename('foto', $nowWib, $fotoBarang)
                 );
+                $uploadedPaths[] = $data['foto_barang'];
+                if ($oldFotoBarang) {
+                    $oldFilesToDelete[] = $oldFotoBarang;
+                }
             }
 
-            $oldState = [
-                'kondisi'           => $barang->kondisi,
-                'status_penggunaan' => $barang->status_penggunaan,
-                'nip'               => $barang->pegawai_nip_baru,
-                'nama'              => $barang->nama_pengguna,
-            ];
+            $updated = DB::transaction(function () use ($barang, $data, $nowWib, $actorEmail) {
+                $oldState = [
+                    'kondisi'           => $barang->kondisi,
+                    'status_penggunaan' => $barang->status_penggunaan,
+                    'nip'               => $barang->pegawai_nip_baru,
+                    'nama'              => $barang->nama_pengguna,
+                    'lokasi_ruangan'    => $barang->lokasi_ruangan,
+                ];
 
-            $data['updated_by'] = $actorEmail;
-            $barang->update($data);
+                $data['updated_by'] = $actorEmail;
+                $barang->update($data);
 
-            $isChanged = $oldState['kondisi'] !== $barang->kondisi
-                || $oldState['nama'] !== $barang->nama_pengguna
-                || $oldState['nip'] !== $barang->pegawai_nip_baru
-                || $oldState['status_penggunaan'] !== $barang->status_penggunaan;
+                $pemegangChanged = $oldState['nama'] !== $barang->nama_pengguna
+                    || $oldState['nip'] !== $barang->pegawai_nip_baru;
+                $lokasiChanged = $oldState['lokasi_ruangan'] !== $barang->lokasi_ruangan;
+                $isChanged = $oldState['kondisi'] !== $barang->kondisi
+                    || $pemegangChanged
+                    || $lokasiChanged
+                    || $oldState['status_penggunaan'] !== $barang->status_penggunaan;
 
-            if ($isChanged) {
-                $aktivitas = ($oldState['nama'] !== $barang->nama_pengguna || $oldState['nip'] !== $barang->pegawai_nip_baru)
-                    ? 'mutasi_pemegang'
-                    : 'kondisi_berkala';
+                if ($isChanged) {
+                    $aktivitas = ($pemegangChanged || $lokasiChanged)
+                        ? 'mutasi_pemegang'
+                        : 'kondisi_berkala';
 
-                BmnBarangRiwayat::create([
-                    'bmn_barang_id'             => $barang->id,
-                    'jenis_aktivitas'           => $aktivitas,
-                    'kondisi_sebelum'           => $oldState['kondisi'],
-                    'kondisi_sesudah'           => $barang->kondisi,
-                    'status_penggunaan_sebelum' => $oldState['status_penggunaan'],
-                    'status_penggunaan_sesudah' => $barang->status_penggunaan,
-                    'pemegang_sebelum_nip'      => $oldState['nip'],
-                    'pemegang_sebelum_nama'     => $oldState['nama'],
-                    'pemegang_sesudah_nip'      => $barang->pegawai_nip_baru,
-                    'pemegang_sesudah_nama'     => $barang->nama_pengguna,
-                    'lokasi_ruangan'            => $barang->lokasi_ruangan,
-                    'metode_pencatatan'         => 'manual',
-                    'foto_bukti'                => $barang->foto_barang,
-                    'catatan'                   => $data['catatan'] ?? 'Pembaruan status/kondisi/pemegang aset BMN.',
-                    'tanggal_pencatatan'        => $nowWib,
-                    'dicatat_oleh'              => $actorEmail,
-                ]);
-            }
+                    $catatan = ! empty($data['catatan'])
+                        ? $data['catatan']
+                        : 'Pembaruan status/kondisi/lokasi/pemegang aset BMN.';
 
-            return $barang->fresh()->load(['satuanKerja', 'pegawai']);
-        });
+                    BmnBarangRiwayat::create([
+                        'bmn_barang_id'             => $barang->id,
+                        'jenis_aktivitas'           => $aktivitas,
+                        'kondisi_sebelum'           => $oldState['kondisi'],
+                        'kondisi_sesudah'           => $barang->kondisi,
+                        'status_penggunaan_sebelum' => $oldState['status_penggunaan'],
+                        'status_penggunaan_sesudah' => $barang->status_penggunaan,
+                        'pemegang_sebelum_nip'      => $oldState['nip'],
+                        'pemegang_sebelum_nama'     => $oldState['nama'],
+                        'pemegang_sesudah_nip'      => $barang->pegawai_nip_baru,
+                        'pemegang_sesudah_nama'     => $barang->nama_pengguna,
+                        'lokasi_ruangan'            => $barang->lokasi_ruangan,
+                        'metode_pencatatan'         => 'manual',
+                        'foto_bukti'                => $barang->foto_barang,
+                        'catatan'                   => $catatan,
+                        'tanggal_pencatatan'        => $nowWib,
+                        'dicatat_oleh'              => $actorEmail,
+                    ]);
+                }
+
+                return $barang->fresh()->load(['satuanKerja', 'pegawai']);
+            });
+        } catch (\Throwable $e) {
+            $this->deleteFilesQuietly($uploadedPaths);
+            throw $e;
+        }
+
+        // Hapus berkas lama hanya setelah transaksi DB sukses
+        $this->deleteFilesQuietly($oldFilesToDelete);
+
+        return $updated;
     }
 
     /**
@@ -305,22 +410,44 @@ class BmnBarangService
      */
     public function checkClearance(string $search): array
     {
-        $pegawai = Pegawai::where('nip_baru', $search)
-            ->orWhere('nip', $search)
-            ->orWhere('nama_lengkap', 'like', "%{$search}%")
+        $term = trim($search);
+
+        // Prioritaskan pencocokan NIP eksak sebelum pencarian nama parsial
+        $pegawai = Pegawai::with('satuanKerja')
+            ->where('nip_baru', $term)
+            ->orWhere('nip', $term)
             ->first();
 
-        $nip = $pegawai ? $pegawai->nip_baru : $search;
+        if (! $pegawai && $term !== '') {
+            $pegawai = Pegawai::with('satuanKerja')
+                ->where('nama_lengkap', 'like', "%{$term}%")
+                ->first();
+        }
+
+        $nip = $pegawai?->nip_baru ?: $term;
+        $nama = $pegawai?->nama_lengkap ?: '';
 
         $barangTetap = BmnBarang::with('satuanKerja')
             ->aktif()
-            ->where(function ($q) use ($nip, $search, $pegawai) {
+            ->where(function ($q) use ($nip, $nama, $term, $pegawai) {
                 if ($pegawai) {
-                    $q->where('pegawai_nip_baru', $pegawai->nip_baru)
-                      ->orWhere('nama_pengguna', 'like', "%{$pegawai->nama_lengkap}%");
+                    $hasCondition = false;
+                    if (! empty($pegawai->nip_baru)) {
+                        $q->where('pegawai_nip_baru', $pegawai->nip_baru);
+                        $hasCondition = true;
+                    }
+                    if (! empty($nama)) {
+                        $hasCondition
+                            ? $q->orWhere('nama_pengguna', 'like', "%{$nama}%")
+                            : $q->where('nama_pengguna', 'like', "%{$nama}%");
+                        $hasCondition = true;
+                    }
+                    if (! $hasCondition) {
+                        $q->whereRaw('1 = 0');
+                    }
                 } else {
                     $q->where('pegawai_nip_baru', $nip)
-                      ->orWhere('nama_pengguna', 'like', "%{$search}%");
+                        ->orWhere('nama_pengguna', 'like', "%{$term}%");
                 }
             })
             ->get();
@@ -328,13 +455,25 @@ class BmnBarangService
         $peminjamanAktif = BmnPengajuan::with(['barang', 'satuanKerja'])
             ->where('status', 'disetujui')
             ->where('jenis_pengajuan', 'peminjaman')
-            ->where(function ($q) use ($nip, $search, $pegawai) {
+            ->where(function ($q) use ($nip, $nama, $term, $pegawai) {
                 if ($pegawai) {
-                    $q->where('pemohon_nip_baru', $pegawai->nip_baru)
-                      ->orWhere('pemohon_nama', 'like', "%{$pegawai->nama_lengkap}%");
+                    $hasCondition = false;
+                    if (! empty($pegawai->nip_baru)) {
+                        $q->where('pemohon_nip_baru', $pegawai->nip_baru);
+                        $hasCondition = true;
+                    }
+                    if (! empty($nama)) {
+                        $hasCondition
+                            ? $q->orWhere('pemohon_nama', 'like', "%{$nama}%")
+                            : $q->where('pemohon_nama', 'like', "%{$nama}%");
+                        $hasCondition = true;
+                    }
+                    if (! $hasCondition) {
+                        $q->whereRaw('1 = 0');
+                    }
                 } else {
                     $q->where('pemohon_nip_baru', $nip)
-                      ->orWhere('pemohon_nama', 'like', "%{$search}%");
+                        ->orWhere('pemohon_nama', 'like', "%{$term}%");
                 }
             })
             ->get();
@@ -350,5 +489,26 @@ class BmnBarangService
             'barang_tetap'      => $barangTetap,
             'peminjaman_aktif'  => $peminjamanAktif,
         ];
+    }
+
+    private function buildSafeFilename(string $prefix, Carbon $nowWib, UploadedFile $file): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+        $base = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeBase = preg_replace('/[^A-Za-z0-9_-]+/', '-', $base) ?: 'file';
+        $safeBase = substr(trim($safeBase, '-'), 0, 80) ?: 'file';
+
+        return "{$prefix}-{$nowWib->timestamp}-{$safeBase}.{$ext}";
+    }
+
+    private function deleteFilesQuietly(array $paths): void
+    {
+        foreach (array_unique(array_filter($paths)) as $path) {
+            try {
+                $this->uploader->delete($path);
+            } catch (\Throwable) {
+                // Abaikan gagal hapus berkas fisik agar operasi utama tetap bersih
+            }
+        }
     }
 }
