@@ -5,7 +5,7 @@ Welcome to GAWI App (Gerakan Administrasi Wujudkan Integrasi) codebase.
 ## Mandatory Instruction for Any Coding or Refactoring Task
 
 Before writing, refactoring, or reviewing any code in this repository:
-1. **Always read and adhere to:** [docs/standards/CODING_STANDARDS.md](file:///c:/Users/mreko/Workspaces/BPS/main-apps/gawi-app/docs/standards/CODING_STANDARDS.md).
+1. **Always read and adhere to:** [docs/standards/CODING_STANDARDS.md](file:///d:/gawi/gawi-app/docs/standards/CODING_STANDARDS.md).
 2. **Frontend Caching Standards (TanStack Query):**
    - Large or frequently fetched datasets (master data, paginated tables, calendar schedules, archives) **must be cached first using TanStack Query (`useQuery`)** to prevent redundant API calls and avoid performance bottlenecks.
    - Always configure appropriate `staleTime`, `gcTime`, and invalidate cache queries (`queryClient.invalidateQueries`) after create/update/delete mutations.
