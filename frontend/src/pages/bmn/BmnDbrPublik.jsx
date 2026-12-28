@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card';
 import { formatTanggalIndo } from '../../lib/dateUtils';
 import { getDbr, getSnapshot } from '../../services/bmn/dbrService';
 import DbrRekap from './dbr/components/DbrRekap';
+import { KeberadaanTerkini, KondisiTerkini } from './dbr/components/InfoTerkini';
 import SnapshotPanel from './dbr/components/SnapshotPanel';
 import { labelPeriode } from './dbr/periode';
 import BerkasLink from './shared/BerkasLink';
@@ -13,7 +14,7 @@ import { useBmnQuery } from './shared/hooks/useBmn';
 
 const alamatSnapshot = (s) => `/bmn/dbr/snapshot/${s.id}`;
 
-const DaftarBarang = ({ barangs }) => (
+const DaftarBarang = ({ barangs, denganTerkini }) => (
   <ol className="divide-y divide-gray-100 dark:divide-gray-700">
     {barangs.map((b, i) => (
       <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
@@ -22,6 +23,12 @@ const DaftarBarang = ({ barangs }) => (
           <p className="text-xs text-gray-500 dark:text-gray-400">{b.jenis_bmn}, {b.kode_barang}, NUP {b.nup}</p>
         </div>
         <KondisiBadge kondisi={b.kondisi} />
+        {denganTerkini && (
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 dark:bg-gray-900/50 px-3 py-2">
+            <KondisiTerkini barang={b} />
+            <KeberadaanTerkini barang={b} />
+          </div>
+        )}
       </li>
     ))}
     {barangs.length === 0 && <li className="py-8 text-center text-sm text-gray-500">Belum ada barang di ruangan ini.</li>}
@@ -56,7 +63,7 @@ const BmnDbrPublik = () => {
               </div>
             </header>
             {snapshotId && (
-              <p className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"><Lock size={16} className="shrink-0" /> Snapshot {labelPeriode(dbr.periode)}, dikunci {formatTanggalIndo(dbr.dibuat_pada)}</p>
+              <p className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"><Lock size={16} className="shrink-0" /> Snapshot {labelPeriode(dbr.periode)}, dikunci {formatTanggalIndo(dbr.dibuat_pada)}.{dbr.info_terkini && ' Keterangan di bawah setiap barang adalah keadaan terkini.'}</p>
             )}
             {pdf && (
               <div className="rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3">
@@ -65,7 +72,7 @@ const BmnDbrPublik = () => {
               </div>
             )}
             <DbrRekap rekap={dbr.rekap} total={dbr.barangs.length} />
-            <Card><DaftarBarang barangs={dbr.barangs} /></Card>
+            <Card><DaftarBarang barangs={dbr.barangs} denganTerkini={Boolean(dbr.info_terkini)} /></Card>
             {!snapshotId && (
               <Card>
                 <h2 className="mb-3 text-base font-semibold text-gray-900 dark:text-white">Snapshot per periode</h2>

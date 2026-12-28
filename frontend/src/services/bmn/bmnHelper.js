@@ -19,11 +19,16 @@ export const cariAtauGagal = (items, id, nama) => {
   return item;
 };
 
-/** Menambah catatan histori pada barang. */
+/** Lampiran histori dari pasangan [label, berkas]; berkas yang kosong dilewati. */
+export const susunLampiran = (...isi) =>
+  isi.filter(([, berkas]) => berkas).map(([label, berkas]) => ({ label, berkas }));
+
+/** Menambah catatan histori pada barang. `isi.lampiran` memuat foto atau nota kejadian itu. */
 export const tambahRiwayat = (barang, isi) => {
   barang.riwayats.push({
     id: idBerikut(barang.riwayats),
     tanggal_pencatatan: toIsoDate(),
+    pada: new Date().toISOString(),
     dicatat_oleh: getProfil().nama,
     metode_pencatatan: 'sistem',
     lokasi_ruangan: barang.lokasi_ruangan,

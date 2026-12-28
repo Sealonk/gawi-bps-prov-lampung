@@ -3,9 +3,11 @@ import { JENIS, LABEL_HASIL, LABEL_JENIS } from '../../../constants/bmnDemo';
 import { formatTanggalIndo } from '../../../lib/dateUtils';
 import { KondisiBadge, PosisiBadge, SlaBadge } from './BmnStatusBadge';
 import BerkasLink from './BerkasLink';
-import FotoBarang from './FotoBarang';
+import { FotoPerbesar } from './FotoLightbox';
 import { Info } from './FormField';
 import RiwayatRekanan from './RiwayatRekanan';
+import RekomendasiTiCard from '../tindak-lanjut/components/RekomendasiTiCard';
+import { adalahFoto } from './utils/galeri';
 import { tanggalJam } from './utils/waktu';
 
 /** Nama barang utama dan jumlah barang lain dalam satu pengajuan. */
@@ -31,29 +33,19 @@ export const PenulisRekomendasi = ({ pengajuan: p }) =>
   );
 
 const FotoBukti = ({ berkas, label, tipe }) => berkas && (
-  <div className="flex items-center gap-3">
-    <FotoBarang berkas={berkas} tipe={tipe} alt={label} className="size-20" />
-    <div className="min-w-0 text-sm">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <BerkasLink berkas={berkas} />
-    </div>
-  </div>
+  <figure>
+    <FotoPerbesar berkas={berkas} tipe={tipe} label={label} className="aspect-[4/3] w-full" />
+    <figcaption className="mt-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">{label}</figcaption>
+  </figure>
 );
 
-/** Bagian khusus perbaikan: foto bukti, riwayat rekanan, dan nota. */
-const PerbaikanInfo = ({ pengajuan: p }) => (
-  <>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <FotoBukti berkas={p.foto_barang} label="Foto barang / kerusakan" tipe={p.barang?.jenis_bmn} />
-      <FotoBukti berkas={p.foto_nup} label="Foto stiker NUP" />
-    </div>
-    {p.riwayat_rekanan.length > 0 && (
-      <section>
-        <h3 className="mb-2 text-xs text-gray-500 dark:text-gray-400">Riwayat rekanan</h3>
-        <RiwayatRekanan riwayat={p.riwayat_rekanan} />
-      </section>
-    )}
-  </>
+/** Foto bukti perbaikan, tampil langsung sebagai gambar. Nota ikut tampil bila berupa foto. */
+const FotoPerbaikan = ({ pengajuan: p }) => (
+  <section aria-label="Foto bukti" className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <FotoBukti berkas={p.foto_barang} label="Foto barang / kerusakan" tipe={p.barang?.jenis_bmn} />
+    <FotoBukti berkas={p.foto_nup} label="Foto stiker NUP" />
+    {adalahFoto(p.nota_perbaikan) && <FotoBukti berkas={p.nota_perbaikan} label="Nota perbaikan" />}
+  </section>
 );
 
 /** Data lengkap pengajuan: pemohon, barang, dan catatan. */
@@ -73,16 +65,20 @@ export const PengajuanInfo = ({ pengajuan: p }) => (
       {p.file_lampiran && <Info label="Lampiran"><BerkasLink berkas={p.file_lampiran} /></Info>}
       {p.eksekutor && <Info label="Dikerjakan Admin BMN">{p.eksekutor}</Info>}
       {p.hasil && <Info label="Hasil">{LABEL_HASIL[p.hasil]}</Info>}
-      {p.nota_perbaikan && <Info label="Nota perbaikan"><BerkasLink berkas={p.nota_perbaikan} /></Info>}
+      {p.nota_perbaikan && !adalahFoto(p.nota_perbaikan) && <Info label="Nota perbaikan"><BerkasLink berkas={p.nota_perbaikan} /></Info>}
     </dl>
     <dl className="space-y-3">
       <Info label="Keperluan / keluhan">{p.keperluan}</Info>
-      {p.jenis_pengajuan === JENIS.PEMELIHARAAN && p.kategori === 'tik' && (
-        <Info label="Rekomendasi Tim TI">{p.rekomendasi_tim_ti ? <>{p.rekomendasi_tim_ti}<PenulisRekomendasi pengajuan={p} /></> : 'Belum diisi'}</Info>
-      )}
       {p.catatan_admin && <Info label="Catatan admin">{p.catatan_admin}</Info>}
     </dl>
-    {p.jenis_pengajuan === JENIS.PEMELIHARAAN && <PerbaikanInfo pengajuan={p} />}
+    {p.jenis_pengajuan === JENIS.PEMELIHARAAN && p.kategori === 'tik' && <RekomendasiTiCard pengajuan={p} />}
+    {p.jenis_pengajuan === JENIS.PEMELIHARAAN && <FotoPerbaikan pengajuan={p} />}
+    {p.riwayat_rekanan?.length > 0 && (
+      <section>
+        <h3 className="mb-2 text-xs text-gray-500 dark:text-gray-400">Riwayat rekanan</h3>
+        <RiwayatRekanan riwayat={p.riwayat_rekanan} />
+      </section>
+    )}
     {p.barangs.length > 0 && (
       <ul className="divide-y divide-gray-100 dark:divide-gray-700 rounded-xl border border-gray-200 dark:border-gray-700">
         {p.barangs.map((b) => (

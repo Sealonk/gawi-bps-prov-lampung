@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { CircleCheck, CircleSlash, Pencil, Trash2, Wrench } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
+import SummaryPillTabs from '../../../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../../../components/ui/TableToolbar';
 import { getRekanans, hapusRekanan } from '../../../../services/bmn/rekananService';
 import { showAlert } from '../../../../lib/sweetalert';
@@ -9,8 +10,14 @@ import { Badge } from '../../shared/BmnStatusBadge';
 import { useBmnAksi, useBmnQuery, useTabel } from '../../shared/hooks/useBmn';
 import RekananFormModal from './RekananFormModal';
 
+const PILL = [
+  { key: 'semua', label: 'Semua', variant: 'slate', icon: <Wrench size={14} /> },
+  { key: 'aktif', label: 'Aktif', variant: 'emerald', icon: <CircleCheck size={14} /> },
+  { key: 'nonaktif', label: 'Nonaktif', variant: 'rose', icon: <CircleSlash size={14} /> },
+];
+
 const MasterRekananTab = () => {
-  const tabel = useTabel();
+  const tabel = useTabel({ status: 'semua' });
   const { data, isPending, error } = useBmnQuery(['rekanan', tabel.params], () => getRekanans(tabel.params));
   const [form, setForm] = useState(null);
   const { jalankan: hapus } = useBmnAksi(hapusRekanan);
@@ -40,6 +47,11 @@ const MasterRekananTab = () => {
 
   return (
     <>
+      <SummaryPillTabs
+        items={PILL.map((p) => ({ ...p, count: data?.jumlah[p.key] ?? 0 }))}
+        activeKey={tabel.filter.status}
+        onChange={(status) => tabel.setFilter({ status })}
+      />
       <TableToolbar search={tabel.search} onSearchChange={tabel.setSearch} searchPlaceholder="Cari nama atau bidang" onAdd={() => setForm({})} addButtonLabel="Tambah Rekanan" />
       <BmnTable columns={columns} hasil={data} loading={isPending} error={error} onPageChange={tabel.setPage} kosong="Belum ada rekanan." />
       {form && <RekananFormModal rekanan={form} onClose={() => setForm(null)} />}

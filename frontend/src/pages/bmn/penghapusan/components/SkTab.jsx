@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { CheckCircle2, List, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, FilePen, Files, List, Pencil, Plus, Trash2 } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
+import SummaryPillTabs from '../../../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../../../components/ui/TableToolbar';
 import { formatTanggalIndo } from '../../../../lib/dateUtils';
 import { showAlert } from '../../../../lib/sweetalert';
@@ -12,9 +13,15 @@ import { useBmnAksi, useBmnQuery, useTabel } from '../../shared/hooks/useBmn';
 import SkDetailModal from './SkDetailModal';
 import SkFormModal from './SkFormModal';
 
+const PILL = [
+  { key: 'semua', label: 'Semua', variant: 'slate', icon: <Files size={14} /> },
+  { key: 'draf', label: 'Draft', variant: 'amber', icon: <FilePen size={14} /> },
+  { key: 'selesai', label: 'Selesai', variant: 'emerald', icon: <CheckCircle2 size={14} /> },
+];
+
 /** Satu SK dapat memuat banyak barang yang sudah diusulkan. */
 const SkTab = () => {
-  const tabel = useTabel();
+  const tabel = useTabel({ status: 'semua' });
   const { data, isPending, error } = useBmnQuery(['sk-penghapusan', tabel.params], () => getSkPenghapusans(tabel.params));
   const [form, setForm] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -53,7 +60,7 @@ const SkTab = () => {
       ),
     },
     { key: 'dokumen', label: 'Dokumen', render: (sk) => (sk.dokumen ? <BerkasLink berkas={sk.dokumen} label="Buka Dokumen" /> : 'Tidak ada') },
-    { key: 'status', label: 'Status', render: (sk) => <Badge warna={sk.status === 'draf' ? 'kuning' : 'hijau'}>{sk.status === 'draf' ? 'Draft' : 'Selesai, barang terkunci'}</Badge> },
+    { key: 'status', label: 'Status', render: (sk) => <Badge warna={sk.status === 'draf' ? 'kuning' : 'hijau'}>{sk.status === 'draf' ? 'Draft' : 'Selesai, barang dihapuskan'}</Badge> },
     {
       key: 'aksi',
       label: 'Aksi',
@@ -74,6 +81,11 @@ const SkTab = () => {
 
   return (
     <>
+      <SummaryPillTabs
+        items={PILL.map((p) => ({ ...p, count: data?.jumlah[p.key] ?? 0 }))}
+        activeKey={tabel.filter.status}
+        onChange={(status) => tabel.setFilter({ status })}
+      />
       <TableToolbar
         search={tabel.search}
         onSearchChange={tabel.setSearch}

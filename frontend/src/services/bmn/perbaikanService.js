@@ -1,7 +1,7 @@
-import { GUDANG_BMN, JENIS, KONDISI_BARANG, PERAN, POSISI, STATUS_PENGGUNAAN } from '../../constants/bmnDemo.js';
+import { GUDANG_BMN, JENIS, KONDISI_BARANG, PENYELESAIAN, PERAN, POSISI, STATUS_PENGGUNAAN } from '../../constants/bmnDemo.js';
 import { getProfil } from './bmnDemoStore.js';
 import { BmnError } from './bmnResponse.js';
-import { cariAtauGagal, kirimNotifikasi, pindahKeGudang, tambahRiwayat, ubahKondisi } from './bmnHelper.js';
+import { cariAtauGagal, kirimNotifikasi, pindahKeGudang, susunLampiran, tambahRiwayat, ubahKondisi } from './bmnHelper.js';
 import { aksiTiket, pindahPosisi, statusPemakaian, wajibIsi } from './tiketHelper.js';
 
 /** Kerangka aksi perbaikan oleh Admin BMN. Pelaksana terakhir dicatat untuk rekap SPIP. */
@@ -33,6 +33,23 @@ const tutupRekanan = (tiket, hasil, alasan = null) => {
   if (aktif && !aktif.selesai) Object.assign(aktif, { selesai: new Date().toISOString(), hasil, alasan });
 };
 
+/**
+ * Kondisi barang bila tiket berhenti tanpa perbaikan. Barang yang sebelum diajukan sudah Rusak
+ * Berat tetap Rusak Berat; Rusak Ringan tidak naik menjadi "Baik - Ada Kendala".
+ */
+export const kondisiTanpaPerbaikan = (kondisiAwal, target) => {
+  const { KENDALA, RUSAK_BERAT, RUSAK_RINGAN } = KONDISI_BARANG;
+  const tetap = kondisiAwal === RUSAK_BERAT || (kondisiAwal === RUSAK_RINGAN && target === KENDALA);
+  return tetap ? kondisiAwal : target;
+};
+
+/** Kondisi akhir untuk satu pilihan `PENYELESAIAN`. */
+export const kondisiPenyelesaian = (tiket, hasil) => {
+  const pilihan = PENYELESAIAN.find((p) => p.value === hasil);
+  if (!pilihan) return null;
+  return pilihan.kondisi === KONDISI_BARANG.BAIK ? pilihan.kondisi : kondisiTanpaPerbaikan(tiket.kondisi_awal, pilihan.kondisi);
+};
+
 /** Nama pengisi dan waktu ikut disimpan sebagai jejak audit. */
 export const isiRekomendasiTi = (id, rekomendasi) =>
   aksiTiket(
@@ -45,7 +62,7 @@ export const isiRekomendasiTi = (id, rekomendasi) =>
       pindahPosisi(tiket, POSISI.ADMIN_BMN, `Rekomendasi diisi ${nama} dan diteruskan ke Admin BMN.`);
       tambahRiwayat(barang, {
         jenis_aktivitas: 'rekomendasi_ti',
-        catatan: `Rekomendasi Tim TI oleh ${nama}: ${tiket.rekomendasi_tim_ti} (${tiket.nomor_pengajuan})`,
+        catatan: `Rekomendasi Tim TI oleh ${nama}: ${tiket.rekomendasi_tim_ti} Diteruskan ke Admin BMN (${tiket.nomor_pengajuan}).`,
       });
       kirimNotifikasi(data, PERAN.ADMIN_BMN, 'Rekomendasi Tim TI tersedia', `${barang.nama_barang} (${tiket.nomor_pengajuan}).`, `/bmn/tindak-lanjut/${tiket.id}`);
     }
@@ -67,17 +84,16 @@ export const gantiRekanan = (id, { rekanan_id: rekananId, alasan }) =>
     pindahPosisi(tiket, POSISI.REKANAN, `Pindah ke ${rekanan.nama}. Alasan: ${teks}`);
   });
 
-/** Menunda karena dana, teknisi, atau suku cadang. `tutup` mengakhiri tiket tanpa menunggu. */
+/** Menunda karena dana, teknisi, rekanan, atau suku cadang. `tutup` mengakhiri tiket tanpa menunggu. */
 export const tundaPerbaikan = (id, { alasan, tutup }) =>
   aksiPerbaikan(
     id,
-    [POSISI.REKANAN, POSISI.DITUNDA],
-    tutup ? 'Tiket ditutup. Barang ditandai tidak bisa digunakan.' : 'Perbaikan ditunda. Barang ditandai tidak bisa digunakan.',
+    tutup ? [POSISI.REKANAN] : [POSISI.ADMIN_BMN, POSISI.REKANAN],
+    tutup ? 'Tiket ditutup. Barang belum bisa digunakan.' : 'Perbaikan ditunda. Barang belum bisa digunakan.',
     ({ tiket, barang }) => {
       const teks = wajibIsi(alasan, 'Alasan penundaan wajib diisi.');
-      if (tiket.posisi === POSISI.DITUNDA && !tutup) throw new BmnError('Perbaikan ini sudah ditunda.');
       tutupRekanan(tiket, 'Belum bisa diperbaiki', teks);
-      ubahKondisi(barang, KONDISI_BARANG.TIDAK_BISA, { jenis_aktivitas: 'pemeliharaan', catatan: `Belum bisa diperbaiki: ${teks} (${tiket.nomor_pengajuan})` });
+      ubahKondisi(barang, kondisiTanpaPerbaikan(tiket.kondisi_awal, KONDISI_BARANG.TIDAK_BISA), { jenis_aktivitas: 'pemeliharaan', catatan: `Belum bisa diperbaiki: ${teks} (${tiket.nomor_pengajuan})` });
       tiket.catatan_admin = teks;
       if (tutup) {
         tiket.hasil = 'ditutup_belum_bisa';
@@ -87,9 +103,28 @@ export const tundaPerbaikan = (id, { alasan, tutup }) =>
     }
   );
 
+/**
+ * Admin BMN menutup tiket sendiri tanpa rekanan. Barang tidak pergi ke mana pun, jadi tidak ada
+ * langkah serah kembali. Kondisi akhir mengikuti pilihan `hasil`, tidak otomatis Baik.
+ */
+export const selesaikanLangsung = (id, { hasil, catatan, nota }) =>
+  aksiPerbaikan(id, [POSISI.ADMIN_BMN, POSISI.DITUNDA], 'Tiket selesai. Kondisi barang sudah diperbarui.', ({ tiket, barang }) => {
+    const pilihan = PENYELESAIAN.find((p) => p.value === hasil);
+    if (!pilihan) throw new BmnError('Kondisi akhir barang wajib dipilih.', { hasil: ['Kondisi akhir barang wajib dipilih.'] });
+    const teks = wajibIsi(catatan, 'Catatan wajib diisi.');
+    ubahKondisi(barang, kondisiPenyelesaian(tiket, hasil), {
+      jenis_aktivitas: 'pemeliharaan',
+      catatan: `${pilihan.label}: ${teks} (${tiket.nomor_pengajuan})`,
+      lampiran: susunLampiran(['Nota perbaikan', nota]),
+    });
+    Object.assign(tiket, { hasil, catatan_admin: teks, nota_perbaikan: nota ?? null, status: 'disetujui' });
+    barang.status_penggunaan = statusPemakaian(barang);
+    pindahPosisi(tiket, POSISI.SELESAI, `${pilihan.label}: ${teks}`);
+  });
+
 /** Barang kembali ke Admin BMN dulu, belum ke pemegang. Nota tanpa nominal biaya. */
 export const selesaikanPerbaikan = (id, { nota, catatan } = {}) =>
-  aksiPerbaikan(id, [POSISI.ADMIN_BMN, POSISI.REKANAN], 'Perbaikan selesai. Barang menunggu diserahkan kembali.', ({ tiket, barang }) => {
+  aksiPerbaikan(id, [POSISI.REKANAN], 'Perbaikan selesai. Barang menunggu diserahkan kembali.', ({ tiket, barang }) => {
     tutupRekanan(tiket, 'Selesai');
     tiket.hasil = 'selesai';
     tiket.nota_perbaikan = nota ?? null;
@@ -97,15 +132,22 @@ export const selesaikanPerbaikan = (id, { nota, catatan } = {}) =>
     barang.status_penggunaan = STATUS_PENGGUNAAN.PEMELIHARAAN;
     tambahRiwayat(barang, {
       jenis_aktivitas: 'pemeliharaan',
-      catatan: `Perbaikan selesai, barang di Admin BMN (${tiket.nomor_pengajuan}).${nota ? ` Nota: ${nota.nama}.` : ''}`,
+      catatan: `Perbaikan selesai, barang di Admin BMN (${tiket.nomor_pengajuan}).`,
+      lampiran: susunLampiran(['Nota perbaikan', nota]),
     });
     pindahPosisi(tiket, POSISI.SERAH_KEMBALI, catatan?.trim() || 'Perbaikan selesai, menunggu penyerahan kembali.');
   });
 
 /** Menambahkan nota yang menyusul selama barang belum diserahkan kembali. */
 export const simpanNota = (id, nota) =>
-  aksiPerbaikan(id, [POSISI.SERAH_KEMBALI], 'Nota perbaikan tersimpan.', ({ tiket }) => {
+  aksiPerbaikan(id, [POSISI.SERAH_KEMBALI], 'Nota perbaikan tersimpan.', ({ tiket, barang }) => {
     tiket.nota_perbaikan = nota;
+    if (!nota) return;
+    tambahRiwayat(barang, {
+      jenis_aktivitas: 'pemeliharaan',
+      catatan: `Nota perbaikan diunggah (${tiket.nomor_pengajuan}).`,
+      lampiran: susunLampiran(['Nota perbaikan', nota]),
+    });
   });
 
 /** Menyerahkan kembali barang ke pemegangnya. Cukup tercatat di riwayat, tanpa BAST baru. */

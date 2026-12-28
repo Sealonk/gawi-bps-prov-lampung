@@ -3,7 +3,7 @@ import { addDaysIso, toIsoDate } from '../../../lib/dateUtils.js';
 
 const [, , BIMA] = PEGAWAI_DEMO;
 
-/** Satu SK kolektif yang sudah selesai: Meja NUP 40 dan Kursi NUP 103. */
+/** SK selesai (Meja NUP 40 dan Kursi NUP 103) dan satu draft (Meja NUP 41). */
 export const buatSkAwal = () => [
   {
     id: 1,
@@ -14,5 +14,15 @@ export const buatSkAwal = () => [
     status: 'selesai',
     dibuat_oleh: BIMA.nama,
     created_at: new Date(`${addDaysIso(toIsoDate(), -33)}T09:00:00`).toISOString(),
+  },
+  {
+    id: 2,
+    nomor_sk: 'SK-CONTOH/002',
+    tanggal_sk: toIsoDate(),
+    dokumen: null,
+    barang_ids: [35],
+    status: 'draf',
+    dibuat_oleh: BIMA.nama,
+    created_at: new Date().toISOString(),
   },
 ];

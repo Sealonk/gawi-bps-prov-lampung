@@ -1,23 +1,28 @@
 import React, { useState } from 'react';
-import { ArrowLeftRight, Cpu, History, Info as InfoIcon } from 'lucide-react';
+import { ArrowLeftRight, Cpu, History, Images, Info as InfoIcon, X } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
 import Button from '../../../components/ui/Button';
-import SummaryPillTabs from '../../../components/ui/SummaryPillTabs';
 import { getBarang } from '../../../services/bmn/barangService';
 import { LABEL_POSISI } from '../../../constants/bmnDemo';
 import { formatCurrencyID, formatTanggalIndo } from '../../../lib/dateUtils';
 import { KondisiBadge, SlaBadge, TerkunciBadge } from './BmnStatusBadge';
 import BerkasLink from './BerkasLink';
-import FotoBarang from './FotoBarang';
+import { FotoPerbesar } from './FotoLightbox';
 import { Info } from './FormField';
+import GaleriFoto from './GaleriFoto';
+import NavHalaman from './NavHalaman';
 import RiwayatTimeline from './RiwayatTimeline';
 import SoftwarePanel from './SoftwarePanel';
 import { useBmnQuery } from './hooks/useBmn';
+import { susunGaleri } from './utils/galeri';
 
 const Ringkasan = ({ barang: b }) => (
   <div className="flex flex-col gap-5 sm:flex-row">
-    <FotoBarang berkas={b.foto} tipe={b.jenis_bmn} alt={`Foto ${b.nama_barang}`} className="size-40" />
-    <dl className="grid flex-1 grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="shrink-0 sm:w-72">
+      <FotoPerbesar berkas={b.foto} tipe={b.jenis_bmn} label={`Foto ${b.nama_barang}`} className="aspect-[4/3] w-full" />
+      <p className="mt-1.5 text-center text-xs text-gray-600 dark:text-gray-400">{b.foto ? 'Klik foto untuk memperbesar' : 'Foto belum diunggah'}</p>
+    </div>
+    <dl className="grid flex-1 content-start grid-cols-2 gap-4">
       <Info label="Kode barang">{b.kode_barang}</Info>
       <Info label="NUP">{b.nup}</Info>
       <Info label="Tipe / jenis">{b.jenis_bmn} ({b.kategori === 'tik' ? 'TIK' : 'Non-TIK'})</Info>
@@ -49,15 +54,17 @@ const TiketAktif = ({ tiket }) => (
   </div>
 );
 
-/** Detail barang: ringkasan, histori lengkap, dan software. Hanya untuk dibaca. */
+/** Detail barang: ringkasan, histori lengkap, galeri foto, dan software. Hanya untuk dibaca. */
 const BarangDetailModal = ({ barangId, tabAwal = 'ringkasan', onClose, onPindah }) => {
   const [tab, setTab] = useState(tabAwal);
   const { data: barang, error } = useBmnQuery(['barang', barangId], () => getBarang(barangId), { placeholderData: undefined });
 
+  const galeri = barang ? susunGaleri(barang) : [];
   const tabs = [
-    { key: 'ringkasan', label: 'Ringkasan', icon: <InfoIcon size={14} />, variant: 'blue' },
-    { key: 'histori', label: 'Histori', icon: <History size={14} />, variant: 'amber', count: barang?.riwayats.length },
-    ...(barang?.kategori === 'tik' ? [{ key: 'software', label: 'Software', icon: <Cpu size={14} />, variant: 'violet', count: barang.software.length }] : []),
+    { key: 'ringkasan', label: 'Ringkasan', Ikon: InfoIcon },
+    { key: 'histori', label: 'Histori', Ikon: History, count: barang?.riwayats.length },
+    { key: 'galeri', label: 'Galeri Foto', Ikon: Images, count: galeri.length },
+    ...(barang?.kategori === 'tik' ? [{ key: 'software', label: 'Software', Ikon: Cpu, count: barang.software.length }] : []),
   ];
 
   return (
@@ -79,12 +86,16 @@ const BarangDetailModal = ({ barangId, tabAwal = 'ringkasan', onClose, onPindah 
             <Pemberitahuan>Perpindahan ke <strong>{barang.perpindahan_menunggu.tujuan}</strong> menunggu persetujuan Admin BMN.</Pemberitahuan>
           )}
           {barang.usulan_penghapusan && !barang.terkunci && <Pemberitahuan>Barang sudah diusulkan untuk dihapuskan.</Pemberitahuan>}
-          <SummaryPillTabs items={tabs} activeKey={tab} onChange={setTab} />
+          <NavHalaman items={tabs} aktif={tab} onChange={setTab} label="Bagian detail barang" />
           {tab === 'ringkasan' && <Ringkasan barang={barang} />}
           {tab === 'histori' && <RiwayatTimeline riwayats={barang.riwayats} />}
+          {tab === 'galeri' && <GaleriFoto foto={galeri} />}
           {tab === 'software' && <SoftwarePanel software={barang.software} />}
         </>
       )}
+      <div className="mt-6 flex justify-end">
+        <Button intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Tutup</Button>
+      </div>
     </Modal>
   );
 };

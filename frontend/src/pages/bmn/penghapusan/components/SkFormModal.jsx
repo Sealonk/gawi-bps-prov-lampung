@@ -14,7 +14,7 @@ const PilihBarang = ({ kandidat, ids, onChange }) => {
   const toggle = (id) => onChange(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Barang Diusulkan <span className="text-red-500">*</span></legend>
+      <legend className="mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300">Barang Diusulkan <span className="text-red-500">*</span></legend>
       <div className="max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700 rounded-xl border border-gray-200 dark:border-gray-700 text-sm">
         {kandidat.length > 0 && (
           <label className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 font-medium text-gray-800 dark:text-gray-200 cursor-pointer">
@@ -31,7 +31,7 @@ const PilihBarang = ({ kandidat, ids, onChange }) => {
             </span>
           </label>
         ))}
-        {kandidat.length === 0 && <p className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Belum ada barang Diusulkan. Tandai dulu di tab Penampungan / Usulan.</p>}
+        {kandidat.length === 0 && <p className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Belum ada barang Diusulkan. Tandai dulu di halaman Penampungan / Usulan.</p>}
       </div>
     </fieldset>
   );

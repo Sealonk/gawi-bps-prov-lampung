@@ -1,5 +1,6 @@
 import { KONDISI_BARANG, PEGAWAI_DEMO, RUANGAN_DEMO, STATUS_PENGGUNAAN } from '../../../constants/bmnDemo.js';
 import { addDaysIso, toIsoDate } from '../../../lib/dateUtils.js';
+import { fotoBarang, gambar } from './seedFoto.js';
 
 const { TERSEDIA, DIGUNAKAN, PEMELIHARAAN, DISIMPAN, DIHAPUSKAN } = STATUS_PENGGUNAAN;
 const { BAIK, KENDALA, TIDAK_BISA, RUSAK_RINGAN, RUSAK_BERAT } = KONDISI_BARANG;
@@ -60,7 +61,7 @@ const BARIS = [
   [KAMERA, 1, 'Sony', 'Alpha A7 IV', BAIK, TERSEDIA, null, R_IPDS, 600, 38500000, []],
   [KAMERA, 2, 'Canon', 'EOS R6', BAIK, DIGUNAKAN, SINTA, R_IPDS, 600, 36900000, []],
   [AC, 31, 'Daikin', 'FTKQ35', KENDALA, PEMELIHARAAN, BIMA, R_UMUM, 1500, 6800000, []],
-  [AC, 32, 'Panasonic', 'CS-YN9', BAIK, DIGUNAKAN, BIMA, R_RAPAT, 1200, 5400000, []],
+  [AC, 32, 'Panasonic', 'CS-YN9', KENDALA, DIGUNAKAN, BIMA, R_RAPAT, 1200, 5400000, []],
   [MOBIL, 2, 'Toyota', 'Avanza', BAIK, DIGUNAKAN, BIMA, R_UMUM, 1900, 215000000, []],
   [KURSI, 101, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, DIMAS, R_DISTRIBUSI, 1300, 950000, []],
   [KURSI, 102, 'Chitose', 'Yamato', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 2900, 950000, []],
@@ -76,30 +77,52 @@ const BARIS = [
   [KURSI, 104, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, SINTA, R_IPDS, 1300, 950000, []],
   [KURSI, 105, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, RAKA, R_IPDS, 1300, 950000, []],
   [MEJA, 56, 'Olympic', 'MK-120', BAIK, DIGUNAKAN, RAKA, R_IPDS, 1300, 1750000, []],
+  // id 31 dan seterusnya: barang Rusak Berat untuk mencoba aksi massal di Penampungan
+  [MONITOR, 9, 'LG', '24MP400', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 870, 1850000, []],
+  [PC, 19, 'Lenovo', 'ThinkCentre M70', RUSAK_BERAT, DIGUNAKAN, LARAS, R_PELAYANAN, 2800, 11500000, []],
+  [AC, 30, 'Daikin', 'FTNE35', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 3100, 5900000, []],
+  [KURSI, 106, 'Chitose', 'Yamato', RUSAK_BERAT, DIGUNAKAN, NADIA, R_PRODUKSI, 2900, 950000, []],
+  [MEJA, 41, 'Olympic', 'MK-100', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 3300, 1200000, []],
+  [PRINTER, 4, 'HP', 'DeskJet 2130', RUSAK_BERAT, DIGUNAKAN, DIMAS, R_DISTRIBUSI, 2500, 850000, []],
 ];
 
 const ALFABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const tokenContoh = (id) =>
   `BMN-${Array.from({ length: 10 }, (_, i) => ALFABET[(id * 7 + i * (id + 11)) % ALFABET.length]).join('')}`;
 
-/** Kursi NUP 102 sudah diusulkan untuk dihapuskan. */
-const DIUSULKAN = 19;
+/** Kursi NUP 102 dan Meja NUP 41 sudah diusulkan; Meja NUP 41 ada di draft SK. */
+const DIUSULKAN = [19, 35];
+/** Monitor NUP 9 baru menjadi Rusak Berat lewat tiket; sebelumnya Baik dan dipakai di Ruang IPDS. */
+const RUSAK_LEWAT_TIKET = 31;
 
 const keBarang = ([[kategori, jenisBmn, kode], nup, merk, tipe, kondisi, status, pemegang, ruangan, hariLalu, nilai, software], index) => {
   const id = index + 1;
   const tanggal = addDaysIso(toIsoDate(), -hariLalu);
   const dihapus = status === DIHAPUSKAN;
-  const riwayat = [
-    { id: 1, jenis_aktivitas: 'registrasi_awal', tanggal_pencatatan: tanggal, kondisi_sesudah: 'Baik', lokasi_ruangan: R_GUDANG, dicatat_oleh: BIMA.nama, metode_pencatatan: 'import', catatan: 'Barang didaftarkan dari berita acara penerimaan.' },
+  const foto = fotoBarang(id);
+  const nota = hariLalu < 700 ? { ...gambar('nota-pembelian'), nama: `nota-pembelian-${kode}-${nup}.svg` } : null;
+  const usulan = DIUSULKAN.includes(id) ? new Date(`${addDaysIso(toIsoDate(), -12)}T09:20:00`).toISOString() : null;
+  const lampiran = [foto && { label: 'Foto barang', berkas: foto }, nota && { label: 'Nota pembelian', berkas: nota }].filter(Boolean);
+  // Nomor urut histori diberikan oleh `lengkapiRiwayat`
+  const riwayats = [
+    { jenis_aktivitas: 'registrasi_awal', tanggal_pencatatan: tanggal, kondisi_sesudah: BAIK, lokasi_ruangan: R_GUDANG, dicatat_oleh: BIMA.nama, metode_pencatatan: 'import', catatan: 'Barang didaftarkan dari berita acara penerimaan.', lampiran },
   ];
-  if (pemegang) {
-    riwayat.push({ id: 2, jenis_aktivitas: 'mutasi_pemegang', tanggal_pencatatan: addDaysIso(tanggal, 14), pemegang_sesudah_nama: pemegang.nama, lokasi_ruangan: ruangan, dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: `Diserahkan kepada ${pemegang.nama}.` });
+  const lewatTiket = id === RUSAK_LEWAT_TIKET;
+  const ruanganLama = lewatTiket ? R_IPDS : ruangan;
+  const pemegangLama = lewatTiket ? SINTA : [DIGUNAKAN, PEMELIHARAAN].includes(status) && pemegang;
+  // Pemegang barang pinjaman dan barang di gudang dicatat oleh kejadiannya sendiri
+  if (pemegangLama) {
+    riwayats.push({ jenis_aktivitas: 'mutasi_pemegang', tanggal_pencatatan: addDaysIso(tanggal, 14), pemegang_sesudah_nama: pemegangLama.nama, lokasi_ruangan: ruanganLama, dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: `Diserahkan kepada ${pemegangLama.nama}.` });
   }
   if (hariLalu > 300) {
-    riwayat.push({ id: 3, jenis_aktivitas: 'kondisi_berkala', tanggal_pencatatan: addDaysIso(toIsoDate(), -120 - id), kondisi_sebelum: BAIK, kondisi_sesudah: kondisi.startsWith('Rusak') ? kondisi : BAIK, lokasi_ruangan: ruangan, dicatat_oleh: BIMA.nama, metode_pencatatan: 'qr_scan', catatan: 'Pengecekan kondisi berkala.' });
+    const hasilCek = kondisi.startsWith('Rusak') && !lewatTiket ? kondisi : BAIK;
+    riwayats.push({ jenis_aktivitas: 'kondisi_berkala', tanggal_pencatatan: addDaysIso(toIsoDate(), -120 - id), kondisi_sebelum: BAIK, kondisi_sesudah: hasilCek, lokasi_ruangan: ruanganLama, dicatat_oleh: BIMA.nama, metode_pencatatan: 'qr_scan', catatan: 'Pengecekan kondisi berkala.' });
+  }
+  if (usulan) {
+    riwayats.push({ jenis_aktivitas: 'usulan_penghapusan', tanggal_pencatatan: toIsoDate(new Date(usulan)), pada: usulan, pemegang_sesudah_nama: BIMA.nama, lokasi_ruangan: R_GUDANG, dicatat_oleh: BIMA.nama, metode_pencatatan: 'sistem', catatan: 'Diusulkan untuk dihapuskan, barang ditarik ke Gudang BMN.' });
   }
   if (dihapus) {
-    riwayat.push({ id: 4, jenis_aktivitas: 'penghapusan', tanggal_pencatatan: addDaysIso(toIsoDate(), -30), dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: 'Dihapuskan dengan SK nomor SK-CONTOH/001.' });
+    riwayats.push({ jenis_aktivitas: 'penghapusan', tanggal_pencatatan: addDaysIso(toIsoDate(), -30), dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: 'Dihapuskan dengan SK nomor SK-CONTOH/001.' });
   }
   return {
     id,
@@ -123,14 +146,14 @@ const keBarang = ([[kategori, jenisBmn, kode], nup, merk, tipe, kondisi, status,
     catatan: null,
     spesifikasi: KETERANGAN[jenisBmn][0],
     nama_lain: KETERANGAN[jenisBmn][1],
-    foto: null,
-    nota_pembelian: hariLalu < 700 ? { nama: `nota-pembelian-${kode}-${nup}.pdf`, ukuran: 184320, tipe: 'application/pdf', contoh: true } : null,
-    usulan_penghapusan: id === DIUSULKAN ? { oleh: BIMA.nama, pada: new Date(`${addDaysIso(toIsoDate(), -12)}T09:00:00`).toISOString() } : null,
+    foto,
+    nota_pembelian: nota,
+    usulan_penghapusan: usulan ? { oleh: BIMA.nama, pada: usulan } : null,
     software,
     terkunci: dihapus,
     tanggal_penghapusan: dihapus ? addDaysIso(toIsoDate(), -30) : null,
     nomor_sk_penghapusan: dihapus ? 'SK-CONTOH/001' : null,
-    riwayats: riwayat,
+    riwayats,
   };
 };
 

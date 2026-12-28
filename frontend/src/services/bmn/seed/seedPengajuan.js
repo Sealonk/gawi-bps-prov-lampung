@@ -1,27 +1,27 @@
 import { JENIS, PEGAWAI_DEMO, POSISI, RUANGAN_DEMO } from '../../../constants/bmnDemo.js';
-import { mundurHariKerja } from '../../../pages/bmn/shared/utils/hariKerja.js';
 import { toIsoDate } from '../../../lib/dateUtils.js';
+import { fotoPerbaikan, gambar } from './seedFoto.js';
 import { REKANAN_AWAL } from './seedRekanan.js';
+import { buatPerbaikanTambahan } from './seedPerbaikan.js';
+import { waktuKerja } from './waktuSeed.js';
 
 const [RAKA, SINTA, BIMA, LARAS, DIMAS, NADIA, YOGA] = PEGAWAI_DEMO;
-
-const fotoContoh = (nama) => ({ nama, ukuran: 245760, tipe: 'image/jpeg', contoh: true });
 
 /** Satu baris riwayat rekanan; `selesai` null berarti masih dikerjakan. */
 const rekanan = (id, mulai, selesai = null, hasil = null, alasan = null) => ({
   rekanan_id: id,
   nama: REKANAN_AWAL.find((x) => x.id === id).nama,
-  mulai: mundurHariKerja(mulai).toISOString(),
-  selesai: selesai === null ? null : mundurHariKerja(selesai).toISOString(),
+  mulai: waktuKerja(mulai, id),
+  selesai: selesai === null ? null : waktuKerja(selesai, id),
   hasil,
   alasan,
 });
 
 /** `langkah`: [posisi, hariKerjaLalu, oleh, catatan] */
 const buatPengajuan = (id, { jenis, pemohon, barang = [], langkah, ...lain }) => {
-  const riwayat = langkah.map(([posisi, lalu, oleh, catatan]) => ({
+  const riwayat = langkah.map(([posisi, lalu, oleh, catatan], i) => ({
     posisi,
-    pada: mundurHariKerja(lalu).toISOString(),
+    pada: waktuKerja(lalu, id + i),
     oleh: oleh.nama,
     catatan,
   }));
@@ -51,8 +51,8 @@ const buatPengajuan = (id, { jenis, pemohon, barang = [], langkah, ...lain }) =>
     rekomendasi_ti_oleh: lain.rekomendasi_tim_ti ? SINTA.nama : null,
     rekomendasi_ti_nip: lain.rekomendasi_tim_ti ? SINTA.nip : null,
     rekomendasi_ti_pada: lain.rekomendasi_tim_ti ? riwayat.find((x) => x.posisi === POSISI.ADMIN_BMN)?.pada : null,
-    foto_barang: perbaikan ? fotoContoh(`foto-barang-${barang[0]}.jpg`) : null,
-    foto_nup: perbaikan ? fotoContoh(`foto-nup-${barang[0]}.jpg`) : null,
+    foto_barang: null,
+    foto_nup: null,
     kondisi_awal: perbaikan ? 'Baik' : null,
     rekanan_id: null,
     riwayat_rekanan: [],
@@ -75,6 +75,7 @@ export const buatPengajuanAwal = () => ({
   pengajuans: [
     buatPengajuan(1, {
       jenis: JENIS.PEMELIHARAAN, pemohon: RAKA, barang: [1], status: 'disetujui', rekanan_id: 5, eksekutor: BIMA.nama,
+      ...fotoPerbaikan('laptop-berkedip', '3100102002-11'),
       riwayat_rekanan: [rekanan(1, 6, 3, 'Tidak sanggup', 'Panel layar tidak tersedia.'), rekanan(5, 3)],
       keperluan: 'Layar laptop berkedip dan sering mati sendiri.',
       rekomendasi_tim_ti: 'Panel layar perlu diganti. Data sudah dicadangkan, layak diperbaiki.',
@@ -87,11 +88,13 @@ export const buatPengajuanAwal = () => ({
     }),
     buatPengajuan(2, {
       jenis: JENIS.PEMELIHARAAN, pemohon: NADIA, barang: [9],
+      ...fotoPerbaikan('printer-macet', '3100203003-5'),
       keperluan: 'Hasil cetak bergaris dan kertas sering macet.',
       langkah: [[POSISI.ADMIN_TI, 2, NADIA, 'Pengajuan dikirim.']],
     }),
     buatPengajuan(3, {
       jenis: JENIS.PEMELIHARAAN, pemohon: BIMA, barang: [15],
+      ...fotoPerbaikan('ac-bocor', '3050204004-31'),
       keperluan: 'AC tidak dingin dan meneteskan air.',
       langkah: [[POSISI.ADMIN_BMN, 7, BIMA, 'Pengajuan dikirim.']],
     }),
@@ -133,6 +136,7 @@ export const buatPengajuanAwal = () => ({
     }),
     buatPengajuan(9, {
       jenis: JENIS.PEMELIHARAAN, pemohon: DIMAS, barang: [8],
+      ...fotoPerbaikan('pc-hang', '3100102001-22'),
       keperluan: 'Komputer sering hang saat membuka aplikasi.',
       rekomendasi_tim_ti: 'Ganti SSD dan tambah RAM, dapat dikerjakan rekanan.',
       langkah: [
@@ -151,6 +155,7 @@ export const buatPengajuanAwal = () => ({
     }),
     buatPengajuan(11, {
       jenis: JENIS.PEMELIHARAAN, pemohon: DIMAS, barang: [22], status: 'disetujui', rekanan_id: 1, eksekutor: BIMA.nama,
+      ...fotoPerbaikan('printer-tidak-menarik', '3100203003-7'),
       keperluan: 'Printer tidak menarik kertas.', catatan_admin: 'Suku cadang inden, menunggu dana bulan depan.',
       rekomendasi_tim_ti: 'Rol penarik kertas aus, perlu diganti rekanan.',
       riwayat_rekanan: [rekanan(1, 14, 10, 'Belum bisa diperbaiki', 'Suku cadang inden, menunggu dana bulan depan.')],
@@ -163,10 +168,11 @@ export const buatPengajuanAwal = () => ({
     }),
     buatPengajuan(12, {
       jenis: JENIS.PEMELIHARAAN, pemohon: SINTA, barang: [23], status: 'disetujui', rekanan_id: 1, eksekutor: BIMA.nama, hasil: 'selesai',
+      ...fotoPerbaikan('monitor-mati', '3100204001-8'),
       keperluan: 'Monitor mati setelah menyala beberapa menit.',
       rekomendasi_tim_ti: 'Kapasitor catu daya perlu diganti.',
       riwayat_rekanan: [rekanan(1, 3, 1, 'Selesai')],
-      nota_perbaikan: { nama: 'nota-servis-monitor.pdf', ukuran: 153600, tipe: 'application/pdf', contoh: true },
+      nota_perbaikan: gambar('nota-servis-monitor'),
       langkah: [
         [POSISI.ADMIN_TI, 5, SINTA, 'Pengajuan dikirim.'],
         [POSISI.ADMIN_BMN, 4, SINTA, 'Rekomendasi diisi Sinta Mahardika dan diteruskan ke Admin BMN.'],
@@ -176,10 +182,11 @@ export const buatPengajuanAwal = () => ({
     }),
     buatPengajuan(13, {
       jenis: JENIS.PEMELIHARAAN, pemohon: YOGA, barang: [24], status: 'selesai', rekanan_id: 5, eksekutor: BIMA.nama, hasil: 'selesai',
+      ...fotoPerbaikan('laptop-baterai', '3100102002-9'),
       keperluan: 'Baterai cepat habis.',
       rekomendasi_tim_ti: 'Baterai menurun, ganti baterai baru.',
       riwayat_rekanan: [rekanan(5, 32, 29, 'Selesai')],
-      nota_perbaikan: { nama: 'nota-ganti-baterai.pdf', ukuran: 143360, tipe: 'application/pdf', contoh: true },
+      nota_perbaikan: gambar('nota-ganti-baterai'),
       langkah: [
         [POSISI.ADMIN_TI, 34, YOGA, 'Pengajuan dikirim.'],
         [POSISI.ADMIN_BMN, 33, SINTA, 'Rekomendasi diisi Sinta Mahardika dan diteruskan ke Admin BMN.'],
@@ -197,11 +204,12 @@ export const buatPengajuanAwal = () => ({
         [POSISI.SELESAI, 6, BIMA, 'Usulan diterima untuk rencana pengadaan.'],
       ],
     }),
+    ...buatPerbaikanTambahan(buatPengajuan),
   ],
   perpindahans: [
     {
       id: 1, barang_id: 18, asal: RUANGAN_DEMO[4], tujuan: RUANGAN_DEMO[2], catatan: 'Penataan ulang ruang kerja.', metode: 'manual',
-      pelapor_nama: RAKA.nama, pelapor_nip: RAKA.nip, dilaporkan_pada: mundurHariKerja(1).toISOString(),
+      pelapor_nama: RAKA.nama, pelapor_nip: RAKA.nip, dilaporkan_pada: waktuKerja(1, 4),
       status: 'menunggu', diputuskan_oleh: null, diputuskan_pada: null, alasan_tolak: null,
     },
   ],

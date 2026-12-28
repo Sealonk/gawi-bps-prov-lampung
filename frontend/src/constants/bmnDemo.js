@@ -132,8 +132,33 @@ export const POSISI_TANPA_SLA = [POSISI.DRAFT, POSISI.DIPINJAM, POSISI.DITUNDA];
 /** Hasil akhir perbaikan pada rekap dan detail. */
 export const LABEL_HASIL = {
   selesai: 'Selesai diperbaiki',
+  selesai_langsung: 'Selesai langsung oleh Admin BMN, tanpa rekanan',
   tidak_bisa_diperbaiki: 'Tidak bisa diperbaiki (Rusak Berat)',
-  ditutup_belum_bisa: 'Ditutup, belum bisa diperbaiki',
+  ditutup_kendala: 'Ditutup, kendala masih ada',
+  ditutup_belum_bisa: 'Ditutup, belum bisa dipakai sementara',
+};
+
+/** Pilihan saat Admin BMN menutup tiket sendiri tanpa rekanan, beserta kondisi akhirnya. */
+export const PENYELESAIAN = [
+  { value: 'selesai_langsung', label: 'Selesai dan normal kembali', kondisi: KONDISI_BARANG.BAIK },
+  { value: 'ditutup_kendala', label: 'Ditutup, belum diperbaiki (kendala masih ada)', kondisi: KONDISI_BARANG.KENDALA },
+  { value: 'ditutup_belum_bisa', label: 'Ditutup, belum bisa dipakai sementara', kondisi: KONDISI_BARANG.TIDAK_BISA },
+];
+
+/** Nama kejadian pada histori dan galeri foto barang. */
+export const LABEL_AKTIVITAS = {
+  registrasi_awal: 'Barang didaftarkan',
+  kondisi_berkala: 'Kondisi diperbarui',
+  mutasi_pemegang: 'Ganti pemegang',
+  perpindahan_lokasi: 'Barang berpindah',
+  peminjaman: 'Dipinjam',
+  pengembalian: 'Dikembalikan',
+  pemeliharaan: 'Perbaikan',
+  rekomendasi_ti: 'Rekomendasi Tim TI',
+  serah_kembali: 'Diserahkan kembali',
+  usulan_penghapusan: 'Usulan penghapusan',
+  data_master: 'Data master diperbarui',
+  penghapusan: 'Dihapuskan',
 };
 
 export const LABEL_STATUS = {
@@ -202,3 +227,9 @@ export const SLA_HARI_KERJA = 5;
 
 /** Libur nasional format YYYY-MM-DD. Isi sesuai SKB resmi; kosong berarti hanya akhir pekan yang dilewati. */
 export const HARI_LIBUR = [];
+
+/**
+ * Halaman DBR tanpa login ikut menampilkan kondisi dan keberadaan terkini pada snapshot.
+ * TODO(konfirmasi Pak Darma #11): info terkini, atau murni data snapshot. Isi `false` untuk mematikannya.
+ */
+export const DBR_PUBLIK_INFO_TERKINI = true;

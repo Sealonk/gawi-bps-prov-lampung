@@ -6,7 +6,7 @@ import { kosongkanBerkas } from './berkasService.js';
  * Penyimpanan data contoh BMN di browser (localStorage). Tidak ada data yang dikirim ke server.
  * Naikkan VERSI bila bentuk data berubah agar data lama dibuang.
  */
-const VERSI = 2;
+const VERSI = 3;
 const PREFIX_DATA = 'gawi_bmn_demo_v';
 const KEY_DATA = `${PREFIX_DATA}${VERSI}`;
 const KEY_PERAN = 'gawi_bmn_demo_peran';
@@ -31,11 +31,11 @@ const tulis = (key, value) => {
   }
 };
 
-// Data dari versi sebelumnya dibuang agar tidak menumpuk di browser
+// Data dan berkas unggahan dari versi sebelumnya dibuang agar tidak menumpuk di browser
 if (storage) {
-  Object.keys(storage)
-    .filter((key) => key.startsWith(PREFIX_DATA) && key !== KEY_DATA)
-    .forEach((key) => storage.removeItem(key));
+  const lama = Object.keys(storage).filter((key) => key.startsWith(PREFIX_DATA) && key !== KEY_DATA);
+  lama.forEach((key) => storage.removeItem(key));
+  if (lama.length > 0) kosongkanBerkas();
 }
 
 const peranTersimpan = baca(KEY_PERAN);

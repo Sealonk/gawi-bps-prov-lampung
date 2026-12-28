@@ -6,7 +6,7 @@ const KELAS_AREA =
 /** Label, penanda wajib, teks bantu, dan pesan kesalahan untuk satu isian. */
 const FormField = ({ label, required, hint, error, htmlFor, children, className = '' }) => (
   <div className={className}>
-    <label htmlFor={htmlFor} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    <label htmlFor={htmlFor} className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
       {label} {required && <span className="text-red-500">*</span>}
     </label>
     {children}

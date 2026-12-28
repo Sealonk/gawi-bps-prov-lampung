@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { DoorOpen, Package, QrCode, Users } from 'lucide-react';
+import { Armchair, Boxes, DoorOpen, Monitor, Package, QrCode, Users } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SummaryPillTabs from '../../components/ui/SummaryPillTabs';
@@ -11,16 +11,24 @@ import BarangDetailModal from './shared/BarangDetailModal';
 import BarangBerpindahModal from './shared/BarangBerpindahModal';
 import { PERAN, RUANGAN } from '../../constants/bmnDemo';
 import QrRuanganModal from './dbr/components/QrRuanganModal';
-import { useBmnPeran, useTabel } from './shared/hooks/useBmn';
+import NavHalaman from './shared/NavHalaman';
+import TombolScanQr from './shared/TombolScanQr';
+import { getBarangs } from '../../services/bmn/barangService';
+import { useBmnPeran, useBmnQuery, useTabel } from './shared/hooks/useBmn';
 import MonitoringStats from './monitoring/components/MonitoringStats';
 import PersetujuanPerpindahanPanel from './monitoring/components/PersetujuanPerpindahanPanel';
 import PerBarangTable from './monitoring/components/PerBarangTable';
 import PerKelompokTable from './monitoring/components/PerKelompokTable';
 
 const TABS = [
-  { key: 'barang', label: 'Per Barang', icon: <Package size={14} />, variant: 'blue' },
-  { key: 'orang', label: 'Per Orang', icon: <Users size={14} />, variant: 'violet' },
-  { key: 'ruangan', label: 'Per Ruangan', icon: <DoorOpen size={14} />, variant: 'teal' },
+  { key: 'barang', label: 'Per Barang', Ikon: Package },
+  { key: 'orang', label: 'Per Orang', Ikon: Users },
+  { key: 'ruangan', label: 'Per Ruangan', Ikon: DoorOpen },
+];
+const PILL = [
+  { key: '', jumlah: 'aktif', label: 'Semua', variant: 'slate', icon: <Boxes size={14} /> },
+  { key: 'tik', jumlah: 'tik', label: 'TIK', variant: 'blue', icon: <Monitor size={14} /> },
+  { key: 'non_tik', jumlah: 'non_tik', label: 'Non-TIK', variant: 'teal', icon: <Armchair size={14} /> },
 ];
 
 const BmnMonitoring = () => {
@@ -29,7 +37,9 @@ const BmnMonitoring = () => {
   const [tab, setTab] = useState(() => (searchParams.get('kelompok') === 'ruangan' ? 'ruangan' : 'barang'));
   const [qrRuangan, setQrRuangan] = useState(null);
   const [pindah, setPindah] = useState(null);
-  const tabel = useTabel();
+  const tabel = useTabel({ kategori: '' });
+  const { search, kondisi, tipe } = tabel.params;
+  const { data: ringkasan } = useBmnQuery(['barang-jumlah', { search, kondisi, tipe }], () => getBarangs({ search, kondisi, tipe, per_page: 1 }));
   const barangId = searchParams.get('barang');
 
   const bukaDetail = (barang) => setSearchParams({ barang: barang.id });
@@ -48,11 +58,17 @@ const BmnMonitoring = () => {
       title="Monitoring BMN"
       subtitle="Pantau kondisi, pemegang, dan lokasi barang, atau buka Daftar Barang Ruangan (DBR)."
       icon="monitoring"
+      actions={<TombolScanQr />}
     >
       {peran === PERAN.ADMIN_BMN && <PersetujuanPerpindahanPanel sorotId={searchParams.get('perpindahan')} />}
       <MonitoringStats kondisi={tabel.filter.kondisi} onKondisi={(kondisi) => tabel.setFilter({ kondisi })} />
       <Card>
-        <SummaryPillTabs items={TABS} activeKey={tab} onChange={gantiTab} />
+        <NavHalaman items={TABS} aktif={tab} onChange={gantiTab} label="Tampilan monitoring" />
+        <SummaryPillTabs
+          items={PILL.map((p) => ({ ...p, count: ringkasan?.jumlah[p.jumlah] ?? 0 }))}
+          activeKey={tabel.filter.kategori}
+          onChange={(kategori) => tabel.setFilter({ kategori })}
+        />
         <TableToolbar
           search={tabel.search}
           onSearchChange={tabel.setSearch}

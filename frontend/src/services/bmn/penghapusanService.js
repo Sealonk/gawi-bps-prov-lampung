@@ -15,66 +15,89 @@ const lengkapiUsulan = (data, b) => ({
   sk_draft: skDraftBarang(data, b.id)?.nomor_sk ?? null,
 });
 
-/** Semua barang Rusak Berat yang belum dihapuskan. `status`: semua, belum, atau diusulkan. */
+/** Aksi massal yang berlaku untuk sebuah barang: `tandai`, `batalkan`, atau null bila tidak ada. */
+const aksiUsulan = (b) => {
+  if (b.usulan_penghapusan) return b.sk_draft ? null : 'batalkan';
+  return b.alasan_belum_bisa ? null : 'tandai';
+};
+
+const daftarPenampungan = (data) =>
+  data.barangs
+    .filter((b) => b.kondisi === KONDISI_BARANG.RUSAK_BERAT && !b.terkunci)
+    .map((b) => lengkapiUsulan(data, b))
+    .map((b) => ({ ...b, aksi_usulan: aksiUsulan(b) }));
+
+/**
+ * Semua barang Rusak Berat yang belum dihapuskan. `status`: semua, belum, atau diusulkan.
+ *
+ * `bisa_dipilih` memuat barang di semua halaman tabel, untuk "Tandai Semua".
+ * `aksi_per_barang` memuat aksi setiap barang tanpa terpengaruh filter, untuk menghitung pilihan.
+ */
 export const getPenampungan = ({ search, status, ...params } = {}) =>
   khususAdmin(() => {
-    const data = getData();
-    const dasar = data.barangs
-      .filter((b) => b.kondisi === KONDISI_BARANG.RUSAK_BERAT && !b.terkunci)
-      .map((b) => lengkapiUsulan(data, b))
-      .filter((b) => cocokTeks(search, b.nama_barang, b.nama_lain, b.kode_barang, b.nup, b.nama_pengguna));
+    const semua = daftarPenampungan(getData());
+    const dasar = semua.filter((b) => cocokTeks(search, b.nama_barang, b.nama_lain, b.kode_barang, b.nup, b.nama_pengguna));
     const diusulkan = dasar.filter((b) => b.usulan_penghapusan);
     const belum = dasar.filter((b) => !b.usulan_penghapusan);
     const hasil = { diusulkan, belum }[status] ?? dasar;
     return {
       ...paginate(hasil, params),
       jumlah: { semua: dasar.length, belum: belum.length, diusulkan: diusulkan.length },
+      bisa_dipilih: hasil.filter((b) => b.aksi_usulan).map((b) => b.id),
+      aksi_per_barang: Object.fromEntries(semua.map((b) => [b.id, b.aksi_usulan])),
     };
   });
 
-/** Menandai Diusulkan sekaligus menarik barang ke Admin BMN / Gudang BMN. */
-export const tandaiDiusulkan = (id) =>
+/**
+ * Kerangka aksi massal. Pilihan boleh campuran: hanya barang yang sesuai `aksi` yang diproses,
+ * sisanya dilewati tanpa menggagalkan yang lain.
+ */
+const prosesUsulan = (ids, aksi, pesan, kerja) =>
   khususAdmin(
     () =>
       ubahData((data) => {
-        const barang = cariAtauGagal(data.barangs, id, 'Barang');
-        const alasan = alasanDitolak(data, barang, 'penghapusan');
-        if (alasan) throw new BmnError(alasan);
-        if (barang.usulan_penghapusan) throw new BmnError('Barang sudah diusulkan.');
-        pindahKeGudang(barang, 'Diusulkan untuk dihapuskan, barang ditarik ke Gudang BMN.');
-        barang.usulan_penghapusan = { oleh: getProfil().nama, pada: new Date().toISOString() };
-        return barang;
+        const boleh = new Map(daftarPenampungan(data).map((b) => [b.id, b.aksi_usulan]));
+        const diproses = [...new Set(ids)].filter((id) => boleh.get(id) === aksi);
+        if (diproses.length === 0) throw new BmnError('Tidak ada barang terpilih yang dapat diproses.');
+        diproses.forEach((id) => kerja(cariAtauGagal(data.barangs, id, 'Barang')));
+        return { diproses, dilewati: new Set(ids).size - diproses.length };
       }),
-    'Barang ditandai Diusulkan.'
+    ({ diproses, dilewati }) => `${diproses.length} ${pesan}${dilewati > 0 ? ` ${dilewati} barang lain dilewati karena statusnya tidak sesuai.` : ''}`
   );
 
-export const batalkanUsulan = (id) =>
-  khususAdmin(
-    () =>
-      ubahData((data) => {
-        const barang = cariAtauGagal(data.barangs, id, 'Barang');
-        const sk = skDraftBarang(data, barang.id);
-        if (sk) throw new BmnError(`Barang ada di draft SK ${sk.nomor_sk}. Keluarkan dari SK dulu.`);
-        barang.usulan_penghapusan = null;
-        tambahRiwayat(barang, { jenis_aktivitas: 'usulan_penghapusan', catatan: 'Usulan penghapusan dibatalkan.' });
-        return barang;
-      }),
-    'Usulan dibatalkan. Barang tetap di Penampungan.'
-  );
+/** Menandai Diusulkan sekaligus menarik barang ke Admin BMN / Gudang BMN. */
+export const tandaiDiusulkan = (ids) =>
+  prosesUsulan(ids, 'tandai', 'barang ditandai Diusulkan.', (barang) => {
+    pindahKeGudang(barang, 'Diusulkan untuk dihapuskan, barang ditarik ke Gudang BMN.');
+    barang.usulan_penghapusan = { oleh: getProfil().nama, pada: new Date().toISOString() };
+  });
+
+/** Usulan batal, tetapi barang tetap di Gudang BMN dan di Penampungan. */
+export const batalkanUsulan = (ids) =>
+  prosesUsulan(ids, 'batalkan', 'usulan dibatalkan. Barang tetap di Penampungan.', (barang) => {
+    barang.usulan_penghapusan = null;
+    tambahRiwayat(barang, { jenis_aktivitas: 'usulan_penghapusan', catatan: 'Usulan penghapusan dibatalkan.' });
+  });
 
 const lengkapiSk = (data, sk) => ({
   ...sk,
   barangs: sk.barang_ids.map((id) => data.barangs.find((b) => b.id === id)).filter(Boolean),
 });
 
-export const getSkPenghapusans = ({ search, ...params } = {}) =>
+/** `status`: semua, draf, atau selesai. */
+export const getSkPenghapusans = ({ search, status = 'semua', ...params } = {}) =>
   khususAdmin(() => {
     const data = getData();
-    const hasil = data.sk_penghapusans
+    const dasar = data.sk_penghapusans
       .map((sk) => lengkapiSk(data, sk))
       .filter((sk) => cocokTeks(search, sk.nomor_sk, ...sk.barangs.map((b) => b.nama_barang)))
       .sort((a, b) => b.id - a.id);
-    return paginate(hasil, params);
+    const draf = dasar.filter((sk) => sk.status === 'draf');
+    const selesai = dasar.filter((sk) => sk.status === 'selesai');
+    return {
+      ...paginate({ draf, selesai }[status] ?? dasar, params),
+      jumlah: { semua: dasar.length, draf: draf.length, selesai: selesai.length },
+    };
   });
 
 /** Barang yang boleh masuk SK: sudah diusulkan dan belum ada di draft SK lain. */

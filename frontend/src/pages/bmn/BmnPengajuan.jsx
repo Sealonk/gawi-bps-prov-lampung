@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, Eye, FilePen, Files, HandHelping, Loader, Pencil, Plus, Trash2, XCircle } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
@@ -14,16 +14,17 @@ import BmnPage from './shared/BmnPage';
 import BmnTable from './shared/BmnTable';
 import { PosisiBadge } from './shared/BmnStatusBadge';
 import { NamaBarang } from './shared/PengajuanRingkas';
+import TombolScanQr from './shared/TombolScanQr';
 import { useBmnAksi, useBmnQuery, useTabel } from './shared/hooks/useBmn';
 import PengajuanDetailModal from './pengajuan/components/PengajuanDetailModal';
 
 const TABS = [
-  { key: 'semua', label: 'Semua', variant: 'slate' },
-  { key: 'draf', label: 'Draft', variant: 'amber' },
-  { key: 'proses', label: 'Diproses', variant: 'blue' },
-  { key: 'dipinjam', label: 'Dipinjam', variant: 'indigo' },
-  { key: 'selesai', label: 'Selesai', variant: 'emerald' },
-  { key: 'ditolak', label: 'Ditolak', variant: 'rose' },
+  { key: 'semua', label: 'Semua', variant: 'slate', icon: <Files size={14} /> },
+  { key: 'draf', label: 'Draft', variant: 'amber', icon: <FilePen size={14} /> },
+  { key: 'proses', label: 'Diproses', variant: 'blue', icon: <Loader size={14} /> },
+  { key: 'dipinjam', label: 'Dipinjam', variant: 'indigo', icon: <HandHelping size={14} /> },
+  { key: 'selesai', label: 'Selesai', variant: 'emerald', icon: <CheckCircle2 size={14} /> },
+  { key: 'ditolak', label: 'Ditolak', variant: 'rose', icon: <XCircle size={14} /> },
 ];
 const URL_FORMULIR = '/bmn/pengajuan/formulir';
 
@@ -71,7 +72,7 @@ const BmnPengajuan = () => {
   ];
 
   return (
-    <BmnPage title="Pengajuan BMN" subtitle="Ajukan perbaikan, peminjaman, pengembalian, penyerahan, atau usulan barang baru." icon="assignment_add">
+    <BmnPage title="Pengajuan BMN" subtitle="Ajukan perbaikan, peminjaman, pengembalian, penyerahan, atau usulan barang baru." icon="assignment_add" actions={<TombolScanQr />}>
       <Card>
         <SummaryPillTabs
           items={TABS.map((t) => ({ ...t, count: data?.jumlah[t.key] }))}

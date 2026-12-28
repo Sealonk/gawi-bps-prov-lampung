@@ -1,8 +1,9 @@
-import { labelRuangan, PERAN, RUANGAN } from '../../constants/bmnDemo.js';
+import { DBR_PUBLIK_INFO_TERKINI, labelRuangan, PERAN, POSISI, RUANGAN } from '../../constants/bmnDemo.js';
 import { toIsoDate } from '../../lib/dateUtils.js';
+import { awalPeriode, labelPeriode, periodeValid, urutanPeriode } from '../../pages/bmn/dbr/periode.js';
 import { getData, getProfil, ubahData } from './bmnDemoStore.js';
 import { BmnError, idBerikut, jalankan } from './bmnResponse.js';
-import { cariAtauGagal, wajibPeran } from './bmnHelper.js';
+import { cariAtauGagal, tiketAktif, wajibPeran } from './bmnHelper.js';
 
 /** Baris DBR. Snapshot menyimpan salinan baris ini, jadi tidak mengikuti perubahan barang. */
 export const barisDbr = (b) => ({
@@ -51,7 +52,7 @@ export const getDbr = (ruanganId, { publik = false } = {}) =>
     const barangs = data.barangs.filter((b) => !b.terkunci && b.lokasi_ruangan === labelRuangan(ruangan)).map(barisDbr);
     const snapshots = data.dbr_snapshots
       .filter((s) => s.ruangan_id === ruangan.id)
-      .sort((a, b) => b.periode.localeCompare(a.periode))
+      .sort((a, b) => urutanPeriode(b.periode).localeCompare(urutanPeriode(a.periode)))
       .map(ringkasSnapshot);
     return {
       ruangan,
@@ -61,19 +62,55 @@ export const getDbr = (ruanganId, { publik = false } = {}) =>
     };
   });
 
+const namaSingkat = (lokasi) => {
+  const ruangan = RUANGAN.find((r) => labelRuangan(r) === lokasi);
+  return ruangan ? `${ruangan.nama} Lt. ${ruangan.lantai}` : lokasi ?? 'lokasi belum diisi';
+};
+
+/** Keberadaan barang sekarang dibanding ruangan snapshot. Nama peminjam sengaja tidak disertakan. */
+const keberadaan = (data, barang, ruangan) => {
+  if (barang.terkunci) return { jenis: 'dihapuskan', teks: 'Sudah dihapuskan' };
+  const posisi = tiketAktif(data, barang.id)?.posisi;
+  if (posisi === POSISI.DIPINJAM) return { jenis: 'dipinjam', teks: 'Sedang dipinjam' };
+  if (posisi === POSISI.REKANAN) return { jenis: 'rekanan', teks: 'Sedang di rekanan' };
+  if (barang.lokasi_ruangan !== labelRuangan(ruangan)) return { jenis: 'berpindah', teks: `Berpindah ke ${namaSingkat(barang.lokasi_ruangan)}` };
+  return { jenis: 'di_ruangan', teks: 'Di ruangan ini' };
+};
+
+/** Menempelkan keadaan sekarang pada baris snapshot. Isi snapshot sendiri tidak berubah. */
+const denganTerkini = (data, baris, ruangan) => {
+  const barang = data.barangs.find((b) => b.id === baris.id);
+  if (!barang) return { ...baris, terkini: null };
+  return {
+    ...baris,
+    terkini: { kondisi: barang.kondisi, kondisi_berubah: barang.kondisi !== baris.kondisi, keberadaan: keberadaan(data, barang, ruangan) },
+  };
+};
+
+/**
+ * Isi snapshot beserta kondisi dan keberadaan terkini.
+ *
+ * TODO(konfirmasi Pak Darma #11): halaman QR pintu memakai info terkini, atau murni data snapshot.
+ */
 export const getSnapshot = (id, { publik = false } = {}) =>
   jalankan(() => {
-    const snapshot = cariAtauGagal(getData().dbr_snapshots, id, 'Snapshot DBR');
-    return { ...snapshot, ruangan: cariRuangan(snapshot.ruangan_id), ...susun(snapshot.barangs, publik) };
+    const data = getData();
+    const snapshot = cariAtauGagal(data.dbr_snapshots, id, 'Snapshot DBR');
+    const ruangan = cariRuangan(snapshot.ruangan_id);
+    const tampilTerkini = !publik || DBR_PUBLIK_INFO_TERKINI;
+    const barangs = tampilTerkini ? snapshot.barangs.map((b) => denganTerkini(data, b, ruangan)) : snapshot.barangs;
+    return { ...snapshot, ruangan, info_terkini: tampilTerkini, ...susun(barangs, publik) };
   });
 
-/** Mengunci daftar barang ruangan saat ini untuk satu periode (`YYYY-MM`). */
+/** Mengunci daftar barang ruangan saat ini untuk satu periode: triwulan (`YYYY-T1`) atau bulan (`YYYY-MM`). */
 export const buatSnapshot = (ruanganId, periode) =>
   jalankan(() => {
     wajibPeran(PERAN.ADMIN_BMN);
     const ruangan = cariRuangan(ruanganId);
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periode ?? '')) throw new BmnError('Periode wajib dipilih.', { periode: ['Periode wajib dipilih.'] });
-    if (periode > toIsoDate().slice(0, 7)) throw new BmnError('Periode belum berjalan.', { periode: ['Pilih bulan ini atau sebelumnya.'] });
+    if (!periodeValid(periode)) throw new BmnError('Periode wajib dipilih.', { periode: ['Periode wajib dipilih.'] });
+    if (awalPeriode(periode) > toIsoDate().slice(0, 7)) {
+      throw new BmnError('Periode belum berjalan.', { periode: [`${labelPeriode(periode)} belum dimulai.`] });
+    }
     return ubahData((data) => {
       if (data.dbr_snapshots.some((s) => s.ruangan_id === ruangan.id && s.periode === periode)) {
         throw new BmnError('Snapshot untuk periode ini sudah ada.', { periode: ['Snapshot untuk periode ini sudah ada.'] });

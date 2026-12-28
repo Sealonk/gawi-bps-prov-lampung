@@ -1,32 +1,23 @@
 import React, { useState } from 'react';
 import { Clock, Truck } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
-import { KONDISI_BARANG } from '../../../../constants/bmnDemo';
-import { tundaPerbaikan } from '../../../../services/bmn/perbaikanService';
+import { KONDISI_BARANG, POSISI } from '../../../../constants/bmnDemo';
+import { kondisiTanpaPerbaikan, tundaPerbaikan } from '../../../../services/bmn/perbaikanService';
 import { useBmnAksi } from '../../shared/hooks/useBmn';
 import CatatanModal from './CatatanModal';
 import TeruskanRekananModal from './TeruskanRekananModal';
 
-/** Menunda perbaikan. `tutup` mengakhiri tiket yang sudah ditunda. */
-export const TundaModal = ({ pengajuan: p, tutup = false, onClose }) => {
-  const [akhiri, setAkhiri] = useState(tutup);
+/** Menunda perbaikan. Dari posisi rekanan, tiket boleh langsung ditutup tanpa menunggu. */
+export const TundaModal = ({ pengajuan: p, onClose }) => {
+  const [akhiri, setAkhiri] = useState(false);
   const { jalankan, proses } = useBmnAksi((alasan) => tundaPerbaikan(p.id, { alasan, tutup: akhiri }), { onSuccess: onClose });
   return (
-    <CatatanModal
-      title={tutup ? 'Tutup Tiket Perbaikan' : 'Tunda Perbaikan'}
-      label="Alasan"
-      wajib
-      awal={tutup ? p.catatan_admin ?? '' : ''}
-      tombol={akhiri ? 'Tutup Tiket' : 'Tunda'}
-      icon={<Clock size={16} />}
-      proses={proses}
-      onKirim={jalankan}
-      onClose={onClose}
-    >
+    <CatatanModal title="Tunda Perbaikan" label="Alasan" wajib tombol={akhiri ? 'Tutup Tiket' : 'Tunda'} icon={<Clock size={16} />} proses={proses} onKirim={jalankan} onClose={onClose}>
       <p className="text-sm text-gray-700 dark:text-gray-300">
-        Kondisi barang menjadi <strong>{KONDISI_BARANG.TIDAK_BISA}</strong>, bukan Rusak Berat, dan tidak dapat dipinjam.
+        Pakai bila anggaran, rekanan, atau suku cadang belum tersedia. Kondisi barang menjadi{' '}
+        <strong>{kondisiTanpaPerbaikan(p.kondisi_awal, KONDISI_BARANG.TIDAK_BISA)}</strong> dan barang tidak dapat dipinjam.
       </p>
-      {!tutup && (
+      {p.posisi === POSISI.REKANAN && (
         <label className="flex items-start gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
           <input type="checkbox" checked={akhiri} onChange={(e) => setAkhiri(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-primary)]" />
           <span>Tutup tiket sekarang. Perbaikan berikutnya lewat pengajuan baru.</span>

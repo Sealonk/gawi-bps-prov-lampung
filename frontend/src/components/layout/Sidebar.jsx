@@ -7,6 +7,7 @@ import logo from '../../assets/img/gawi.png';
 import Button from '../ui/Button';
 import { IS_BMN_DEMO } from '../../lib/demoMode';
 import useBmnMenu from '../../hooks/useBmnMenu';
+import { MenuNonaktif, menuNonaktif, SubMenuNonaktif, USER_MENU_DEMO } from './sidebar/menuDemo';
 
 const hasActiveDescendant = (nodes, pathname) => {
   return React.Children.toArray(nodes).some((child) => {
@@ -28,7 +29,7 @@ const hasActiveDescendant = (nodes, pathname) => {
 
 const SidebarContext = React.createContext({ isCollapsed: false, onToggle: () => {} });
 
-const SidebarLink = ({ to, icon, label, active, children }) => {
+const SidebarLink = ({ to, icon, label, active, children, bukaAwal = false, tetapAktif = false }) => {
   const location = useLocation();
   const isActive = active || location.pathname === to;
   const [isOpen, setIsOpen] = React.useState(false);
@@ -37,9 +38,13 @@ const SidebarLink = ({ to, icon, label, active, children }) => {
   React.useEffect(() => {
     if (children) {
       const hasActiveChild = hasActiveDescendant(children, location.pathname);
-      setIsOpen(hasActiveChild);
+      setIsOpen(hasActiveChild || bukaAwal);
     }
-  }, [location.pathname, children]);
+  }, [location.pathname, children, bukaAwal]);
+
+  if (!tetapAktif && menuNonaktif({ to, children })) {
+    return <MenuNonaktif icon={icon} label={label} isCollapsed={isCollapsed} grup={Boolean(children)} />;
+  }
 
   if (children) {
     const hasActiveChild = hasActiveDescendant(children, location.pathname);
@@ -139,6 +144,8 @@ const SubLink = ({ to, label, activePrefix }) => {
   const location = useLocation();
   const isActive = location.pathname === to || Boolean(activePrefix && location.pathname.startsWith(activePrefix));
 
+  if (menuNonaktif({ to })) return <SubMenuNonaktif label={label} />;
+
   return (
     <Link
       to={to}
@@ -166,9 +173,11 @@ const SectionTitle = ({ title }) => {
 };
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
-  const { user } = useAuth();
+  const { user: userLogin } = useAuth();
+  // Demo BMN menampilkan semua menu; menu di luar BMN menjadi abu-abu lewat `menuNonaktif`
+  const user = IS_BMN_DEMO ? USER_MENU_DEMO : userLogin;
+  const { submenu: submenuBmn, dataMaster: dataMasterBmn } = useBmnMenu();
   const location = useLocation();
-  const bmnMenu = useBmnMenu();
 
   const isPengajuanActive = location.pathname.startsWith('/dokumen/pengajuan');
 
@@ -340,8 +349,8 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
   }, []);
 
   const isCollapsed = !isOpen && isDesktop;
-  // Mode demo BMN berjalan tanpa backend, jadi menu modul lain disembunyikan
-  const tampilModulLain = !IS_BMN_DEMO;
+  // Pada demo, grup MASTER > Data langsung terbuka untuk Admin BMN agar Data Master BMN terlihat
+  const bukaMasterAwal = IS_BMN_DEMO && Boolean(dataMasterBmn);
 
   return (
     <>
@@ -406,18 +415,18 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
 
             {/* Scrollable / Visible Navigation */}
             <div className={`flex-1 ${isCollapsed ? 'overflow-visible px-2 py-3 space-y-1.5' : 'overflow-y-auto px-3 py-4 space-y-1 custom-scrollbar'}`}>
-              {tampilModulLain && <SidebarLink to="/" icon="dashboard" label="Dashboard" />}
+              <SidebarLink to="/" icon="dashboard" label="Dashboard" />
 
               {showUtama && <SectionTitle title="UTAMA" />}
 
-              {tampilModulLain && showPenugasan && (
+              {showPenugasan && (
                 <SidebarLink icon="assignment" label="Penugasan">
                   <SubLink to="/penugasan/permohonan" label="Permohonan" />
                   {showSuratTugas && <SubLink to="/penugasan/surat-tugas" label="Surat Tugas" />}
                 </SidebarLink>
               )}
 
-              {tampilModulLain && showPerjalananDinas && (
+              {showPerjalananDinas && (
                 <SidebarLink icon="business_center" label="Perjalanan Dinas">
                   {showLaporan && <SubLink to="/perjalanan-dinas/laporan" label="Laporan" />}
                   {showRincianBiaya && <SubLink to="/perjalanan-dinas/rincian-biaya" label="Rincian Biaya" />}
@@ -454,7 +463,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {tampilModulLain && showRapat && (
+              {showRapat && (
                 <SidebarLink icon="groups" label="Rapat">
                   {showRapatBooking && <SubLink to="/rapat/booking" label="Booking" />}
                   {showRapatTindakLanjut && <SubLink to="/rapat/tindak-lanjut" label="Tindak Lanjut" />}
@@ -477,7 +486,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {tampilModulLain && showDokumen && (
+              {showDokumen && (
                 <SidebarLink icon="archive" label="Arsip">
                   {showDokumenPengajuan && (
                     <details className="group/sub" open={isPengajuanActive}>
@@ -508,17 +517,22 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {tampilModulLain && showAktivitas && <SidebarLink to="/aktivitas" icon="event_note" label="Aktivitas" />}
+              {showAktivitas && <SidebarLink to="/aktivitas" icon="event_note" label="Aktivitas" />}
 
               {showBMN && (
-                <SidebarLink icon="inventory_2" label="BMN">
-                  {bmnMenu.map(({ to, label }) => (
-                    <SubLink key={to} to={to} label={label} activePrefix={`${to}/`} />
-                  ))}
+                <SidebarLink icon="inventory_2" label="BMN" bukaAwal={IS_BMN_DEMO}>
+                  {IS_BMN_DEMO ? (
+                    submenuBmn.map((m) => <SubLink key={m.to} to={m.to} label={m.label} activePrefix={m.aktif} />)
+                  ) : (
+                    <>
+                      <SubLink to="/bmn/monitoring" label="Monitoring" />
+                      <SubLink to="/bmn/pengajuan" label="Pengajuan" />
+                    </>
+                  )}
                 </SidebarLink>
               )}
 
-              {tampilModulLain && showKeuangan && (
+              {showKeuangan && (
                 <SidebarLink icon="payments" label="Keuangan">
                   <SubLink to="/keuangan/notifikasi" label="Notifikasi" />
                   <SubLink to="/keuangan/kategori" label="Kategori" />
@@ -526,17 +540,18 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </SidebarLink>
               )}
 
-              {tampilModulLain && (showMaster || showInformasi) && (
+              {(showMaster || showInformasi) && (
                 <>
                   <SectionTitle title="MASTER" />
                   {showMaster && (
-                    <SidebarLink icon="database" label="Data">
+                    <SidebarLink icon="database" label="Data" tetapAktif={IS_BMN_DEMO} bukaAwal={bukaMasterAwal}>
                       {showSatuanKerja && <SubLink to="/master/satuan-kerja" label="Satuan Kerja" />}
                       {showTimKerja && <SubLink to="/master/tim-kerja" label="Tim Kerja" />}
                       {showPOK && <SubLink to="/master/pok" label="POK" />}
                       {showPegawai && <SubLink to="/master/pegawai" label="Pegawai" />}
                       {showMitra && <SubLink to="/master/mitra" label="Mitra" />}
                       {showStakeholder && <SubLink to="/master/stakeholder" label="Stakeholder" />}
+                      {IS_BMN_DEMO && dataMasterBmn && <SubLink to={dataMasterBmn.to} label={dataMasterBmn.label} activePrefix={dataMasterBmn.aktif} />}
                       {showRapatRuangan && <SubLink to="/master/ruangan" label="Ruangan" />}
                       {showZoomAccount && <SubLink to="/master/akun-zoom" label="Akun Zoom" />}
                       {showBankAccount && <SubLink to="/master/akun-bank" label="Akun Bank" />}
@@ -544,7 +559,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                       {showPengguna && <SubLink to="/master/pengguna" label="Pengguna" />}
                       {showPengguna && <SubLink to="/master/configs" label="Configs" />}
                       {showOtorisasi && (
-                        <details className="group/sub" open={isOtorisasiOpen}>
+                        <details className="group/sub" open={isOtorisasiOpen || bukaMasterAwal}>
                           <summary className={`flex cursor-pointer items-center justify-between px-3 py-2 text-sm rounded-md transition-colors list-none ${
                             isOtorisasiOpen ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'
                           }`}>
@@ -565,7 +580,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </>
               )}
 
-              {tampilModulLain && showPengaturan && (
+              {showPengaturan && (
                 <>
                   <SectionTitle title="PENGATURAN" />
                   <SidebarLink icon="settings" label="Konfigurasi">
@@ -576,7 +591,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </>
               )}
 
-              {tampilModulLain && showDokumentasi && (
+              {showDokumentasi && (
                 <>
                   <SectionTitle title="DOKUMENTASI" />
                   {(showPanduan || showDiskusi) && (

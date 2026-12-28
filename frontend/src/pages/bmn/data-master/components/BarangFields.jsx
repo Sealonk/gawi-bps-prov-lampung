@@ -1,5 +1,6 @@
 import React from 'react';
 import Input from '../../../../components/ui/Input';
+import SearchableSelect from '../../../../components/ui/SearchableSelect';
 import Select from '../../../../components/ui/Select';
 import { KATEGORI, NILAI_KONDISI, PEGAWAI_DEMO, RUANGAN_DEMO, TIPE_BARANG } from '../../../../constants/bmnDemo';
 import { toIsoDate } from '../../../../lib/dateUtils';
@@ -38,8 +39,11 @@ export const keDataBarang = ({ pegawai_nip_baru: nip, nilai_perolehan: nilai, lo
   nama_pengguna: PEGAWAI_DEMO.find((p) => p.nip === nip)?.nama ?? null,
 });
 
+/** Pesan bila tipe belum dipilih; SearchableSelect tidak ikut validasi bawaan browser. */
+export const periksaTipe = (form) => (form.jenis_bmn ? null : 'Tipe / jenis barang wajib dipilih.');
+
 /** Isian barang yang dipakai bersama oleh tambah satuan, ubah, dan tambah bulk. */
-const BarangFields = ({ form, setForm, edit = false }) => {
+const BarangFields = ({ form, setForm, edit = false, errorTipe }) => {
   const { data: tipe = TIPE_BARANG } = useBmnQuery(['tipe-barang'], getTipeBarang);
   const isi = (field) => ({
     id: `barang-${field}`,
@@ -54,11 +58,13 @@ const BarangFields = ({ form, setForm, edit = false }) => {
       <FormField label="Kategori" required htmlFor="barang-kategori">
         <Select {...isi('kategori')}>{KATEGORI.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</Select>
       </FormField>
-      <FormField label="Tipe / jenis barang" required htmlFor="barang-jenis_bmn">
-        <Select {...isi('jenis_bmn')} required>
-          <option value="">Pilih tipe barang</option>
-          {tipe.map((t) => <option key={t}>{t}</option>)}
-        </Select>
+      <FormField label="Tipe / jenis barang" required error={errorTipe}>
+        <SearchableSelect
+          options={tipe.map((t) => ({ value: t, label: t }))}
+          value={form.jenis_bmn}
+          onChange={(value) => setForm((lama) => ({ ...lama, jenis_bmn: value }))}
+          placeholder="Pilih tipe barang"
+        />
       </FormField>
       <FormField label="Kode barang" required htmlFor="barang-kode_barang" hint="10 digit angka">
         <Input {...isi('kode_barang')} required disabled={edit} inputMode="numeric" pattern="\d{10}" title="Isi 10 digit angka" placeholder="3100102002" />

@@ -44,7 +44,7 @@ const AksiPanel = ({ pengajuan: p }) => {
         {p.hasil === 'tidak_bisa_diperbaiki' && (
           <Pesan>
             Barang Rusak Berat dan masuk Penampungan penghapusan.{' '}
-            {peran === PERAN.ADMIN_BMN && <Link to="/bmn/penghapusan" className="font-medium text-primary hover:underline">Buka Penampungan</Link>}
+            {peran === PERAN.ADMIN_BMN && <Link to="/bmn/penghapusan/usulan" className="font-medium text-primary hover:underline">Buka Penampungan</Link>}
           </Pesan>
         )}
         {p.barang_didaftarkan_ids?.length > 0 && <Pesan>{p.barang_didaftarkan_ids.length} barang sudah didaftarkan ke Data Master.</Pesan>}

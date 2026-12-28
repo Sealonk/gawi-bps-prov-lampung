@@ -6,6 +6,7 @@ import BmnPage from './shared/BmnPage';
 import { parseBmnQr, parseQrRuangan } from './shared/utils/parseBmnQr';
 import BarangBerpindahModal from './shared/BarangBerpindahModal';
 import BarangDetailModal from './shared/BarangDetailModal';
+import KeteranganQr from './shared/KeteranganQr';
 import QrScanner from './shared/QrScanner';
 import { useBmnQuery } from './shared/hooks/useBmn';
 import HasilScan from './scan/components/HasilScan';
@@ -61,6 +62,7 @@ const BmnScan = () => {
               </p>
             )}
             <QrScanner onKode={bukaKode} proses={isFetching} />
+            <KeteranganQr className="mt-5" />
           </Card>
         )}
       </div>

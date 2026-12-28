@@ -12,7 +12,7 @@ const TidakBisaDiperbaikiModal = ({ pengajuan, onClose }) => {
         <AlertTriangle size={18} className="shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p><strong>Barang tidak otomatis dihapuskan.</strong> Kondisinya berubah menjadi Rusak Berat dan pengajuan ini selesai.</p>
-          <p>Pemegang dipindahkan ke Admin BMN (Gudang BMN), dan barang muncul di Penampungan pada menu Penghapusan BMN.</p>
+          <p>Pemegang dipindahkan ke Admin BMN (Gudang BMN), dan barang muncul di halaman Penampungan / Usulan pada menu Penghapusan BMN.</p>
         </div>
       </div>
     </CatatanModal>

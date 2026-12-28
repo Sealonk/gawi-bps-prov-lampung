@@ -15,10 +15,14 @@ export class BmnError extends Error {
   }
 }
 
-/** Menjalankan pekerjaan sinkron dengan jeda singkat, lalu membungkus hasilnya. */
+/**
+ * Menjalankan pekerjaan sinkron dengan jeda singkat, lalu membungkus hasilnya.
+ * `message` boleh berupa fungsi bila isinya bergantung pada hasil.
+ */
 export const jalankan = async (kerja, message = 'Berhasil') => {
   await jeda();
-  return { status: 'success', message, data: structuredClone(kerja()) };
+  const data = structuredClone(kerja());
+  return { status: 'success', message: typeof message === 'function' ? message(data) : message, data };
 };
 
 export const paginate = (items, { page = 1, per_page = 10 } = {}) => {

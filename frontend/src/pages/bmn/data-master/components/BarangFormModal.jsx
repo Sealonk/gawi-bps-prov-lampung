@@ -6,7 +6,7 @@ import Input from '../../../../components/ui/Input';
 import { createBarangs, nupBerikutnya, updateBarang } from '../../../../services/bmn/barangService';
 import FormField from '../../shared/FormField';
 import { useBmnAksi } from '../../shared/hooks/useBmn';
-import BarangFields, { FORM_AWAL, keDataBarang } from './BarangFields';
+import BarangFields, { FORM_AWAL, keDataBarang, periksaTipe } from './BarangFields';
 import SoftwareEditor from './SoftwareEditor';
 
 const isiAwal = (barang) =>
@@ -15,6 +15,7 @@ const isiAwal = (barang) =>
 /** Tambah satu barang atau ubah data master barang. */
 const BarangFormModal = ({ barang, onClose }) => {
   const [form, setForm] = useState(() => isiAwal(barang));
+  const [errorTipe, setErrorTipe] = useState(null);
   const { jalankan, proses, errors } = useBmnAksi(
     (data) => (barang ? updateBarang(barang.id, data) : createBarangs([data])),
     { onSuccess: onClose }
@@ -23,6 +24,9 @@ const BarangFormModal = ({ barang, onClose }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const masalah = periksaTipe(form);
+    setErrorTipe(masalah);
+    if (masalah) return;
     const data = keDataBarang(form);
     jalankan({ ...data, software: form.kategori === 'tik' ? form.software : [] });
   };
@@ -30,7 +34,7 @@ const BarangFormModal = ({ barang, onClose }) => {
   return (
     <Modal isOpen onClose={onClose} title={barang ? 'Ubah Data Barang' : 'Tambah Barang'}>
       <form onSubmit={handleSubmit} className="space-y-5">
-        <BarangFields form={form} setForm={setForm} edit={Boolean(barang)} />
+        <BarangFields form={form} setForm={setForm} edit={Boolean(barang)} errorTipe={form.jenis_bmn ? null : errorTipe} />
         <FormField label="NUP" required htmlFor="barang-nup" error={errors.nup} hint={!barang && saranNup ? `NUP berikutnya yang kosong: ${saranNup}` : undefined}>
           <Input id="barang-nup" type="number" min="1" step="1" required disabled={Boolean(barang)} value={form.nup} onChange={(e) => setForm({ ...form, nup: e.target.value })} />
         </FormField>

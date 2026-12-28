@@ -18,7 +18,7 @@ const TeruskanRekananModal = ({ pengajuan: p, ganti = false, onClose }) => {
   const [rekananId, setRekananId] = useState('');
   const [catatan, setCatatan] = useState('');
   const [tambah, setTambah] = useState(false);
-  const { data } = useBmnQuery(['rekanan', 'aktif'], () => getRekanans({ aktif: true, per_page: 100 }));
+  const { data } = useBmnQuery(['rekanan', 'aktif'], () => getRekanans({ status: 'aktif', per_page: 100 }));
   const { jalankan, proses } = useBmnAksi(
     (teks) => (ganti ? gantiRekanan(p.id, { rekanan_id: rekananId, alasan: teks }) : teruskanKeRekanan(p.id, { rekanan_id: rekananId, catatan: teks })),
     { onSuccess: onClose }

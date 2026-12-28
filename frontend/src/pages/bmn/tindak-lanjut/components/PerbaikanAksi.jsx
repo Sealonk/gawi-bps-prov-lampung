@@ -4,18 +4,21 @@ import Button from '../../../../components/ui/Button';
 import { POSISI } from '../../../../constants/bmnDemo';
 import BelumBisaModal, { TundaModal } from './BelumBisaModal';
 import PerbaikanSelesaiModal, { NotaPerbaikan } from './PerbaikanSelesaiModal';
+import SelesaikanLangsungModal from './SelesaikanLangsungModal';
 import SerahKembaliModal, { labelSerahKembali } from './SerahKembaliModal';
 import TeruskanRekananModal from './TeruskanRekananModal';
 import TidakBisaDiperbaikiModal from './TidakBisaDiperbaikiModal';
 import TolakModal from './TolakModal';
 
+/** Khusus barang yang dikerjakan rekanan: barang kembali ke Admin BMN sebelum diserahkan. */
 const SELESAI = { key: 'selesai', label: 'Perbaikan Selesai', ikon: <CheckCircle2 size={18} />, intent: 'submit' };
 const TIDAK_BISA = { key: 'tidak-bisa', label: 'Tidak Bisa Diperbaiki', ikon: <Wrench size={18} />, intent: 'cancel' };
 
 const AKSI = {
   [POSISI.ADMIN_BMN]: [
     { key: 'rekanan', label: 'Teruskan ke Rekanan', ikon: <Truck size={18} />, intent: 'edit' },
-    SELESAI,
+    { key: 'langsung', label: 'Selesaikan Langsung', ikon: <CheckCircle2 size={18} />, intent: 'submit' },
+    { key: 'tunda', label: 'Tunda', ikon: <Clock size={18} />, intent: 'cancel' },
     TIDAK_BISA,
     // TODO(konfirmasi tim BMN #3): apakah Ditolak diperlukan di semua alur
     { key: 'tolak', label: 'Tolak', ikon: <Ban size={18} />, intent: 'cancel', className: 'text-red-700 dark:text-red-300' },
@@ -27,7 +30,7 @@ const AKSI = {
   ],
   [POSISI.DITUNDA]: [
     { key: 'rekanan', label: 'Lanjutkan ke Rekanan', ikon: <Truck size={18} />, intent: 'submit' },
-    { key: 'tutup', label: 'Tutup Tiket', ikon: <XCircle size={18} />, intent: 'cancel' },
+    { key: 'langsung', label: 'Tutup Tiket', ikon: <XCircle size={18} />, intent: 'cancel' },
     TIDAK_BISA,
   ],
   [POSISI.SERAH_KEMBALI]: [{ key: 'serah', ikon: <PackageCheck size={18} />, intent: 'submit' }],
@@ -35,6 +38,8 @@ const AKSI = {
 
 const MODAL = {
   selesai: PerbaikanSelesaiModal,
+  langsung: SelesaikanLangsungModal,
+  tunda: TundaModal,
   rekanan: TeruskanRekananModal,
   'belum-bisa': BelumBisaModal,
   'tidak-bisa': TidakBisaDiperbaikiModal,
@@ -57,7 +62,6 @@ const PerbaikanAksi = ({ pengajuan }) => {
         </Button>
       ))}
       {ModalAktif && <ModalAktif pengajuan={pengajuan} onClose={tutup} />}
-      {modal === 'tutup' && <TundaModal tutup pengajuan={pengajuan} onClose={tutup} />}
     </div>
   );
 };

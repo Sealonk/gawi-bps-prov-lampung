@@ -6,6 +6,8 @@ import { useNotifications } from '../../contexts/NotificationContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import Button from '../ui/Button';
 import QuickSearchModal from '../ui/QuickSearchModal';
+import BmnQuickSearch from './BmnQuickSearch';
+import { IS_BMN_DEMO } from '../../lib/demoMode';
 import HeaderNotifications from './HeaderNotifications';
 import { GENERAL_SUPERADMIN_ROLES } from '../../constants/roles';
 import api from '../../lib/axios';
@@ -223,7 +225,11 @@ const Header = ({ onToggleSidebar, sidebarOpen }) => {
         </div>
       </div>
 
-      <QuickSearchModal isOpen={openSearch} onClose={() => setOpenSearch(false)} />
+      {IS_BMN_DEMO ? (
+        openSearch && <BmnQuickSearch onClose={() => setOpenSearch(false)} />
+      ) : (
+        <QuickSearchModal isOpen={openSearch} onClose={() => setOpenSearch(false)} />
+      )}
     </header>
   );
 };

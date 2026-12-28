@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Printer, X } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
 import Button from '../../../../components/ui/Button';
+import KeteranganQr from '../../shared/KeteranganQr';
 import PrintArea from '../../shared/PrintArea';
 
 const alamatDbr = (id) => `${window.location.origin}/bmn/dbr/${id}`;
@@ -25,6 +26,7 @@ const DaftarQr = ({ ruangans }) => (
 const QrRuanganModal = ({ ruangans, onClose }) => (
   <Modal isOpen onClose={onClose} title={ruangans.length === 1 ? `QR ${ruangans[0].nama}` : `QR Ruangan (${ruangans.length})`}>
     <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">Tempel di pintu ruangan. QR ini tetap berlaku walaupun barang atau DBR berubah.</p>
+    <KeteranganQr className="mb-5" />
     <DaftarQr ruangans={ruangans} />
     <div className="mt-5 flex justify-end gap-2">
       <Button intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Tutup</Button>

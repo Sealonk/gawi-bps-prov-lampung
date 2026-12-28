@@ -4,7 +4,8 @@ import Button from '../../../components/ui/Button';
 import FileUpload from '../../../components/ui/FileUpload';
 import { keteranganBerkas, simpanBerkas, terimaBerkas } from '../../../services/bmn/berkasService';
 import BerkasLink from './BerkasLink';
-import FotoBarang from './FotoBarang';
+import { FotoPerbesar } from './FotoLightbox';
+import { adalahFoto } from './utils/galeri';
 
 /**
  * Unggah satu berkas ke penyimpanan demo, dengan pratinjau foto.
@@ -38,9 +39,9 @@ const BerkasUpload = ({ label, required, jenis = 'dokumen', value, onChange, err
   if (value) {
     return (
       <div>
-        <p className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">{judul}</p>
+        <p className="mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300">{judul}</p>
         <div className="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          {value.tipe?.startsWith('image/') && <FotoBarang berkas={value} alt={value.nama} className="size-20" />}
+          {adalahFoto(value) && <FotoPerbesar berkas={value} label={value.nama} className="size-20" />}
           <div className="min-w-0 flex-1"><BerkasLink berkas={value} /></div>
           <Button type="button" intent="delete" className="text-action-delete" title="Hapus file" aria-label={`Hapus ${value.nama}`} leftIcon={<Trash2 size={18} />} onClick={() => onChange(null)} />
         </div>

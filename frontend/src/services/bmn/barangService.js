@@ -3,7 +3,7 @@ import { cocokkanBarang } from '../../pages/bmn/shared/utils/parseBmnQr.js';
 import { hitungSla } from '../../pages/bmn/shared/utils/hariKerja.js';
 import { getData, ubahData } from './bmnDemoStore.js';
 import { BmnError, cocokTeks, idBerikut, jalankan, paginate } from './bmnResponse.js';
-import { alasanDitolak, cariAtauGagal, gantiKondisiAdmin, perpindahanMenunggu, skDraftBarang, tambahRiwayat, tiketAktif, wajibPeran } from './bmnHelper.js';
+import { alasanDitolak, cariAtauGagal, gantiKondisiAdmin, perpindahanMenunggu, skDraftBarang, susunLampiran, tambahRiwayat, tiketAktif, wajibPeran } from './bmnHelper.js';
 
 const AKSI = [...Object.values(JENIS), 'perpindahan', 'penghapusan'];
 
@@ -20,10 +20,12 @@ export const lengkapiBarang = (data, barang) => {
   };
 };
 
-const saring = (data, { search, kategori, kondisi, tipe } = {}) =>
+/** `arsip` true hanya menampilkan barang yang sudah dihapuskan; selain itu hanya barang aktif. */
+const saring = (data, { search, kategori, kondisi, tipe, arsip = false } = {}) =>
   data.barangs
     .filter(
       (b) =>
+        b.terkunci === arsip &&
         (!kategori || b.kategori === kategori) &&
         (!tipe || b.jenis_bmn === tipe) &&
         (!kondisi || b.kondisi === kondisi) &&
@@ -46,18 +48,31 @@ const kelompokkan = (barangs, ambilKunci) => {
   }));
 };
 
+/** Jumlah untuk pill filter: mengikuti pencarian dan filter lain, tetapi bukan pill yang aktif. */
+const hitungPill = (data, params) => {
+  const aktif = saring(data, { ...params, kategori: '', arsip: false });
+  const tik = aktif.filter((b) => b.kategori === 'tik').length;
+  return { aktif: aktif.length, tik, non_tik: aktif.length - tik, arsip: saring(data, { ...params, kategori: '', arsip: true }).length };
+};
+
 export const getBarangs = (params = {}) =>
-  jalankan(() => paginate(saring(getData(), params), params));
+  jalankan(() => {
+    const data = getData();
+    return { ...paginate(saring(data, params), params), jumlah: hitungPill(data, params) };
+  });
 
 /** Kelompok `orang` atau `ruangan` untuk tab Monitoring. Barang yang sudah dihapuskan tidak ikut. */
 export const getBarangPerKelompok = (kelompok, params = {}) =>
   jalankan(() => {
-    const aktif = saring(getData(), params).filter((b) => !b.terkunci);
+    const aktif = saring(getData(), params);
     const hasil = kelompok === 'orang'
       ? kelompokkan(aktif, (b) => b.nama_pengguna ?? 'Belum Ditetapkan')
       : kelompokkan(aktif, (b) => b.lokasi_ruangan ?? 'Lokasi belum diisi');
     const lengkap = hasil.map((g) => ({ ...g, ruangan_id: RUANGAN.find((r) => labelRuangan(r) === g.nama)?.id ?? null }));
-    return paginate(lengkap.sort((a, b) => a.nama.localeCompare(b.nama, 'id')), params);
+    return {
+      ...paginate(lengkap.sort((a, b) => a.nama.localeCompare(b.nama, 'id')), params),
+      jumlah: hitungPill(getData(), params),
+    };
   });
 
 export const getBarangSummary = () =>
@@ -120,6 +135,8 @@ export const bisaDidaftarkan = (p) =>
 
 const FIELD_UBAH = ['kategori', 'jenis_bmn', 'nama_barang', 'merk', 'tipe', 'tanggal_perolehan', 'nilai_perolehan', 'lokasi_ruangan', 'software', 'spesifikasi', 'nama_lain', 'foto', 'nota_pembelian'];
 
+const berkasBerbeda = (a, b) => (a?.id ?? a?.url) !== (b?.id ?? b?.url);
+
 /** Menambah banyak barang sekaligus. Dipakai tambah satuan, bulk, import, dan usulan pengadaan. */
 const tambahBarangs = (daftar, metode, pengajuanId) =>
   ubahData((data) => {
@@ -160,6 +177,7 @@ const tambahBarangs = (daftar, metode, pengajuanId) =>
         pemegang_sesudah_nama: barang.nama_pengguna,
         metode_pencatatan: metode,
         catatan: usulan ? `Barang didaftarkan dari usulan ${usulan.nomor_pengajuan}.` : 'Barang didaftarkan ke data master.',
+        lampiran: susunLampiran(['Foto barang', barang.foto], ['Nota pembelian', barang.nota_pembelian]),
       });
       data.barangs.push(barang);
       return barang;
@@ -180,8 +198,10 @@ export const updateBarang = (id, isi) =>
     return ubahData((data) => {
       const barang = cariAtauGagal(data.barangs, id, 'Barang');
       if (barang.terkunci) throw new BmnError('Barang sudah dihapuskan dan terkunci.');
+      const baru = (field) => (berkasBerbeda(isi[field], barang[field]) ? isi[field] : null);
+      const lampiran = susunLampiran(['Foto barang', baru('foto')], ['Nota pembelian', baru('nota_pembelian')]);
       FIELD_UBAH.filter((f) => f in isi).forEach((f) => { barang[f] = isi[f]; });
-      const riwayat = { metode_pencatatan: 'manual', catatan: 'Data master barang diperbarui.' };
+      const riwayat = { metode_pencatatan: 'manual', catatan: 'Data master barang diperbarui.', lampiran };
       if (isi.kondisi && isi.kondisi !== barang.kondisi) gantiKondisiAdmin(data, barang, isi.kondisi, riwayat);
       else tambahRiwayat(barang, { jenis_aktivitas: 'data_master', ...riwayat });
       return barang;

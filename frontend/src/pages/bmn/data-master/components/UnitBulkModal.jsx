@@ -6,7 +6,7 @@ import Input from '../../../../components/ui/Input';
 import { createBarangs, nupBerikutnya } from '../../../../services/bmn/barangService';
 import FormField from '../../shared/FormField';
 import { useBmnAksi } from '../../shared/hooks/useBmn';
-import BarangFields, { FORM_AWAL, keDataBarang } from './BarangFields';
+import BarangFields, { FORM_AWAL, keDataBarang, periksaTipe } from './BarangFields';
 
 const MAKS_UNIT = 100;
 const CONTOH_TAMPIL = 12;
@@ -21,6 +21,7 @@ const isiDariUsulan = (u) => ({ ...FORM_AWAL, nama_barang: u.nama_barang ?? '', 
 const UnitBulkModal = ({ usulan, onClose }) => {
   const [form, setForm] = useState(() => (usulan ? isiDariUsulan(usulan) : FORM_AWAL));
   const [jumlah, setJumlah] = useState(String(usulan?.jumlah ?? 5));
+  const [errorTipe, setErrorTipe] = useState(null);
   const { jalankan, proses } = useBmnAksi((daftar) => createBarangs(daftar, 'manual', usulan?.id), { onSuccess: onClose });
 
   const kodeValid = /^\d{10}$/.test(form.kode_barang);
@@ -30,6 +31,9 @@ const UnitBulkModal = ({ usulan, onClose }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const masalah = periksaTipe(form);
+    setErrorTipe(masalah);
+    if (masalah) return;
     const data = keDataBarang(form);
     jalankan(nups.map((nup) => ({ ...data, nup })));
   };
@@ -37,7 +41,7 @@ const UnitBulkModal = ({ usulan, onClose }) => {
   return (
     <Modal isOpen onClose={onClose} title={usulan ? `Daftarkan Barang dari ${usulan.nomor_pengajuan}` : 'Tambah Unit Bulk'}>
       <form onSubmit={handleSubmit} className="space-y-5">
-        <BarangFields form={form} setForm={setForm} />
+        <BarangFields form={form} setForm={setForm} errorTipe={form.jenis_bmn ? null : errorTipe} />
         <FormField label="Jumlah unit" required htmlFor="jumlah-unit" hint={`Maksimal ${MAKS_UNIT} unit sekali tambah.`}>
           <Input id="jumlah-unit" type="number" min="1" max={MAKS_UNIT} step="1" required value={jumlah} onChange={(e) => setJumlah(e.target.value)} />
         </FormField>

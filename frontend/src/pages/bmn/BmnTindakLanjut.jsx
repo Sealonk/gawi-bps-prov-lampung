@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ClipboardCheck, FileSpreadsheet } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Clock, Cpu, FileSpreadsheet, Files, HandHelping, PackageCheck, UserCog, Wrench } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
@@ -16,10 +16,12 @@ import { useBmnQuery, useTabel } from './shared/hooks/useBmn';
 import RekapPemeliharaanModal from './tindak-lanjut/components/RekapPemeliharaanModal';
 
 const VARIAN = { admin_ti: 'blue', admin_bmn: 'amber', rekanan: 'violet', ditunda: 'slate', serah_kembali: 'teal', dipinjam: 'indigo', selesai: 'emerald' };
+const IKON = { admin_ti: Cpu, admin_bmn: UserCog, rekanan: Wrench, ditunda: Clock, serah_kembali: PackageCheck, dipinjam: HandHelping, selesai: CheckCircle2 };
+const ikonPosisi = (posisi) => React.createElement(IKON[posisi], { size: 14 });
 const TABS = [
-  { key: 'semua', label: 'Semua', variant: 'slate' },
+  { key: 'semua', label: 'Semua', variant: 'slate', icon: <Files size={14} /> },
   // Draft belum dikirim, jadi tidak masuk daftar tindak lanjut
-  ...Object.values(POSISI).filter((p) => p !== POSISI.DRAFT).map((p) => ({ key: p, label: LABEL_POSISI[p], variant: VARIAN[p] })),
+  ...Object.values(POSISI).filter((p) => p !== POSISI.DRAFT).map((p) => ({ key: p, label: LABEL_POSISI[p], variant: VARIAN[p], icon: ikonPosisi(p) })),
 ];
 
 const RekomendasiTi = ({ pengajuan: p }) => {

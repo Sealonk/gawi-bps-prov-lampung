@@ -1,22 +1,10 @@
 import React, { useState } from 'react';
 import Input from '../../../components/ui/Input';
-import FormField from './FormField';
+import { LABEL_AKTIVITAS } from '../../../constants/bmnDemo';
 import { formatTanggalIndo } from '../../../lib/dateUtils';
-
-const LABEL_AKTIVITAS = {
-  registrasi_awal: 'Barang didaftarkan',
-  kondisi_berkala: 'Kondisi diperbarui',
-  mutasi_pemegang: 'Ganti pemegang',
-  perpindahan_lokasi: 'Barang berpindah',
-  peminjaman: 'Dipinjam',
-  pengembalian: 'Dikembalikan',
-  pemeliharaan: 'Perbaikan',
-  rekomendasi_ti: 'Rekomendasi Tim TI',
-  serah_kembali: 'Diserahkan kembali',
-  usulan_penghapusan: 'Usulan penghapusan',
-  data_master: 'Data master diperbarui',
-  penghapusan: 'Dihapuskan',
-};
+import FormField from './FormField';
+import LampiranRiwayat from './LampiranRiwayat';
+import { tanggalJam } from './utils/waktu';
 
 const Perubahan = ({ r }) => {
   const bagian = [];
@@ -57,8 +45,9 @@ const RiwayatTimeline = ({ riwayats = [] }) => {
             <p className="text-sm text-gray-700 dark:text-gray-300">{r.catatan}</p>
             <Perubahan r={r} />
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              {formatTanggalIndo(r.tanggal_pencatatan)}, dicatat {r.dicatat_oleh}
+              {r.pada ? tanggalJam(r.pada) : formatTanggalIndo(r.tanggal_pencatatan)}, dicatat {r.dicatat_oleh}
             </p>
+            <LampiranRiwayat lampiran={r.lampiran} />
           </li>
         ))}
       </ol>

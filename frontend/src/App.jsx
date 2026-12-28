@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -104,10 +104,12 @@ const DokumenMonitoring = lazy(() => import('./pages/dokumen/Monitoring'));
 const BmnMonitoring = lazy(() => import('./pages/bmn/BmnMonitoring'));
 const BmnPengajuan = lazy(() => import('./pages/bmn/BmnPengajuan'));
 const BmnPengajuanFormulir = lazy(() => import('./pages/bmn/BmnPengajuanFormulir'));
-const BmnDataMaster = lazy(() => import('./pages/bmn/BmnDataMaster'));
+const BmnMasterBarang = lazy(() => import('./pages/bmn/BmnMasterBarang'));
+const BmnMasterRekanan = lazy(() => import('./pages/bmn/BmnMasterRekanan'));
 const BmnTindakLanjut = lazy(() => import('./pages/bmn/BmnTindakLanjut'));
 const BmnTindakLanjutDetail = lazy(() => import('./pages/bmn/BmnTindakLanjutDetail'));
-const BmnPenghapusan = lazy(() => import('./pages/bmn/BmnPenghapusan'));
+const BmnUsulanPenghapusan = lazy(() => import('./pages/bmn/BmnUsulanPenghapusan'));
+const BmnSkPenghapusan = lazy(() => import('./pages/bmn/BmnSkPenghapusan'));
 const BmnScan = lazy(() => import('./pages/bmn/BmnScan'));
 const BmnDbr = lazy(() => import('./pages/bmn/BmnDbr'));
 const BmnDbrPublik = lazy(() => import('./pages/bmn/BmnDbrPublik'));
@@ -124,6 +126,12 @@ const Permissions = lazy(() => import('./pages/pengaturan/Permissions'));
 const Profil = lazy(() => import('./pages/pengaturan/Profil'));
 const Theme = lazy(() => import('./pages/pengaturan/Theme'));
 const PengaturanAplikasi = lazy(() => import('./pages/pengaturan/PengaturanAplikasi'));
+
+// Alamat lama memakai ?tab=...; sekarang setiap tab adalah halaman sendiri
+const BmnTabLama = ({ utama, lain, tabLain }) => {
+  const [searchParams] = useSearchParams();
+  return <Navigate to={searchParams.get('tab') === tabLain ? lain : utama} replace />;
+};
 
 // Stiker QR lama memakai alamat /bmn/qr/{token}
 const BmnQrRedirect = () => {
@@ -278,10 +286,14 @@ function App() {
                     <Route path="/bmn/monitoring/dbr/:ruanganId" element={<BmnDbr />} />
                     <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
                     <Route path="/bmn/pengajuan/formulir" element={<BmnPengajuanFormulir />} />
-                    <Route path="/bmn/data-master" element={<BmnDataMaster />} />
+                    <Route path="/bmn/data-master" element={<BmnTabLama utama="/bmn/data-master/barang" lain="/bmn/data-master/rekanan" tabLain="rekanan" />} />
+                    <Route path="/bmn/data-master/barang" element={<BmnMasterBarang />} />
+                    <Route path="/bmn/data-master/rekanan" element={<BmnMasterRekanan />} />
                     <Route path="/bmn/tindak-lanjut" element={<BmnTindakLanjut />} />
                     <Route path="/bmn/tindak-lanjut/:id" element={<BmnTindakLanjutDetail />} />
-                    <Route path="/bmn/penghapusan" element={<BmnPenghapusan />} />
+                    <Route path="/bmn/penghapusan" element={<BmnTabLama utama="/bmn/penghapusan/usulan" lain="/bmn/penghapusan/sk" tabLain="sk" />} />
+                    <Route path="/bmn/penghapusan/usulan" element={<BmnUsulanPenghapusan />} />
+                    <Route path="/bmn/penghapusan/sk" element={<BmnSkPenghapusan />} />
                     <Route path="/bmn/scan" element={<BmnScan />} />
                     <Route path="/bmn/scan/:qrToken" element={<BmnScan />} />
                     <Route path="/bmn/qr/:qrToken" element={<BmnQrRedirect />} />

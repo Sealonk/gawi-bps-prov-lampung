@@ -2,7 +2,7 @@ import { JENIS, KONDISI_BARANG, KONDISI_KEMBALI, PERAN, POSISI, punyaIzin } from
 import { toIsoDate } from '../../lib/dateUtils.js';
 import { getData, getPeran, getProfil, ubahData } from './bmnDemoStore.js';
 import { BmnError, cocokTeks, idBerikut, jalankan, paginate } from './bmnResponse.js';
-import { alasanDitolak, cariAtauGagal, kirimNotifikasi, lengkapiPengajuan, PENERIMA_AWAL, ubahKondisi } from './bmnHelper.js';
+import { alasanDitolak, cariAtauGagal, kirimNotifikasi, lengkapiPengajuan, PENERIMA_AWAL, susunLampiran, tambahRiwayat, ubahKondisi } from './bmnHelper.js';
 
 const milikSendiri = (p) => p.pemohon_nip_baru === getProfil().nip || p.dibuat_oleh_nip === getProfil().nip;
 
@@ -171,16 +171,21 @@ const posisiAwal = (data, draft) => {
     : POSISI.ADMIN_BMN;
 };
 
-/** Barang yang dilaporkan rusak langsung ditandai ada kendala; kondisi semula disimpan. */
+/**
+ * Barang Baik yang dilaporkan rusak langsung ditandai ada kendala; kondisi lain tidak berubah.
+ * Laporan dan kedua fotonya selalu masuk histori barang.
+ */
 const tandaiKendala = (data, draft) => {
   if (draft.jenis_pengajuan !== JENIS.PEMELIHARAAN) return;
   const barang = cariAtauGagal(data.barangs, draft.bmn_barang_id, 'Barang');
   draft.kondisi_awal = barang.kondisi;
-  if (barang.kondisi !== KONDISI_BARANG.BAIK) return;
-  ubahKondisi(barang, KONDISI_BARANG.KENDALA, {
+  const riwayat = {
     jenis_aktivitas: 'pemeliharaan',
     catatan: `Perbaikan diajukan ${draft.pemohon_nama}: ${draft.keperluan} (${draft.nomor_pengajuan})`,
-  });
+    lampiran: susunLampiran(['Foto barang / kerusakan', draft.foto_barang], ['Foto stiker NUP', draft.foto_nup]),
+  };
+  if (barang.kondisi === KONDISI_BARANG.BAIK) ubahKondisi(barang, KONDISI_BARANG.KENDALA, riwayat);
+  else tambahRiwayat(barang, riwayat);
 };
 
 export const kirimPengajuan = (id, form) =>

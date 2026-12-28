@@ -5,13 +5,17 @@ import { cariAtauGagal, wajibPeran } from './bmnHelper.js';
 
 // TODO(konfirmasi tim BMN #4): cakupan rekanan, hanya servis atau termasuk vendor pengadaan.
 
-export const getRekanans = ({ search, aktif, ...params } = {}) =>
-  jalankan(() =>
-    paginate(
-      getData().rekanans.filter((r) => (!aktif || r.aktif) && cocokTeks(search, r.nama, r.bidang, r.kontak)),
-      params
-    )
-  );
+/** `status`: semua, aktif, atau nonaktif. */
+export const getRekanans = ({ search, status = 'semua', ...params } = {}) =>
+  jalankan(() => {
+    const semua = getData().rekanans.filter((r) => cocokTeks(search, r.nama, r.bidang, r.kontak));
+    const aktif = semua.filter((r) => r.aktif);
+    const nonaktif = semua.filter((r) => !r.aktif);
+    return {
+      ...paginate({ aktif, nonaktif }[status] ?? semua, params),
+      jumlah: { semua: semua.length, aktif: aktif.length, nonaktif: nonaktif.length },
+    };
+  });
 
 export const simpanRekanan = (id, isi) =>
   jalankan(() => {

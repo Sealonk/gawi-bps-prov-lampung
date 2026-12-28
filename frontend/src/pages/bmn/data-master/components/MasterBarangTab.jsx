@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Download, Eye, FileSpreadsheet, Layers, Pencil, QrCode, RefreshCw, X } from 'lucide-react';
+import { Archive, Armchair, Boxes, Download, Eye, FileSpreadsheet, Layers, Monitor, Pencil, QrCode, RefreshCw, X } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
+import SummaryPillTabs from '../../../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../../../components/ui/TableToolbar';
 import { getBarangs } from '../../../../services/bmn/barangService';
 import { showAlert } from '../../../../lib/sweetalert';
@@ -16,9 +17,17 @@ import UnitBulkModal from './UnitBulkModal';
 import ImportExcelModal from './ImportExcelModal';
 import QrLabelModal from './QrLabelModal';
 
+const PILL = [
+  { key: 'aktif', label: 'Aktif', variant: 'emerald', icon: <Boxes size={14} />, filter: { kategori: '', arsip: false } },
+  { key: 'tik', label: 'TIK', variant: 'blue', icon: <Monitor size={14} />, filter: { kategori: 'tik', arsip: false } },
+  { key: 'non_tik', label: 'Non-TIK', variant: 'teal', icon: <Armchair size={14} />, filter: { kategori: 'non_tik', arsip: false } },
+  { key: 'arsip', label: 'Arsip Dihapuskan', variant: 'slate', icon: <Archive size={14} />, filter: { kategori: '', arsip: true } },
+];
+
 const MasterBarangTab = () => {
-  const tabel = useTabel();
+  const tabel = useTabel(PILL[0].filter);
   const { data, isPending, error } = useBmnQuery(['barang', tabel.params], () => getBarangs(tabel.params));
+  const pillAktif = PILL.find((p) => p.filter.arsip === tabel.filter.arsip && p.filter.kategori === tabel.filter.kategori).key;
   const [modal, setModal] = useState(null);
   const [terpilih, setTerpilih] = useState([]);
 
@@ -86,6 +95,11 @@ const MasterBarangTab = () => {
 
   return (
     <>
+      <SummaryPillTabs
+        items={PILL.map(({ key, label, variant, icon }) => ({ key, label, variant, icon, count: data?.jumlah[key] ?? 0 }))}
+        activeKey={pillAktif}
+        onChange={(key) => tabel.setFilter(PILL.find((p) => p.key === key).filter)}
+      />
       <TableToolbar
         search={tabel.search}
         onSearchChange={tabel.setSearch}

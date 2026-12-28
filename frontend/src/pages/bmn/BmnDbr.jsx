@@ -55,6 +55,7 @@ const BmnDbr = () => {
       title={dbr ? `DBR ${dbr.ruangan.nama}` : 'Daftar Barang Ruangan'}
       subtitle={dbr ? `${labelRuangan(dbr.ruangan)}. Penanggung jawab: ${dbr.ruangan.penanggung_jawab}` : 'Daftar Barang Ruangan'}
       icon="meeting_room"
+      bertumpuk
       jejak={[{ label: 'Monitoring BMN', to: '/bmn/monitoring?kelompok=ruangan' }, { label: 'DBR' }]}
       actions={
         <>
@@ -72,11 +73,11 @@ const BmnDbr = () => {
             <Judul>{snapshotId ? `Snapshot ${labelPeriode(tampil.periode)}` : 'Barang saat ini'}</Judul>
             {snapshotId && (
               <p className="mb-4 flex items-center gap-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 px-4 py-3 text-sm text-blue-900 dark:text-blue-100">
-                <Lock size={16} className="shrink-0" /> Dikunci {formatTanggalIndo(tampil.dibuat_pada)} oleh {tampil.dibuat_oleh}. Isinya tidak mengikuti perubahan barang.
+                <Lock size={16} className="shrink-0" /> Dikunci {formatTanggalIndo(tampil.dibuat_pada)} oleh {tampil.dibuat_oleh}. Daftarnya tetap; kolom terkini dihitung saat halaman ini dibuka.
               </p>
             )}
             <div className="mb-4"><DbrRekap rekap={tampil.rekap} total={tampil.barangs.length} /></div>
-            <DbrTabel barangs={tampil.barangs} denganPemegang />
+            <DbrTabel barangs={tampil.barangs} denganPemegang denganTerkini={Boolean(snapshotId)} />
           </Card>
           <div className="space-y-5">
             {snapshotId && <Card><Judul>PDF bertanda tangan</Judul><PdfBertandaTangan snapshot={tampil} bolehUbah={admin} /></Card>}

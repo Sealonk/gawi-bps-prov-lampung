@@ -30,7 +30,7 @@ export const PosisiBadge = ({ posisi, status }) => (
   </span>
 );
 
-export const TerkunciBadge = () => <Badge icon={<Lock size={12} />}>Dihapuskan, terkunci</Badge>;
+export const TerkunciBadge = () => <Badge icon={<Lock size={12} />}>Dihapuskan / Terkunci</Badge>;
 
 /** Durasi hari kerja; merah bila melewati batas SLA. */
 export const SlaBadge = ({ sla }) => {
