@@ -1,3 +1,5 @@
+import { RUANGAN } from '../../../../constants/bmnDemo.js';
+
 /**
  * Membaca isi QR atau ketikan manual menjadi kunci pencarian barang.
  *
@@ -21,6 +23,12 @@ export const parseBmnQr = (input) => {
   if (nup) return { jenis: 'nup', nup: Number(nup[1]) };
 
   return null;
+};
+
+/** ID ruangan dari QR pintu (`/bmn/dbr/{id}`), atau null bila bukan QR ruangan. */
+export const parseQrRuangan = (input) => {
+  const cocok = String(input ?? '').match(/\/bmn\/dbr\/([A-Za-z0-9-]+)\/?(?:[?#].*)?$/);
+  return RUANGAN.find((r) => r.id === cocok?.[1]?.toUpperCase())?.id ?? null;
 };
 
 /** Mengembalikan semua barang yang cocok; NUP saja dapat cocok dengan beberapa barang. */

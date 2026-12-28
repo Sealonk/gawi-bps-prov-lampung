@@ -24,6 +24,8 @@ const QrScanner = ({ onKode, proses }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Event React menembus portal, jadi tanpa ini formulir pengajuan di belakangnya ikut terkirim
+    e.stopPropagation();
     if (manual.trim()) onKode(manual.trim());
   };
 
@@ -34,7 +36,7 @@ const QrScanner = ({ onKode, proses }) => {
         {!aktif && (
           <div className="px-6 text-center text-gray-300">
             <Camera size={40} className="mx-auto mb-3" />
-            <p className="text-sm">{pesan || 'Arahkan kamera ke stiker QR pada barang.'}</p>
+            <p className="text-sm">{pesan || 'Arahkan kamera ke stiker barang atau QR ruangan.'}</p>
           </div>
         )}
         {aktif && <div className="absolute inset-0 m-auto size-48 rounded-2xl border-4 border-white/80 pointer-events-none" />}

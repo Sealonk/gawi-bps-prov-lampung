@@ -6,11 +6,10 @@ import { useBmnAksi } from '../../shared/hooks/useBmn';
 import CatatanModal from './CatatanModal';
 
 const AKIBAT = {
-  [JENIS.PEMELIHARAAN]: () => 'Kondisi barang berubah menjadi Baik dan dapat dipakai kembali.',
   [JENIS.PEMINJAMAN]: (p) => `${p.jumlah} barang tercatat dipinjam ${p.pemohon_nama}. Lisensi yang menempel di perangkat ikut dipinjam.`,
   [JENIS.PENGEMBALIAN]: () => 'Kondisi barang diperbarui sesuai pengajuan dan barang tersedia kembali.',
   [JENIS.PENYERAHAN]: (p) => `Pemegang barang berubah menjadi ${p.target_pemegang_nama}.`,
-  [JENIS.PENGADAAN]: () => 'Usulan dicatat untuk rencana pengadaan. Setelah barang datang, daftarkan lewat Data Master BMN.',
+  [JENIS.PENGADAAN]: () => 'Usulan dicatat untuk rencana pengadaan. Setelah barang datang, tekan Daftarkan Barang di halaman ini.',
 };
 
 const SetujuiModal = ({ pengajuan: p, label, onClose }) => {

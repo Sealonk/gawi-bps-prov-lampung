@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import { scanBarang } from '../../services/bmn/barangService';
 import BmnPage from './shared/BmnPage';
-import { parseBmnQr } from './shared/utils/parseBmnQr';
+import { parseBmnQr, parseQrRuangan } from './shared/utils/parseBmnQr';
 import BarangBerpindahModal from './shared/BarangBerpindahModal';
 import BarangDetailModal from './shared/BarangDetailModal';
 import QrScanner from './shared/QrScanner';
@@ -24,6 +24,11 @@ const BmnScan = () => {
   });
 
   const bukaKode = (kode) => {
+    const ruanganId = parseQrRuangan(kode);
+    if (ruanganId) {
+      navigate(`/bmn/monitoring/dbr/${ruanganId}`);
+      return;
+    }
     setDipilih(null);
     // QR baru berisi alamat lengkap; cukup tokennya yang dipakai
     navigate(`/bmn/scan/${encodeURIComponent(parseBmnQr(kode)?.qr_token ?? kode)}`);
@@ -36,7 +41,7 @@ const BmnScan = () => {
   const barang = qrToken && !error ? cocok?.find((b) => b.id === dipilih) ?? (cocok?.length === 1 ? cocok[0] : null) : null;
 
   return (
-    <BmnPage title="Scan QR BMN" subtitle="Scan stiker lama atau baru, atau ketik kode barang." icon="qr_code_scanner">
+    <BmnPage title="Scan QR BMN" subtitle="Scan stiker barang, QR ruangan, atau ketik kode barang." icon="qr_code_scanner">
       <div className="mx-auto w-full max-w-xl space-y-5">
         {barang && (
           <HasilScan

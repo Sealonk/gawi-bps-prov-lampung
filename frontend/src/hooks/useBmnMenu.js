@@ -7,7 +7,7 @@ const MENU = [
   { to: '/bmn/monitoring', label: 'Monitoring BMN' },
   { to: '/bmn/pengajuan', label: 'Pengajuan BMN' },
   { to: '/bmn/tindak-lanjut', label: 'Tindak Lanjut BMN', izin: 'tindak_lanjut' },
-  { to: '/bmn/penghapusan', label: 'Penghapusan / Pemusnahan', izin: 'penghapusan' },
+  { to: '/bmn/penghapusan', label: 'Penghapusan BMN', izin: 'penghapusan' },
   { to: '/bmn/scan', label: 'Scan QR BMN' },
 ];
 

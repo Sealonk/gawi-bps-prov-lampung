@@ -1,6 +1,7 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Printer, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Info, Printer, X } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
 import Button from '../../../../components/ui/Button';
 import PrintArea from '../../shared/PrintArea';
@@ -24,7 +25,14 @@ const DaftarLabel = ({ barangs }) => (
 );
 
 const QrLabelModal = ({ barangs, onClose }) => (
-  <Modal isOpen onClose={onClose} title={`Label QR (${barangs.length} barang)`}>
+  <Modal isOpen onClose={onClose} title={`Label QR Cadangan (${barangs.length} barang)`}>
+    <p className="mb-4 flex items-start gap-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 px-4 py-3 text-sm text-blue-900 dark:text-blue-100">
+      <Info size={18} className="shrink-0 mt-0.5" />
+      <span>
+        Stiker resmi barang memakai SIMAN / KPKNL. Label ini hanya cadangan internal.{' '}
+        <Link to="/bmn/monitoring?kelompok=ruangan" className="font-semibold underline">Buka QR Ruangan (DBR)</Link>
+      </span>
+    </p>
     <DaftarLabel barangs={barangs} />
     <div className="mt-5 flex justify-end gap-2">
       <Button intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Tutup</Button>

@@ -11,11 +11,17 @@ import BarangFields, { FORM_AWAL, keDataBarang } from './BarangFields';
 const MAKS_UNIT = 100;
 const CONTOH_TAMPIL = 12;
 
-/** Menambah beberapa unit sejenis dengan NUP berurutan otomatis. */
-const UnitBulkModal = ({ onClose }) => {
-  const [form, setForm] = useState(FORM_AWAL);
-  const [jumlah, setJumlah] = useState('5');
-  const { jalankan, proses } = useBmnAksi((daftar) => createBarangs(daftar), { onSuccess: onClose });
+const isiDariUsulan = (u) => ({ ...FORM_AWAL, nama_barang: u.nama_barang ?? '', kategori: u.kategori ?? 'tik', spesifikasi: u.merk_tipe ?? '' });
+
+/**
+ * Menambah beberapa unit sejenis dengan NUP berurutan otomatis.
+ *
+ * @param {Object} [usulan] - Usulan pengadaan yang barangnya sudah datang; form terisi dari usulan
+ */
+const UnitBulkModal = ({ usulan, onClose }) => {
+  const [form, setForm] = useState(() => (usulan ? isiDariUsulan(usulan) : FORM_AWAL));
+  const [jumlah, setJumlah] = useState(String(usulan?.jumlah ?? 5));
+  const { jalankan, proses } = useBmnAksi((daftar) => createBarangs(daftar, 'manual', usulan?.id), { onSuccess: onClose });
 
   const kodeValid = /^\d{10}$/.test(form.kode_barang);
   const unit = Math.min(Math.max(Math.trunc(Number(jumlah)) || 0, 0), MAKS_UNIT);
@@ -29,7 +35,7 @@ const UnitBulkModal = ({ onClose }) => {
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Tambah Unit Bulk">
+    <Modal isOpen onClose={onClose} title={usulan ? `Daftarkan Barang dari ${usulan.nomor_pengajuan}` : 'Tambah Unit Bulk'}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <BarangFields form={form} setForm={setForm} />
         <FormField label="Jumlah unit" required htmlFor="jumlah-unit" hint={`Maksimal ${MAKS_UNIT} unit sekali tambah.`}>

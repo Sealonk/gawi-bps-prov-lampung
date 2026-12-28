@@ -1,12 +1,14 @@
 import { buatDataAwal } from './seed/index.js';
 import { PERAN, PROFIL_PERAN } from '../../constants/bmnDemo.js';
+import { kosongkanBerkas } from './berkasService.js';
 
 /**
  * Penyimpanan data contoh BMN di browser (localStorage). Tidak ada data yang dikirim ke server.
  * Naikkan VERSI bila bentuk data berubah agar data lama dibuang.
  */
-const VERSI = 1;
-const KEY_DATA = `gawi_bmn_demo_v${VERSI}`;
+const VERSI = 2;
+const PREFIX_DATA = 'gawi_bmn_demo_v';
+const KEY_DATA = `${PREFIX_DATA}${VERSI}`;
 const KEY_PERAN = 'gawi_bmn_demo_peran';
 
 const storage = typeof localStorage === 'undefined' ? null : localStorage;
@@ -29,6 +31,13 @@ const tulis = (key, value) => {
   }
 };
 
+// Data dari versi sebelumnya dibuang agar tidak menumpuk di browser
+if (storage) {
+  Object.keys(storage)
+    .filter((key) => key.startsWith(PREFIX_DATA) && key !== KEY_DATA)
+    .forEach((key) => storage.removeItem(key));
+}
+
 const peranTersimpan = baca(KEY_PERAN);
 let snapshot = {
   peran: PROFIL_PERAN[peranTersimpan] ? peranTersimpan : PERAN.ADMIN_BMN,
@@ -39,6 +48,13 @@ const terbitkan = (next) => {
   snapshot = next;
   listeners.forEach((listener) => listener());
 };
+
+// Perubahan dari tab lain diikuti agar kedua tab tidak saling menimpa
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', ({ key }) => {
+    if (key === KEY_DATA) terbitkan({ ...snapshot, data: baca(KEY_DATA) ?? snapshot.data });
+  });
+}
 
 export const subscribe = (listener) => {
   listeners.add(listener);
@@ -68,6 +84,7 @@ export const setPeran = (peran) => {
 };
 
 export const resetData = () => {
+  kosongkanBerkas();
   const data = buatDataAwal();
   tulis(KEY_DATA, data);
   terbitkan({ ...snapshot, data });

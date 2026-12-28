@@ -1,8 +1,8 @@
-import { JENIS, PERAN, POSISI, punyaIzin } from '../../constants/bmnDemo.js';
+import { JENIS, KONDISI_BARANG, KONDISI_KEMBALI, PERAN, POSISI, punyaIzin } from '../../constants/bmnDemo.js';
 import { toIsoDate } from '../../lib/dateUtils.js';
 import { getData, getPeran, getProfil, ubahData } from './bmnDemoStore.js';
 import { BmnError, cocokTeks, idBerikut, jalankan, paginate } from './bmnResponse.js';
-import { alasanDitolak, cariAtauGagal, kirimNotifikasi, lengkapiPengajuan, PENERIMA_AWAL } from './bmnHelper.js';
+import { alasanDitolak, cariAtauGagal, kirimNotifikasi, lengkapiPengajuan, PENERIMA_AWAL, ubahKondisi } from './bmnHelper.js';
 
 const milikSendiri = (p) => p.pemohon_nip_baru === getProfil().nip || p.dibuat_oleh_nip === getProfil().nip;
 
@@ -60,7 +60,7 @@ export const nomorBerikutnya = () => susunNomor(idBerikut(getData().pengajuans))
 const FIELD_FORM = [
   'jenis_pengajuan', 'daftar_barang_ids', 'pemohon_nama', 'pemohon_nip_baru', 'keperluan', 'file_lampiran',
   'kondisi_kembali', 'target_pemegang_nama', 'target_pemegang_nip', 'target_lokasi', 'nama_barang', 'kategori',
-  'merk_tipe', 'jumlah', 'ukuran_lampiran',
+  'merk_tipe', 'jumlah', 'foto_barang', 'foto_nup',
 ];
 
 const tulisDraft = (data, id, form) => {
@@ -76,7 +76,15 @@ const tulisDraft = (data, id, form) => {
       posisi: POSISI.DRAFT,
       dibuat_oleh_nip: form.dibuat_oleh_nip ?? getProfil().nip,
       rekomendasi_tim_ti: null,
+      rekomendasi_ti_oleh: null,
+      rekomendasi_ti_pada: null,
       rekanan_id: null,
+      riwayat_rekanan: [],
+      eksekutor: null,
+      hasil: null,
+      nota_perbaikan: null,
+      kondisi_awal: null,
+      barang_didaftarkan_ids: [],
       catatan_admin: null,
       bast_nomor: null,
       diajukan_pada: null,
@@ -95,6 +103,10 @@ const tulisDraft = (data, id, form) => {
   // Tidak ada data barang manual selain untuk usulan pengadaan
   if (draft.jenis_pengajuan !== JENIS.PENGADAAN) {
     ['nama_barang', 'kategori', 'merk_tipe'].forEach((f) => { draft[f] = null; });
+  }
+  if (draft.jenis_pengajuan !== JENIS.PEMELIHARAAN) {
+    draft.foto_barang = null;
+    draft.foto_nup = null;
   }
   return draft;
 };
@@ -136,7 +148,13 @@ const periksaBarang = (data, draft) => {
   if (draft.daftar_barang_ids.length === 0) throw new BmnError('Pilih minimal satu barang.');
   if (draft.jenis_pengajuan === JENIS.PENGEMBALIAN) {
     periksaPengembalian(data, draft);
+    if (draft.daftar_barang_ids.some((id) => !KONDISI_KEMBALI.includes(draft.kondisi_kembali?.[id]))) {
+      throw new BmnError('Isi kondisi fisik setiap barang yang dikembalikan.');
+    }
     return;
+  }
+  if (draft.jenis_pengajuan === JENIS.PEMELIHARAAN && !(draft.foto_barang && draft.foto_nup)) {
+    throw new BmnError('Foto barang dan foto stiker NUP wajib diunggah untuk perbaikan.');
   }
   draft.daftar_barang_ids.forEach((id) => {
     const barang = cariAtauGagal(data.barangs, id, 'Barang');
@@ -153,12 +171,25 @@ const posisiAwal = (data, draft) => {
     : POSISI.ADMIN_BMN;
 };
 
+/** Barang yang dilaporkan rusak langsung ditandai ada kendala; kondisi semula disimpan. */
+const tandaiKendala = (data, draft) => {
+  if (draft.jenis_pengajuan !== JENIS.PEMELIHARAAN) return;
+  const barang = cariAtauGagal(data.barangs, draft.bmn_barang_id, 'Barang');
+  draft.kondisi_awal = barang.kondisi;
+  if (barang.kondisi !== KONDISI_BARANG.BAIK) return;
+  ubahKondisi(barang, KONDISI_BARANG.KENDALA, {
+    jenis_aktivitas: 'pemeliharaan',
+    catatan: `Perbaikan diajukan ${draft.pemohon_nama}: ${draft.keperluan} (${draft.nomor_pengajuan})`,
+  });
+};
+
 export const kirimPengajuan = (id, form) =>
   jalankan(
     () =>
       ubahData((data) => {
         const draft = tulisDraft(data, id, form);
         periksaBarang(data, draft);
+        tandaiKendala(data, draft);
         const sekarang = new Date().toISOString();
         draft.posisi = posisiAwal(data, draft);
         draft.status = 'menunggu_persetujuan';

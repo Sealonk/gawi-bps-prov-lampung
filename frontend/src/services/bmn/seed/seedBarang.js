@@ -1,7 +1,8 @@
-import { PEGAWAI_DEMO, RUANGAN_DEMO, STATUS_PENGGUNAAN } from '../../../constants/bmnDemo.js';
+import { KONDISI_BARANG, PEGAWAI_DEMO, RUANGAN_DEMO, STATUS_PENGGUNAAN } from '../../../constants/bmnDemo.js';
 import { addDaysIso, toIsoDate } from '../../../lib/dateUtils.js';
 
-const { TERSEDIA, DIGUNAKAN, PEMELIHARAAN, DIHAPUSKAN } = STATUS_PENGGUNAAN;
+const { TERSEDIA, DIGUNAKAN, PEMELIHARAAN, DISIMPAN, DIHAPUSKAN } = STATUS_PENGGUNAAN;
+const { BAIK, KENDALA, TIDAK_BISA, RUSAK_RINGAN, RUSAK_BERAT } = KONDISI_BARANG;
 const [RAKA, SINTA, BIMA, LARAS, DIMAS, NADIA, YOGA] = PEGAWAI_DEMO;
 const [R_PELAYANAN, R_GUDANG, R_UMUM, R_RAPAT, R_DISTRIBUSI, R_IPDS, R_PRODUKSI, R_AULA] = RUANGAN_DEMO;
 
@@ -10,10 +11,28 @@ const PC = ['tik', 'PC Unit', '3100102001'];
 const PRINTER = ['tik', 'Printer', '3100203003'];
 const PROYEKTOR = ['tik', 'Proyektor', '3050105048'];
 const KAMERA = ['tik', 'Kamera', '3060102128'];
-const AC = ['non_tik', 'AC Split', '3050204004'];
+const AC = ['non_tik', 'AC', '3050204004'];
 const MOBIL = ['non_tik', 'Mobil Dinas', '3020102003'];
-const KURSI = ['non_tik', 'Kursi Kerja', '3050201003'];
-const MEJA = ['non_tik', 'Meja Kerja', '3050201002'];
+const KURSI = ['non_tik', 'Kursi', '3050201003'];
+const MEJA = ['non_tik', 'Meja', '3050201002'];
+
+const MONITOR = ['tik', 'Monitor', '3100204001'];
+const LEMARI = ['non_tik', 'Lemari', '3050104002'];
+
+/** Spesifikasi dan nama lain contoh per tipe barang. */
+const KETERANGAN = {
+  Laptop: ['Layar 14 inci, RAM 16 GB, SSD 512 GB', 'Notebook, komputer jinjing'],
+  'PC Unit': ['Intel Core i5, RAM 8 GB, SSD 256 GB', 'Komputer meja, desktop, CPU'],
+  Printer: ['Tinta warna, cetak A4, pindai dan salin', 'Pencetak, mesin print'],
+  Proyektor: ['3.600 lumen, HDMI', 'Infocus, LCD proyektor'],
+  Kamera: ['Mirrorless full frame, lensa 24-105 mm', 'Kamera foto'],
+  Monitor: ['24 inci, Full HD, HDMI', 'Layar komputer'],
+  AC: ['Split 1,5 PK, R32', 'Pendingin ruangan'],
+  Kursi: ['Kursi putar, sandaran jaring', 'Kursi kerja, kursi kantor'],
+  Meja: ['120 x 60 cm, 2 laci', 'Meja kerja'],
+  Lemari: ['Besi, 4 laci, kunci sentral', 'Lemari arsip, filing cabinet'],
+  'Mobil Dinas': ['1.500 cc, 7 penumpang', 'Kendaraan operasional'],
+};
 
 const OS = { nama: 'Windows 11 Pro', jenis: 'lisensi', keterangan: 'Lisensi OEM, melekat di perangkat', berlaku_sampai: null };
 const OFFICE = { nama: 'Office LTSC 2021', jenis: 'lisensi', keterangan: 'Lisensi satu perangkat', berlaku_sampai: null };
@@ -26,32 +45,45 @@ const langganan = (nama, sisaHari) => ({
 
 // [jenis, nup, merk, tipe, kondisi, status, pemegang, ruangan, hariLalu, nilai, software]
 const BARIS = [
-  [LAPTOP, 11, 'Lenovo', 'ThinkPad T14', 'Rusak Ringan', PEMELIHARAAN, RAKA, R_IPDS, 900, 18500000, [OS, OFFICE]],
-  [LAPTOP, 12, 'Lenovo', 'ThinkPad T14', 'Baik', DIGUNAKAN, SINTA, R_IPDS, 900, 18500000, [OS, OFFICE, langganan('Adobe Creative Cloud', 45)]],
-  [LAPTOP, 13, 'Dell', 'Latitude 5430', 'Baik', `Sedang Dipinjam (${RAKA.nama})`, RAKA, R_IPDS, 700, 17250000, [OS]],
-  [LAPTOP, 14, 'Dell', 'Latitude 5430', 'Baik', TERSEDIA, null, R_GUDANG, 700, 17250000, [OS, OFFICE]],
-  [LAPTOP, 15, 'HP', 'ProBook 440 G9', 'Baik', TERSEDIA, null, R_GUDANG, 500, 15800000, [OS]],
-  [LAPTOP, 16, 'HP', 'ProBook 440 G9', 'Rusak Berat', TERSEDIA, null, R_GUDANG, 2600, 12000000, []],
-  [PC, 21, 'Acer', 'Veriton S2690', 'Baik', DIGUNAKAN, LARAS, R_PELAYANAN, 1100, 14200000, [OS, OFFICE]],
-  [PC, 22, 'Acer', 'Veriton S2690', 'Rusak Ringan', DIGUNAKAN, DIMAS, R_DISTRIBUSI, 1100, 14200000, [OS]],
-  [PRINTER, 5, 'Epson', 'L6270', 'Rusak Ringan', PEMELIHARAAN, NADIA, R_PRODUKSI, 800, 4650000, []],
-  [PRINTER, 6, 'Canon', 'G3010', 'Baik', DIGUNAKAN, LARAS, R_PELAYANAN, 650, 2900000, []],
-  [PROYEKTOR, 3, 'Epson', 'EB-X500', 'Baik', `Sedang Dipinjam (${YOGA.nama})`, YOGA, R_AULA, 1000, 7300000, []],
-  [PROYEKTOR, 4, 'BenQ', 'MX560', 'Baik', TERSEDIA, null, R_RAPAT, 400, 8100000, []],
-  [KAMERA, 1, 'Sony', 'Alpha A7 IV', 'Baik', TERSEDIA, null, R_IPDS, 600, 38500000, []],
-  [KAMERA, 2, 'Canon', 'EOS R6', 'Baik', DIGUNAKAN, SINTA, R_IPDS, 600, 36900000, []],
-  [AC, 31, 'Daikin', 'FTKQ35', 'Rusak Ringan', PEMELIHARAAN, BIMA, R_UMUM, 1500, 6800000, []],
-  [AC, 32, 'Panasonic', 'CS-YN9', 'Baik', DIGUNAKAN, BIMA, R_RAPAT, 1200, 5400000, []],
-  [MOBIL, 2, 'Toyota', 'Avanza', 'Baik', DIGUNAKAN, BIMA, R_UMUM, 1900, 215000000, []],
-  [KURSI, 101, 'Chitose', 'Yamato', 'Baik', DIGUNAKAN, DIMAS, R_DISTRIBUSI, 1300, 950000, []],
-  [KURSI, 102, 'Chitose', 'Yamato', 'Rusak Berat', TERSEDIA, null, R_GUDANG, 2900, 950000, []],
-  [MEJA, 55, 'Olympic', 'MK-120', 'Baik', DIGUNAKAN, NADIA, R_PRODUKSI, 1300, 1750000, []],
-  [MEJA, 40, 'Olympic', 'MK-100', 'Rusak Berat', DIHAPUSKAN, null, R_GUDANG, 3600, 1200000, []],
+  [LAPTOP, 11, 'Lenovo', 'ThinkPad T14', KENDALA, PEMELIHARAAN, RAKA, R_IPDS, 900, 18500000, [OS, OFFICE]],
+  [LAPTOP, 12, 'Lenovo', 'ThinkPad T14', BAIK, DIGUNAKAN, SINTA, R_IPDS, 900, 18500000, [OS, OFFICE, langganan('Adobe Creative Cloud', 45)]],
+  [LAPTOP, 13, 'Dell', 'Latitude 5430', BAIK, `Sedang Dipinjam (${RAKA.nama})`, RAKA, R_IPDS, 700, 17250000, [OS]],
+  [LAPTOP, 14, 'Dell', 'Latitude 5430', BAIK, TERSEDIA, null, R_GUDANG, 700, 17250000, [OS, OFFICE]],
+  [LAPTOP, 15, 'HP', 'ProBook 440 G9', BAIK, TERSEDIA, null, R_GUDANG, 500, 15800000, [OS]],
+  [LAPTOP, 16, 'HP', 'ProBook 440 G9', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 2600, 12000000, []],
+  [PC, 21, 'Acer', 'Veriton S2690', BAIK, DIGUNAKAN, LARAS, R_PELAYANAN, 1100, 14200000, [OS, OFFICE]],
+  [PC, 22, 'Acer', 'Veriton S2690', KENDALA, DIGUNAKAN, DIMAS, R_DISTRIBUSI, 1100, 14200000, [OS]],
+  [PRINTER, 5, 'Epson', 'L6270', KENDALA, PEMELIHARAAN, NADIA, R_PRODUKSI, 800, 4650000, []],
+  [PRINTER, 6, 'Canon', 'G3010', BAIK, DIGUNAKAN, LARAS, R_PELAYANAN, 650, 2900000, []],
+  [PROYEKTOR, 3, 'Epson', 'EB-X500', BAIK, `Sedang Dipinjam (${YOGA.nama})`, YOGA, R_AULA, 1000, 7300000, []],
+  [PROYEKTOR, 4, 'BenQ', 'MX560', BAIK, TERSEDIA, null, R_RAPAT, 400, 8100000, []],
+  [KAMERA, 1, 'Sony', 'Alpha A7 IV', BAIK, TERSEDIA, null, R_IPDS, 600, 38500000, []],
+  [KAMERA, 2, 'Canon', 'EOS R6', BAIK, DIGUNAKAN, SINTA, R_IPDS, 600, 36900000, []],
+  [AC, 31, 'Daikin', 'FTKQ35', KENDALA, PEMELIHARAAN, BIMA, R_UMUM, 1500, 6800000, []],
+  [AC, 32, 'Panasonic', 'CS-YN9', BAIK, DIGUNAKAN, BIMA, R_RAPAT, 1200, 5400000, []],
+  [MOBIL, 2, 'Toyota', 'Avanza', BAIK, DIGUNAKAN, BIMA, R_UMUM, 1900, 215000000, []],
+  [KURSI, 101, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, DIMAS, R_DISTRIBUSI, 1300, 950000, []],
+  [KURSI, 102, 'Chitose', 'Yamato', RUSAK_BERAT, DISIMPAN, BIMA, R_GUDANG, 2900, 950000, []],
+  [MEJA, 55, 'Olympic', 'MK-120', RUSAK_RINGAN, DIGUNAKAN, NADIA, R_PRODUKSI, 1300, 1750000, []],
+  [MEJA, 40, 'Olympic', 'MK-100', RUSAK_BERAT, DIHAPUSKAN, null, R_GUDANG, 3600, 1200000, []],
+  // id 22 dan seterusnya
+  [PRINTER, 7, 'HP', 'LaserJet M211', TIDAK_BISA, PEMELIHARAAN, DIMAS, R_DISTRIBUSI, 950, 2350000, []],
+  [MONITOR, 8, 'LG', '24MP400', KENDALA, PEMELIHARAAN, SINTA, R_IPDS, 870, 1850000, []],
+  [LAPTOP, 9, 'Asus', 'ExpertBook B1', BAIK, DIGUNAKAN, YOGA, R_RAPAT, 1200, 13900000, [OS]],
+  [KURSI, 103, 'Chitose', 'Yamato', RUSAK_BERAT, DIHAPUSKAN, null, R_GUDANG, 3600, 950000, []],
+  [PC, 20, 'Lenovo', 'ThinkCentre M70', RUSAK_BERAT, DIGUNAKAN, DIMAS, R_DISTRIBUSI, 2800, 11500000, []],
+  [LEMARI, 6, 'Lion', 'L-44', BAIK, DIGUNAKAN, SINTA, R_IPDS, 1400, 2650000, []],
+  [KURSI, 104, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, SINTA, R_IPDS, 1300, 950000, []],
+  [KURSI, 105, 'Chitose', 'Yamato', BAIK, DIGUNAKAN, RAKA, R_IPDS, 1300, 950000, []],
+  [MEJA, 56, 'Olympic', 'MK-120', BAIK, DIGUNAKAN, RAKA, R_IPDS, 1300, 1750000, []],
 ];
 
 const ALFABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const tokenContoh = (id) =>
   `BMN-${Array.from({ length: 10 }, (_, i) => ALFABET[(id * 7 + i * (id + 11)) % ALFABET.length]).join('')}`;
+
+/** Kursi NUP 102 sudah diusulkan untuk dihapuskan. */
+const DIUSULKAN = 19;
 
 const keBarang = ([[kategori, jenisBmn, kode], nup, merk, tipe, kondisi, status, pemegang, ruangan, hariLalu, nilai, software], index) => {
   const id = index + 1;
@@ -64,7 +96,10 @@ const keBarang = ([[kategori, jenisBmn, kode], nup, merk, tipe, kondisi, status,
     riwayat.push({ id: 2, jenis_aktivitas: 'mutasi_pemegang', tanggal_pencatatan: addDaysIso(tanggal, 14), pemegang_sesudah_nama: pemegang.nama, lokasi_ruangan: ruangan, dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: `Diserahkan kepada ${pemegang.nama}.` });
   }
   if (hariLalu > 300) {
-    riwayat.push({ id: 3, jenis_aktivitas: 'kondisi_berkala', tanggal_pencatatan: addDaysIso(toIsoDate(), -120 - id), kondisi_sebelum: 'Baik', kondisi_sesudah: kondisi, lokasi_ruangan: ruangan, dicatat_oleh: BIMA.nama, metode_pencatatan: 'qr_scan', catatan: 'Pengecekan kondisi berkala.' });
+    riwayat.push({ id: 3, jenis_aktivitas: 'kondisi_berkala', tanggal_pencatatan: addDaysIso(toIsoDate(), -120 - id), kondisi_sebelum: BAIK, kondisi_sesudah: kondisi.startsWith('Rusak') ? kondisi : BAIK, lokasi_ruangan: ruangan, dicatat_oleh: BIMA.nama, metode_pencatatan: 'qr_scan', catatan: 'Pengecekan kondisi berkala.' });
+  }
+  if (dihapus) {
+    riwayat.push({ id: 4, jenis_aktivitas: 'penghapusan', tanggal_pencatatan: addDaysIso(toIsoDate(), -30), dicatat_oleh: BIMA.nama, metode_pencatatan: 'manual', catatan: 'Dihapuskan dengan SK nomor SK-CONTOH/001.' });
   }
   return {
     id,
@@ -86,6 +121,11 @@ const keBarang = ([[kategori, jenisBmn, kode], nup, merk, tipe, kondisi, status,
     pegawai_nip_baru: pemegang?.nip ?? null,
     lokasi_ruangan: ruangan,
     catatan: null,
+    spesifikasi: KETERANGAN[jenisBmn][0],
+    nama_lain: KETERANGAN[jenisBmn][1],
+    foto: null,
+    nota_pembelian: hariLalu < 700 ? { nama: `nota-pembelian-${kode}-${nup}.pdf`, ukuran: 184320, tipe: 'application/pdf', contoh: true } : null,
+    usulan_penghapusan: id === DIUSULKAN ? { oleh: BIMA.nama, pada: new Date(`${addDaysIso(toIsoDate(), -12)}T09:00:00`).toISOString() } : null,
     software,
     terkunci: dihapus,
     tanggal_penghapusan: dihapus ? addDaysIso(toIsoDate(), -30) : null,

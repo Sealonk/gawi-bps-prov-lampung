@@ -3,6 +3,7 @@ import { ArrowLeftRight, Eye } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import { getBarangs } from '../../../../services/bmn/barangService';
 import BmnTable from '../../shared/BmnTable';
+import NamaBarangSel from '../../shared/NamaBarangSel';
 import { KondisiBadge, PosisiBadge, SlaBadge, TerkunciBadge } from '../../shared/BmnStatusBadge';
 import { useBmnQuery } from '../../shared/hooks/useBmn';
 
@@ -13,16 +14,21 @@ const PerBarangTable = ({ tabel, onDetail, onPindah }) => {
     {
       key: 'barang',
       label: 'Barang',
-      render: (b) => (
-        <div className="min-w-48">
-          <p className="font-medium text-gray-900 dark:text-white">{b.nama_barang}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{b.kode_barang}, NUP {b.nup}</p>
-        </div>
-      ),
+      render: (b) => <NamaBarangSel barang={b} />,
     },
+    { key: 'tipe', label: 'Tipe / Jenis', render: (b) => b.jenis_bmn },
     { key: 'kondisi', label: 'Kondisi', render: (b) => (b.terkunci ? <TerkunciBadge /> : <KondisiBadge kondisi={b.kondisi} />) },
     { key: 'pemegang', label: 'Pemegang', render: (b) => b.nama_pengguna ?? <span className="text-gray-500 dark:text-gray-400">Belum Ditetapkan</span> },
-    { key: 'lokasi', label: 'Lokasi', render: (b) => b.lokasi_ruangan ?? '-' },
+    {
+      key: 'lokasi',
+      label: 'Lokasi',
+      render: (b) => (
+        <>
+          {b.lokasi_ruangan ?? '-'}
+          {b.perpindahan_menunggu && <span className="block text-xs text-amber-800 dark:text-amber-300">Menunggu persetujuan ke {b.perpindahan_menunggu.tujuan}</span>}
+        </>
+      ),
+    },
     {
       key: 'proses',
       label: 'Pengajuan aktif',

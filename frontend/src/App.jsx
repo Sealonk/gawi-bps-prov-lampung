@@ -109,6 +109,8 @@ const BmnTindakLanjut = lazy(() => import('./pages/bmn/BmnTindakLanjut'));
 const BmnTindakLanjutDetail = lazy(() => import('./pages/bmn/BmnTindakLanjutDetail'));
 const BmnPenghapusan = lazy(() => import('./pages/bmn/BmnPenghapusan'));
 const BmnScan = lazy(() => import('./pages/bmn/BmnScan'));
+const BmnDbr = lazy(() => import('./pages/bmn/BmnDbr'));
+const BmnDbrPublik = lazy(() => import('./pages/bmn/BmnDbrPublik'));
 
 // Keuangan
 const KeuanganNotifikasi = lazy(() => import('./pages/keuangan/KeuanganNotifikasi'));
@@ -143,6 +145,9 @@ function App() {
                 <Route path="/sso/callback" element={<SsoCallback />} />
                 <Route path="/laporan-public/:token" element={<LaporanPublic />} />
                 <Route path="/aktivitas-public/:token" element={<AktivitasPublic />} />
+                {/* QR pintu ruangan; di luar mode demo belum ada datanya, jadi tetap meminta login */}
+                <Route path="/bmn/dbr/:ruanganId" element={IS_BMN_DEMO ? <BmnDbrPublik /> : <Navigate to="/login" replace />} />
+                <Route path="/bmn/dbr/snapshot/:snapshotId" element={IS_BMN_DEMO ? <BmnDbrPublik /> : <Navigate to="/login" replace />} />
 
                 {/* Protected Routes */}
                 <Route element={<ProtectedRoute />}>
@@ -270,6 +275,7 @@ function App() {
                   {/* BMN (Barang Milik Negara) - Superadmin & Admin */}
                   <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
                     <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
+                    <Route path="/bmn/monitoring/dbr/:ruanganId" element={<BmnDbr />} />
                     <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
                     <Route path="/bmn/pengajuan/formulir" element={<BmnPengajuanFormulir />} />
                     <Route path="/bmn/data-master" element={<BmnDataMaster />} />

@@ -5,12 +5,16 @@ import { formatTanggalIndo } from '../../../lib/dateUtils';
 
 const LABEL_AKTIVITAS = {
   registrasi_awal: 'Barang didaftarkan',
-  kondisi_berkala: 'Pengecekan kondisi',
+  kondisi_berkala: 'Kondisi diperbarui',
   mutasi_pemegang: 'Ganti pemegang',
   perpindahan_lokasi: 'Barang berpindah',
   peminjaman: 'Dipinjam',
   pengembalian: 'Dikembalikan',
   pemeliharaan: 'Perbaikan',
+  rekomendasi_ti: 'Rekomendasi Tim TI',
+  serah_kembali: 'Diserahkan kembali',
+  usulan_penghapusan: 'Usulan penghapusan',
+  data_master: 'Data master diperbarui',
   penghapusan: 'Dihapuskan',
 };
 

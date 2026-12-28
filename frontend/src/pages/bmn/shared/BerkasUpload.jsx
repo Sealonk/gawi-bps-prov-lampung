@@ -1,0 +1,64 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import Button from '../../../components/ui/Button';
+import FileUpload from '../../../components/ui/FileUpload';
+import { keteranganBerkas, simpanBerkas, terimaBerkas } from '../../../services/bmn/berkasService';
+import BerkasLink from './BerkasLink';
+import FotoBarang from './FotoBarang';
+
+/**
+ * Unggah satu berkas ke penyimpanan demo, dengan pratinjau foto.
+ *
+ * @param {'foto'|'pdf'|'dokumen'} jenis
+ * @param {Object|null} value - Keterangan berkas dari `simpanBerkas`
+ */
+const BerkasUpload = ({ label, required, jenis = 'dokumen', value, onChange, error, hint }) => {
+  const [masalah, setMasalah] = useState('');
+  const [proses, setProses] = useState(false);
+  // Penyimpanan berjalan sebentar, jadi hasilnya harus memakai onChange terbaru
+  const onChangeTerbaru = useRef(onChange);
+  useEffect(() => { onChangeTerbaru.current = onChange; });
+
+  const judul = <>{label} {required && <span className="text-red-500">*</span>}</>;
+
+  const handleFile = async (file) => {
+    if (!file || proses) return;
+    setMasalah('');
+    setProses(true);
+    try {
+      onChangeTerbaru.current(await simpanBerkas(file, jenis));
+    } catch (err) {
+      const penuh = err.name === 'QuotaExceededError';
+      setMasalah(penuh ? 'Penyimpanan browser penuh. Kosongkan lewat Reset Data Demo.' : err.message || 'File gagal disimpan. Coba lagi.');
+    } finally {
+      setProses(false);
+    }
+  };
+
+  if (value) {
+    return (
+      <div>
+        <p className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">{judul}</p>
+        <div className="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+          {value.tipe?.startsWith('image/') && <FotoBarang berkas={value} alt={value.nama} className="size-20" />}
+          <div className="min-w-0 flex-1"><BerkasLink berkas={value} /></div>
+          <Button type="button" intent="delete" className="text-action-delete" title="Hapus file" aria-label={`Hapus ${value.nama}`} leftIcon={<Trash2 size={18} />} onClick={() => onChange(null)} />
+        </div>
+      </div>
+    );
+  }
+
+  const pesan = masalah || (Array.isArray(error) ? error[0] : error);
+  return (
+    <FileUpload
+      label={judul}
+      accept={terimaBerkas(jenis)}
+      helperText={proses ? 'Menyimpan file...' : [hint, keteranganBerkas(jenis)].filter(Boolean).join('. ')}
+      value={null}
+      onChange={handleFile}
+      error={pesan}
+    />
+  );
+};
+
+export default BerkasUpload;

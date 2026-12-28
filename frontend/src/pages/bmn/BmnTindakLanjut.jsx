@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, FileSpreadsheet } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
@@ -11,10 +11,11 @@ import { getTindakLanjuts } from '../../services/bmn/tindakLanjutService';
 import BmnPage from './shared/BmnPage';
 import BmnTable from './shared/BmnTable';
 import { PosisiBadge, SlaBadge } from './shared/BmnStatusBadge';
-import { NamaBarang } from './shared/PengajuanRingkas';
+import { NamaBarang, PenulisRekomendasi } from './shared/PengajuanRingkas';
 import { useBmnQuery, useTabel } from './shared/hooks/useBmn';
+import RekapPemeliharaanModal from './tindak-lanjut/components/RekapPemeliharaanModal';
 
-const VARIAN = { admin_ti: 'blue', admin_bmn: 'amber', rekanan: 'violet', dipinjam: 'indigo', selesai: 'emerald' };
+const VARIAN = { admin_ti: 'blue', admin_bmn: 'amber', rekanan: 'violet', ditunda: 'slate', serah_kembali: 'teal', dipinjam: 'indigo', selesai: 'emerald' };
 const TABS = [
   { key: 'semua', label: 'Semua', variant: 'slate' },
   // Draft belum dikirim, jadi tidak masuk daftar tindak lanjut
@@ -24,11 +25,17 @@ const TABS = [
 const RekomendasiTi = ({ pengajuan: p }) => {
   if (p.jenis_pengajuan !== JENIS.PEMELIHARAAN || p.kategori !== 'tik') return <span className="text-gray-500 dark:text-gray-400">Tidak perlu</span>;
   if (!p.rekomendasi_tim_ti) return <span className="text-amber-800 dark:text-amber-300">Belum diisi</span>;
-  return <p className="line-clamp-3" title={p.rekomendasi_tim_ti}>{p.rekomendasi_tim_ti}</p>;
+  return (
+    <>
+      <p className="line-clamp-3" title={p.rekomendasi_tim_ti}>{p.rekomendasi_tim_ti}</p>
+      <PenulisRekomendasi pengajuan={p} />
+    </>
+  );
 };
 
 const BmnTindakLanjut = () => {
   const navigate = useNavigate();
+  const [rekap, setRekap] = useState(false);
   const tabel = useTabel({ posisi: 'semua' });
   const { data, isPending, error } = useBmnQuery(['tindak-lanjut', tabel.params], () => getTindakLanjuts(tabel.params));
 
@@ -90,9 +97,11 @@ const BmnTindakLanjut = () => {
               </label>
             </>
           }
+          actions={<Button intent="submit" leftIcon={<FileSpreadsheet size={18} />} onClick={() => setRekap(true)}>Rekap Pemeliharaan</Button>}
         />
         <BmnTable columns={columns} hasil={data} loading={isPending} error={error} onPageChange={tabel.setPage} isMerah={(p) => p.sla.lewat} kosong="Tidak ada pengajuan pada posisi ini." />
       </Card>
+      {rekap && <RekapPemeliharaanModal onClose={() => setRekap(false)} />}
     </BmnPage>
   );
 };

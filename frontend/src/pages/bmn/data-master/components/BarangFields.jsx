@@ -1,9 +1,12 @@
 import React from 'react';
 import Input from '../../../../components/ui/Input';
 import Select from '../../../../components/ui/Select';
-import { KATEGORI, KONDISI, PEGAWAI_DEMO, RUANGAN_DEMO } from '../../../../constants/bmnDemo';
+import { KATEGORI, NILAI_KONDISI, PEGAWAI_DEMO, RUANGAN_DEMO, TIPE_BARANG } from '../../../../constants/bmnDemo';
 import { toIsoDate } from '../../../../lib/dateUtils';
-import FormField from '../../shared/FormField';
+import { getTipeBarang } from '../../../../services/bmn/barangService';
+import BerkasUpload from '../../shared/BerkasUpload';
+import FormField, { TextArea } from '../../shared/FormField';
+import { useBmnQuery } from '../../shared/hooks/useBmn';
 
 export const FORM_AWAL = {
   kategori: 'tik',
@@ -19,6 +22,10 @@ export const FORM_AWAL = {
   lokasi_ruangan: '',
   pegawai_nip_baru: '',
   software: [],
+  spesifikasi: '',
+  nama_lain: '',
+  foto: null,
+  nota_pembelian: null,
 };
 
 /** Mengubah isian form menjadi data barang siap simpan. */
@@ -33,19 +40,25 @@ export const keDataBarang = ({ pegawai_nip_baru: nip, nilai_perolehan: nilai, lo
 
 /** Isian barang yang dipakai bersama oleh tambah satuan, ubah, dan tambah bulk. */
 const BarangFields = ({ form, setForm, edit = false }) => {
+  const { data: tipe = TIPE_BARANG } = useBmnQuery(['tipe-barang'], getTipeBarang);
   const isi = (field) => ({
     id: `barang-${field}`,
     value: form[field] ?? '',
     onChange: (e) => setForm((lama) => ({ ...lama, [field]: e.target.value })),
   });
 
+  const berkas = (field) => ({ value: form[field], onChange: (value) => setForm((lama) => ({ ...lama, [field]: value })) });
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <FormField label="Kategori" required htmlFor="barang-kategori">
         <Select {...isi('kategori')}>{KATEGORI.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</Select>
       </FormField>
-      <FormField label="Jenis barang" required htmlFor="barang-jenis_bmn">
-        <Input {...isi('jenis_bmn')} required placeholder="Misalnya: Laptop" />
+      <FormField label="Tipe / jenis barang" required htmlFor="barang-jenis_bmn">
+        <Select {...isi('jenis_bmn')} required>
+          <option value="">Pilih tipe barang</option>
+          {tipe.map((t) => <option key={t}>{t}</option>)}
+        </Select>
       </FormField>
       <FormField label="Kode barang" required htmlFor="barang-kode_barang" hint="10 digit angka">
         <Input {...isi('kode_barang')} required disabled={edit} inputMode="numeric" pattern="\d{10}" title="Isi 10 digit angka" placeholder="3100102002" />
@@ -54,9 +67,15 @@ const BarangFields = ({ form, setForm, edit = false }) => {
         <Input {...isi('nama_barang')} required placeholder="Misalnya: Laptop Lenovo ThinkPad" />
       </FormField>
       <FormField label="Merk" required htmlFor="barang-merk"><Input {...isi('merk')} required /></FormField>
-      <FormField label="Tipe" required htmlFor="barang-tipe"><Input {...isi('tipe')} required /></FormField>
+      <FormField label="Model / seri (opsional)" htmlFor="barang-tipe"><Input {...isi('tipe')} placeholder="Misalnya: ThinkPad T14" /></FormField>
+      <FormField className="sm:col-span-2" label="Spesifikasi (opsional)" htmlFor="barang-spesifikasi">
+        <TextArea {...isi('spesifikasi')} rows={2} placeholder="Misalnya: RAM 16 GB, SSD 512 GB, layar 14 inci" />
+      </FormField>
+      <FormField className="sm:col-span-2" label="Nama lain / alias (opsional)" htmlFor="barang-nama_lain" hint="Pisahkan dengan koma. Ikut dicari di kolom pencarian.">
+        <Input {...isi('nama_lain')} placeholder="Misalnya: notebook, komputer jinjing" />
+      </FormField>
       <FormField label="Kondisi" required htmlFor="barang-kondisi">
-        <Select {...isi('kondisi')}>{KONDISI.map((k) => <option key={k}>{k}</option>)}</Select>
+        <Select {...isi('kondisi')}>{NILAI_KONDISI.map((k) => <option key={k}>{k}</option>)}</Select>
       </FormField>
       <FormField label="Lokasi" htmlFor="barang-lokasi_ruangan">
         <Select {...isi('lokasi_ruangan')}>
@@ -67,7 +86,7 @@ const BarangFields = ({ form, setForm, edit = false }) => {
       <FormField label="Tanggal perolehan" required htmlFor="barang-tanggal_perolehan">
         <Input {...isi('tanggal_perolehan')} type="date" required max={toIsoDate()} />
       </FormField>
-      <FormField label="Nilai perolehan (Rp)" htmlFor="barang-nilai_perolehan">
+      <FormField label="Harga perolehan (Rp, opsional)" htmlFor="barang-nilai_perolehan">
         <Input {...isi('nilai_perolehan')} type="number" min="0" />
       </FormField>
       {!edit && (
@@ -83,6 +102,8 @@ const BarangFields = ({ form, setForm, edit = false }) => {
           </Select>
         </FormField>
       )}
+      <BerkasUpload label="Foto barang (opsional)" jenis="foto" {...berkas('foto')} />
+      <BerkasUpload label="Nota pembelian (opsional)" jenis="dokumen" {...berkas('nota_pembelian')} />
     </div>
   );
 };

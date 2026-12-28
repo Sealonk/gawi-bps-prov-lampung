@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { AlertTriangle, List } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { AlertTriangle, ClipboardList, List, QrCode } from 'lucide-react';
+import { infoKondisi, RUANGAN } from '../../../../constants/bmnDemo';
 import Button from '../../../../components/ui/Button';
 import { getBarangPerKelompok } from '../../../../services/bmn/barangService';
 import BmnTable from '../../shared/BmnTable';
@@ -10,18 +12,26 @@ import KelompokModal from './KelompokModal';
 const LABEL = { orang: 'Pemegang', ruangan: 'Ruangan' };
 
 /** Barang dikelompokkan per orang atau per ruangan. */
-const PerKelompokTable = ({ kelompok, tabel, onDetail }) => {
+const PerKelompokTable = ({ kelompok, tabel, onDetail, onQr }) => {
   const { data, isPending, error } = useBmnQuery(
     ['barang-kelompok', kelompok, tabel.params],
     () => getBarangPerKelompok(kelompok, tabel.params)
   );
+  const navigate = useNavigate();
   const [grup, setGrup] = useState(null);
 
   const columns = [
     { key: 'nama', label: LABEL[kelompok], render: (g) => <span className="font-medium">{g.nama}</span> },
     { key: 'total', label: 'Jumlah barang', render: (g) => g.total },
-    { key: 'baik', label: 'Baik', render: (g) => g.baik },
-    { key: 'rusak', label: 'Rusak', render: (g) => g.rusak },
+    {
+      key: 'kondisi',
+      label: 'Kondisi',
+      render: (g) => (
+        <div className="flex flex-wrap gap-1.5">
+          {g.per_kondisi.filter((k) => k.jumlah > 0).map((k) => <Badge key={k.kondisi} warna={infoKondisi(k.kondisi).warna}>{k.kondisi}: {k.jumlah}</Badge>)}
+        </div>
+      ),
+    },
     {
       key: 'sla',
       label: 'Keterangan',
@@ -30,7 +40,17 @@ const PerKelompokTable = ({ kelompok, tabel, onDetail }) => {
     {
       key: 'aksi',
       label: 'Aksi',
-      render: (g) => <Button intent="cancel" leftIcon={<List size={16} />} onClick={() => setGrup(g)}>Lihat Barang</Button>,
+      render: (g) => (
+        <div className="flex items-center gap-2">
+          <Button intent="cancel" className="whitespace-nowrap" leftIcon={<List size={16} />} onClick={() => setGrup(g)}>Lihat Barang</Button>
+          {g.ruangan_id && (
+            <>
+              <Button intent="view" className="whitespace-nowrap" leftIcon={<ClipboardList size={16} />} onClick={() => navigate(`/bmn/monitoring/dbr/${g.ruangan_id}`)}>Buka DBR</Button>
+              <Button intent="neutral" className="text-gray-600 dark:text-gray-300" title="Cetak QR Ruangan" aria-label={`Cetak QR ${g.nama}`} leftIcon={<QrCode size={18} />} onClick={() => onQr(RUANGAN.filter((r) => r.id === g.ruangan_id))} />
+            </>
+          )}
+        </div>
+      ),
     },
   ];
 

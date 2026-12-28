@@ -1,8 +1,21 @@
 import { JENIS, PEGAWAI_DEMO, POSISI, RUANGAN_DEMO } from '../../../constants/bmnDemo.js';
 import { mundurHariKerja } from '../../../pages/bmn/shared/utils/hariKerja.js';
 import { toIsoDate } from '../../../lib/dateUtils.js';
+import { REKANAN_AWAL } from './seedRekanan.js';
 
 const [RAKA, SINTA, BIMA, LARAS, DIMAS, NADIA, YOGA] = PEGAWAI_DEMO;
+
+const fotoContoh = (nama) => ({ nama, ukuran: 245760, tipe: 'image/jpeg', contoh: true });
+
+/** Satu baris riwayat rekanan; `selesai` null berarti masih dikerjakan. */
+const rekanan = (id, mulai, selesai = null, hasil = null, alasan = null) => ({
+  rekanan_id: id,
+  nama: REKANAN_AWAL.find((x) => x.id === id).nama,
+  mulai: mundurHariKerja(mulai).toISOString(),
+  selesai: selesai === null ? null : mundurHariKerja(selesai).toISOString(),
+  hasil,
+  alasan,
+});
 
 /** `langkah`: [posisi, hariKerjaLalu, oleh, catatan] */
 const buatPengajuan = (id, { jenis, pemohon, barang = [], langkah, ...lain }) => {
@@ -17,6 +30,7 @@ const buatPengajuan = (id, { jenis, pemohon, barang = [], langkah, ...lain }) =>
   const draf = akhir.posisi === POSISI.DRAFT;
   const tanggal = toIsoDate(new Date(awal.pada));
   const [tahun, bulan] = tanggal.split('-');
+  const perbaikan = jenis === JENIS.PEMELIHARAAN;
   return {
     id,
     nomor_pengajuan: `BMN/${tahun}/${bulan}/${String(id).padStart(4, '0')}`,
@@ -34,7 +48,18 @@ const buatPengajuan = (id, { jenis, pemohon, barang = [], langkah, ...lain }) =>
     diajukan_pada: draf ? null : awal.pada,
     selesai_pada: akhir.posisi === POSISI.SELESAI ? akhir.pada : null,
     rekomendasi_tim_ti: null,
+    rekomendasi_ti_oleh: lain.rekomendasi_tim_ti ? SINTA.nama : null,
+    rekomendasi_ti_nip: lain.rekomendasi_tim_ti ? SINTA.nip : null,
+    rekomendasi_ti_pada: lain.rekomendasi_tim_ti ? riwayat.find((x) => x.posisi === POSISI.ADMIN_BMN)?.pada : null,
+    foto_barang: perbaikan ? fotoContoh(`foto-barang-${barang[0]}.jpg`) : null,
+    foto_nup: perbaikan ? fotoContoh(`foto-nup-${barang[0]}.jpg`) : null,
+    kondisi_awal: perbaikan ? 'Baik' : null,
     rekanan_id: null,
+    riwayat_rekanan: [],
+    eksekutor: null,
+    hasil: null,
+    nota_perbaikan: null,
+    barang_didaftarkan_ids: [],
     catatan_admin: null,
     file_lampiran: null,
     bast_nomor: null,
@@ -49,13 +74,15 @@ const bast = (id) => `BAST-CONTOH/${String(id).padStart(3, '0')}`;
 export const buatPengajuanAwal = () => ({
   pengajuans: [
     buatPengajuan(1, {
-      jenis: JENIS.PEMELIHARAAN, pemohon: RAKA, barang: [1], status: 'disetujui', rekanan_id: 1,
+      jenis: JENIS.PEMELIHARAAN, pemohon: RAKA, barang: [1], status: 'disetujui', rekanan_id: 5, eksekutor: BIMA.nama,
+      riwayat_rekanan: [rekanan(1, 6, 3, 'Tidak sanggup', 'Panel layar tidak tersedia.'), rekanan(5, 3)],
       keperluan: 'Layar laptop berkedip dan sering mati sendiri.',
       rekomendasi_tim_ti: 'Panel layar perlu diganti. Data sudah dicadangkan, layak diperbaiki.',
       langkah: [
         [POSISI.ADMIN_TI, 9, RAKA, 'Pengajuan dikirim.'],
         [POSISI.ADMIN_BMN, 7, SINTA, 'Rekomendasi diisi dan diteruskan ke Admin BMN.'],
-        [POSISI.REKANAN, 6, BIMA, 'Diteruskan ke rekanan servis.'],
+        [POSISI.REKANAN, 6, BIMA, 'Diteruskan ke CV Servis Komputer Contoh.'],
+        [POSISI.REKANAN, 3, BIMA, 'Pindah ke PT Solusi Laptop Contoh. Alasan: Panel layar tidak tersedia.'],
       ],
     }),
     buatPengajuan(2, {
@@ -122,16 +149,65 @@ export const buatPengajuanAwal = () => ({
         [POSISI.SELESAI, 13, BIMA, 'Ditolak: belum masuk rencana kebutuhan tahun ini.'],
       ],
     }),
+    buatPengajuan(11, {
+      jenis: JENIS.PEMELIHARAAN, pemohon: DIMAS, barang: [22], status: 'disetujui', rekanan_id: 1, eksekutor: BIMA.nama,
+      keperluan: 'Printer tidak menarik kertas.', catatan_admin: 'Suku cadang inden, menunggu dana bulan depan.',
+      rekomendasi_tim_ti: 'Rol penarik kertas aus, perlu diganti rekanan.',
+      riwayat_rekanan: [rekanan(1, 14, 10, 'Belum bisa diperbaiki', 'Suku cadang inden, menunggu dana bulan depan.')],
+      langkah: [
+        [POSISI.ADMIN_TI, 17, DIMAS, 'Pengajuan dikirim.'],
+        [POSISI.ADMIN_BMN, 16, SINTA, 'Rekomendasi diisi Sinta Mahardika dan diteruskan ke Admin BMN.'],
+        [POSISI.REKANAN, 14, BIMA, 'Diteruskan ke CV Servis Komputer Contoh.'],
+        [POSISI.DITUNDA, 10, BIMA, 'Ditunda: Suku cadang inden, menunggu dana bulan depan.'],
+      ],
+    }),
+    buatPengajuan(12, {
+      jenis: JENIS.PEMELIHARAAN, pemohon: SINTA, barang: [23], status: 'disetujui', rekanan_id: 1, eksekutor: BIMA.nama, hasil: 'selesai',
+      keperluan: 'Monitor mati setelah menyala beberapa menit.',
+      rekomendasi_tim_ti: 'Kapasitor catu daya perlu diganti.',
+      riwayat_rekanan: [rekanan(1, 3, 1, 'Selesai')],
+      nota_perbaikan: { nama: 'nota-servis-monitor.pdf', ukuran: 153600, tipe: 'application/pdf', contoh: true },
+      langkah: [
+        [POSISI.ADMIN_TI, 5, SINTA, 'Pengajuan dikirim.'],
+        [POSISI.ADMIN_BMN, 4, SINTA, 'Rekomendasi diisi Sinta Mahardika dan diteruskan ke Admin BMN.'],
+        [POSISI.REKANAN, 3, BIMA, 'Diteruskan ke CV Servis Komputer Contoh.'],
+        [POSISI.SERAH_KEMBALI, 1, BIMA, 'Perbaikan selesai, menunggu penyerahan kembali.'],
+      ],
+    }),
+    buatPengajuan(13, {
+      jenis: JENIS.PEMELIHARAAN, pemohon: YOGA, barang: [24], status: 'selesai', rekanan_id: 5, eksekutor: BIMA.nama, hasil: 'selesai',
+      keperluan: 'Baterai cepat habis.',
+      rekomendasi_tim_ti: 'Baterai menurun, ganti baterai baru.',
+      riwayat_rekanan: [rekanan(5, 32, 29, 'Selesai')],
+      nota_perbaikan: { nama: 'nota-ganti-baterai.pdf', ukuran: 143360, tipe: 'application/pdf', contoh: true },
+      langkah: [
+        [POSISI.ADMIN_TI, 34, YOGA, 'Pengajuan dikirim.'],
+        [POSISI.ADMIN_BMN, 33, SINTA, 'Rekomendasi diisi Sinta Mahardika dan diteruskan ke Admin BMN.'],
+        [POSISI.REKANAN, 32, BIMA, 'Diteruskan ke PT Solusi Laptop Contoh.'],
+        [POSISI.SERAH_KEMBALI, 29, BIMA, 'Perbaikan selesai, menunggu penyerahan kembali.'],
+        [POSISI.SELESAI, 28, BIMA, 'Diserahkan kembali ke Yoga Pratama.'],
+      ],
+    }),
+    buatPengajuan(14, {
+      jenis: JENIS.PENGADAAN, pemohon: LARAS, jumlah: 3, status: 'selesai',
+      nama_barang: 'Kursi tunggu pelayanan', kategori: 'non_tik', merk_tipe: 'Kursi 3 dudukan, rangka besi',
+      keperluan: 'Kursi ruang tunggu pengunjung kurang.',
+      langkah: [
+        [POSISI.ADMIN_BMN, 9, LARAS, 'Usulan dikirim.'],
+        [POSISI.SELESAI, 6, BIMA, 'Usulan diterima untuk rencana pengadaan.'],
+      ],
+    }),
   ],
-  penghapusans: [
+  perpindahans: [
     {
-      id: 1, bmn_barang_id: 21, metode: 'Pemusnahan', alasan: 'Rangka patah dan tidak layak pakai.', status: 'selesai',
-      nomor_sk_penghapusan: 'SK-CONTOH/001', tanggal_penghapusan: toIsoDate(mundurHariKerja(22)),
-      dibuat_oleh: BIMA.nama, created_at: mundurHariKerja(25).toISOString(),
+      id: 1, barang_id: 18, asal: RUANGAN_DEMO[4], tujuan: RUANGAN_DEMO[2], catatan: 'Penataan ulang ruang kerja.', metode: 'manual',
+      pelapor_nama: RAKA.nama, pelapor_nip: RAKA.nip, dilaporkan_pada: mundurHariKerja(1).toISOString(),
+      status: 'menunggu', diputuskan_oleh: null, diputuskan_pada: null, alasan_tolak: null,
     },
   ],
   notifikasis: [
-    { id: 'bmn-demo-1', untuk: 'admin_bmn', title: 'Pengajuan melewati 5 hari kerja', message: 'Perbaikan AC Split Daikin masih di Admin BMN.', targetPath: '/bmn/tindak-lanjut/3', read: false },
+    { id: 'bmn-demo-0', untuk: 'admin_bmn', title: 'Perpindahan menunggu persetujuan', message: 'Raka Adiwinata: Kursi Chitose Yamato (NUP 101) ke Lantai 2 - Ruang Umum.', targetPath: '/bmn/monitoring?perpindahan=1', read: false },
+    { id: 'bmn-demo-1', untuk: 'admin_bmn', title: 'Pengajuan melewati 5 hari kerja', message: 'Perbaikan AC Daikin masih di Admin BMN.', targetPath: '/bmn/tindak-lanjut/3', read: false },
     { id: 'bmn-demo-2', untuk: 'admin_ti', title: 'Perbaikan TIK baru', message: 'Printer Epson L6270 menunggu rekomendasi Tim TI.', targetPath: '/bmn/tindak-lanjut/2', read: false },
     { id: 'bmn-demo-3', untuk: 'pegawai', title: 'Laptop Anda sedang diservis', message: 'Laptop Lenovo ThinkPad T14 masih di rekanan.', targetPath: '/bmn/pengajuan?detail=1', read: false },
   ],

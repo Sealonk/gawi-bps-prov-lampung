@@ -1,6 +1,6 @@
 import React from 'react';
 import Select from '../../../../components/ui/Select';
-import { KONDISI } from '../../../../constants/bmnDemo';
+import { KONDISI_KEMBALI } from '../../../../constants/bmnDemo';
 import { getPinjamanAktif } from '../../../../services/bmn/pengajuanService';
 import { formatTanggalIndo } from '../../../../lib/dateUtils';
 import { useBmnQuery } from '../../shared/hooks/useBmn';
@@ -50,7 +50,7 @@ const PengembalianSection = ({ form, ubah, errors }) => {
                 <div className="w-full sm:w-56">
                   <Select aria-label={`Kondisi ${b.nama_barang} saat kembali`} value={kondisi[b.id] ?? ''} onChange={(e) => ubah({ kondisi_kembali: { ...kondisi, [b.id]: e.target.value } })}>
                     <option value="">Pilih kondisi fisik</option>
-                    {KONDISI.map((k) => <option key={k}>{k}</option>)}
+                    {KONDISI_KEMBALI.map((k) => <option key={k}>{k}</option>)}
                   </Select>
                 </div>
               )}

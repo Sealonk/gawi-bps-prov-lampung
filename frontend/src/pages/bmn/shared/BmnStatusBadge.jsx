@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Lock } from 'lucide-react';
-import { LABEL_POSISI, LABEL_STATUS } from '../../../constants/bmnDemo';
+import { infoKondisi, LABEL_POSISI, LABEL_STATUS } from '../../../constants/bmnDemo';
 
 const WARNA = {
   hijau: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
@@ -18,10 +18,9 @@ export const Badge = ({ warna = 'abu', icon, children }) => (
   </span>
 );
 
-const WARNA_KONDISI = { Baik: 'hijau', 'Rusak Ringan': 'kuning', 'Rusak Berat': 'merah' };
-export const KondisiBadge = ({ kondisi }) => <Badge warna={WARNA_KONDISI[kondisi]}>{kondisi}</Badge>;
+export const KondisiBadge = ({ kondisi }) => <Badge warna={infoKondisi(kondisi)?.warna}>{kondisi}</Badge>;
 
-const WARNA_POSISI = { draft: 'abu', admin_ti: 'biru', admin_bmn: 'kuning', rekanan: 'ungu', dipinjam: 'biru', selesai: 'hijau' };
+const WARNA_POSISI = { draft: 'abu', admin_ti: 'biru', admin_bmn: 'kuning', rekanan: 'ungu', ditunda: 'abu', serah_kembali: 'kuning', dipinjam: 'biru', selesai: 'hijau' };
 
 /** Posisi pengajuan. Pengajuan yang ditolak diberi penanda agar tidak terbaca sebagai berhasil. */
 export const PosisiBadge = ({ posisi, status }) => (

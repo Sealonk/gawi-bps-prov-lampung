@@ -2,19 +2,18 @@ import React from 'react';
 import { ArrowLeft, CloudCheck, Send } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import Card from '../../../../components/ui/Card';
-import FileUpload from '../../../../components/ui/FileUpload';
 import { JENIS, LAYANAN } from '../../../../constants/bmnDemo';
-import { showAlert } from '../../../../lib/sweetalert';
+import BerkasUpload from '../../shared/BerkasUpload';
 import FormField, { TextArea } from '../../shared/FormField';
 import useFormulirPengajuan from '../hooks/useFormulirPengajuan';
 import LayananCards from './LayananCards';
 import PemohonSection from './PemohonSection';
 import BarangPicker from './BarangPicker';
+import FotoPerbaikanSection from './FotoPerbaikanSection';
 import PengembalianSection from './PengembalianSection';
 import PenyerahanSection from './PenyerahanSection';
 import UsulanSection from './UsulanSection';
 
-const MAKS_LAMPIRAN = 10 * 1024 * 1024;
 const LABEL_KEPERLUAN = {
   [JENIS.PEMELIHARAAN]: ['Keluhan / kerusakan', 'Misalnya: layar berkedip saat dinyalakan'],
   [JENIS.PENGEMBALIAN]: ['Catatan pengembalian', 'Misalnya: kegiatan sudah selesai'],
@@ -41,7 +40,8 @@ const BagianBarang = ({ form, ubah, errors, layanan }) => {
         jenis={layanan.key}
         banyak={layanan.banyak}
         ids={form.daftar_barang_ids}
-        onChange={(ids) => ubah({ daftar_barang_ids: ids })}
+        // Foto bukti milik barang sebelumnya tidak boleh terbawa ke barang lain
+        onChange={(ids) => ubah({ daftar_barang_ids: ids, foto_barang: null, foto_nup: null })}
         error={errors.daftar_barang_ids}
       />
     </div>
@@ -52,14 +52,6 @@ const FormulirPengajuan = ({ onTerkirim, onKembali }) => {
   const { form, ubah, pilihLayanan, nomor, errors, statusDraft, memuat, kirim, proses } = useFormulirPengajuan({ onTerkirim });
   const layanan = LAYANAN.find((l) => l.key === form.jenis_pengajuan);
   const [labelKeperluan, contohKeperluan] = LABEL_KEPERLUAN[form.jenis_pengajuan] ?? ['Keperluan', 'Misalnya: rapat koordinasi'];
-
-  const handleLampiran = (file) => {
-    if (file && (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > MAKS_LAMPIRAN)) {
-      showAlert.warning('Lampiran harus PDF, JPG, atau PNG dengan ukuran maksimal 10 MB.');
-      return;
-    }
-    ubah({ file_lampiran: file?.name ?? null, ukuran_lampiran: file?.size ?? null });
-  };
 
   if (memuat) return <Card className="py-14 text-center text-sm text-gray-500">Memuat draft...</Card>;
 
@@ -82,13 +74,8 @@ const FormulirPengajuan = ({ onTerkirim, onKembali }) => {
               <FormField label={labelKeperluan} required htmlFor="keperluan" error={errors.keperluan}>
                 <TextArea id="keperluan" value={form.keperluan} onChange={(e) => ubah({ keperluan: e.target.value })} placeholder={contohKeperluan} />
               </FormField>
-              <FileUpload
-                label="Lampiran (opsional)"
-                accept=".pdf,.jpg,.jpeg,.png"
-                helperText="PDF, JPG, atau PNG, maksimal 10 MB. Pada demo hanya nama file yang dicatat."
-                value={form.file_lampiran ? { name: form.file_lampiran, size: form.ukuran_lampiran ?? 0 } : null}
-                onChange={handleLampiran}
-              />
+              {layanan.key === JENIS.PEMELIHARAAN && <FotoPerbaikanSection form={form} ubah={ubah} errors={errors} />}
+              <BerkasUpload label="Lampiran (opsional)" jenis="dokumen" value={form.file_lampiran} onChange={(file_lampiran) => ubah({ file_lampiran })} />
             </div>
           </Bagian>
         </>

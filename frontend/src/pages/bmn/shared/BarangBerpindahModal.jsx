@@ -3,18 +3,16 @@ import { ArrowLeftRight, X } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
 import Button from '../../../components/ui/Button';
 import Select from '../../../components/ui/Select';
-import { RUANGAN_DEMO } from '../../../constants/bmnDemo';
+import { PERAN, RUANGAN_DEMO } from '../../../constants/bmnDemo';
 import { laporkanPerpindahan } from '../../../services/bmn/perpindahanService';
 import FormField, { Info, TextArea } from './FormField';
-import { useBmnAksi } from './hooks/useBmn';
+import { useBmnAksi, useBmnPeran } from './hooks/useBmn';
 
-/**
- * Laporan perpindahan permanen. Lokasi langsung berubah dan Admin BMN mendapat notifikasi.
- * TODO(konfirmasi tim BMN): apakah perlu persetujuan Admin BMN sebelum lokasi berubah.
- */
+/** Laporan perpindahan permanen. Lokasi berubah setelah disetujui, atau langsung bila dicatat Admin BMN. */
 const BarangBerpindahModal = ({ barang, metode = 'manual', onClose, onSelesai }) => {
   const [tujuan, setTujuan] = useState('');
   const [catatan, setCatatan] = useState('');
+  const olehAdmin = useBmnPeran().peran === PERAN.ADMIN_BMN;
   const [setuju, setSetuju] = useState(false);
   const { jalankan, proses, errors } = useBmnAksi(
     () => laporkanPerpindahan(barang.id, { lokasi_ruangan: tujuan, catatan, metode }),
@@ -53,13 +51,13 @@ const BarangBerpindahModal = ({ barang, metode = 'manual', onClose, onSelesai })
         </label>
 
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Lokasi langsung diperbarui dan Admin BMN diberi tahu. Pemegang tidak berubah.
+          {olehAdmin ? 'Lokasi langsung diperbarui.' : 'Lokasi berubah setelah disetujui Admin BMN.'} Pemegang tidak berubah.
         </p>
 
         <div className="flex justify-end gap-2">
           <Button type="button" intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Batal</Button>
           <Button type="submit" intent="submit" leftIcon={<ArrowLeftRight size={16} />} disabled={proses || !tujuan || !setuju}>
-            Laporkan Perpindahan
+            {olehAdmin ? 'Pindahkan Barang' : 'Laporkan Perpindahan'}
           </Button>
         </div>
       </form>

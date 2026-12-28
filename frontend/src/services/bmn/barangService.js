@@ -1,30 +1,33 @@
-import { STATUS_PENGGUNAAN, JENIS, PERAN } from '../../constants/bmnDemo.js';
+import { STATUS_PENGGUNAAN, JENIS, KONDISI, PERAN, POSISI, RUANGAN, TIPE_BARANG, labelRuangan } from '../../constants/bmnDemo.js';
 import { cocokkanBarang } from '../../pages/bmn/shared/utils/parseBmnQr.js';
 import { hitungSla } from '../../pages/bmn/shared/utils/hariKerja.js';
 import { getData, ubahData } from './bmnDemoStore.js';
 import { BmnError, cocokTeks, idBerikut, jalankan, paginate } from './bmnResponse.js';
-import { alasanDitolak, cariAtauGagal, tambahRiwayat, tiketAktif, wajibPeran } from './bmnHelper.js';
+import { alasanDitolak, cariAtauGagal, gantiKondisiAdmin, perpindahanMenunggu, skDraftBarang, tambahRiwayat, tiketAktif, wajibPeran } from './bmnHelper.js';
 
 const AKSI = [...Object.values(JENIS), 'perpindahan', 'penghapusan'];
 
-const lengkapiBarang = (data, barang) => {
+export const lengkapiBarang = (data, barang) => {
   const tiket = tiketAktif(data, barang.id);
   return {
     ...barang,
     tiket_aktif: tiket
       ? { id: tiket.id, nomor_pengajuan: tiket.nomor_pengajuan, posisi: tiket.posisi, sla: hitungSla(tiket) }
       : null,
+    perpindahan_menunggu: perpindahanMenunggu(data, barang.id) ?? null,
+    sk_draft: skDraftBarang(data, barang.id)?.nomor_sk ?? null,
     larangan: Object.fromEntries(AKSI.map((aksi) => [aksi, alasanDitolak(data, barang, aksi)])),
   };
 };
 
-const saring = (data, { search, kategori, kondisi } = {}) =>
+const saring = (data, { search, kategori, kondisi, tipe } = {}) =>
   data.barangs
     .filter(
       (b) =>
         (!kategori || b.kategori === kategori) &&
+        (!tipe || b.jenis_bmn === tipe) &&
         (!kondisi || b.kondisi === kondisi) &&
-        cocokTeks(search, b.nama_barang, b.kode_barang, b.nup, `${b.kode_barang}.${b.nup}`, b.nama_pengguna, b.lokasi_ruangan)
+        cocokTeks(search, b.nama_barang, b.nama_lain, b.jenis_bmn, b.merk, b.kode_barang, b.nup, `${b.kode_barang}.${b.nup}`, b.nama_pengguna, b.lokasi_ruangan)
     )
     .map((b) => lengkapiBarang(data, b));
 
@@ -38,8 +41,7 @@ const kelompokkan = (barangs, ambilKunci) => {
     nama,
     barangs: isi,
     total: isi.length,
-    baik: isi.filter((b) => b.kondisi === 'Baik').length,
-    rusak: isi.filter((b) => b.kondisi !== 'Baik').length,
+    per_kondisi: KONDISI.map(({ value }) => ({ kondisi: value, jumlah: isi.filter((b) => b.kondisi === value).length })),
     lewat_sla: isi.some((b) => b.tiket_aktif?.sla.lewat),
   }));
 };
@@ -54,24 +56,29 @@ export const getBarangPerKelompok = (kelompok, params = {}) =>
     const hasil = kelompok === 'orang'
       ? kelompokkan(aktif, (b) => b.nama_pengguna ?? 'Belum Ditetapkan')
       : kelompokkan(aktif, (b) => b.lokasi_ruangan ?? 'Lokasi belum diisi');
-    return paginate(hasil.sort((a, b) => a.nama.localeCompare(b.nama, 'id')), params);
+    const lengkap = hasil.map((g) => ({ ...g, ruangan_id: RUANGAN.find((r) => labelRuangan(r) === g.nama)?.id ?? null }));
+    return paginate(lengkap.sort((a, b) => a.nama.localeCompare(b.nama, 'id')), params);
   });
 
 export const getBarangSummary = () =>
   jalankan(() => {
     const data = getData();
     const aktif = data.barangs.filter((b) => !b.terkunci);
-    const hitung = (kondisi) => aktif.filter((b) => b.kondisi === kondisi).length;
     return {
       total_barang: aktif.length,
       total_tik: aktif.filter((b) => b.kategori === 'tik').length,
       total_non_tik: aktif.filter((b) => b.kategori === 'non_tik').length,
-      kondisi_baik: hitung('Baik'),
-      kondisi_rusak_ringan: hitung('Rusak Ringan'),
-      kondisi_rusak_berat: hitung('Rusak Berat'),
+      per_kondisi: Object.fromEntries(KONDISI.map(({ value }) => [value, aktif.filter((b) => b.kondisi === value).length])),
       total_dihapuskan: data.barangs.length - aktif.length,
       lewat_sla: data.pengajuans.filter((p) => hitungSla(p).lewat).length,
     };
+  });
+
+/** Pilihan filter tipe: daftar baku ditambah tipe lain yang masuk lewat import. */
+export const getTipeBarang = () =>
+  jalankan(() => {
+    const lain = [...new Set(getData().barangs.map((b) => b.jenis_bmn))].filter((t) => !TIPE_BARANG.includes(t));
+    return [...TIPE_BARANG, ...lain.sort()];
   });
 
 export const getBarang = (id) =>
@@ -107,14 +114,20 @@ const buatToken = (dipakai) => {
   return token;
 };
 
-const FIELD_UBAH = ['kategori', 'jenis_bmn', 'nama_barang', 'merk', 'tipe', 'kondisi', 'tanggal_perolehan', 'nilai_perolehan', 'lokasi_ruangan', 'software'];
+/** Usulan pengadaan yang sudah diterima dan barangnya belum didaftarkan. */
+export const bisaDidaftarkan = (p) =>
+  p.jenis_pengajuan === JENIS.PENGADAAN && p.posisi === POSISI.SELESAI && p.status === 'selesai' && !p.barang_didaftarkan_ids?.length;
 
-/** Menambah banyak barang sekaligus. Dipakai tambah satuan, bulk, dan import. */
-const tambahBarangs = (daftar, metode) =>
+const FIELD_UBAH = ['kategori', 'jenis_bmn', 'nama_barang', 'merk', 'tipe', 'tanggal_perolehan', 'nilai_perolehan', 'lokasi_ruangan', 'software', 'spesifikasi', 'nama_lain', 'foto', 'nota_pembelian'];
+
+/** Menambah banyak barang sekaligus. Dipakai tambah satuan, bulk, import, dan usulan pengadaan. */
+const tambahBarangs = (daftar, metode, pengajuanId) =>
   ubahData((data) => {
+    const usulan = pengajuanId ? cariAtauGagal(data.pengajuans, pengajuanId, 'Usulan') : null;
+    if (usulan && !bisaDidaftarkan(usulan)) throw new BmnError('Barang dari usulan ini sudah didaftarkan atau usulannya belum diterima.');
     const terpakai = new Set(data.barangs.map((b) => `${b.kode_barang}.${b.nup}`));
     const token = new Set(data.barangs.map((b) => b.qr_token));
-    return daftar.map((isi) => {
+    const baru = daftar.map((isi) => {
       const kunci = `${isi.kode_barang}.${isi.nup}`;
       if (terpakai.has(kunci)) {
         throw new BmnError(`Kode ${isi.kode_barang} NUP ${isi.nup} sudah terdaftar.`, { nup: ['NUP sudah terdaftar.'] });
@@ -125,6 +138,11 @@ const tambahBarangs = (daftar, metode) =>
         kondisi: 'Baik',
         catatan: null,
         software: [],
+        spesifikasi: '',
+        nama_lain: '',
+        foto: null,
+        nota_pembelian: null,
+        usulan_penghapusan: null,
         lokasi_ruangan: null,
         nama_pengguna: null,
         pegawai_nip_baru: null,
@@ -141,17 +159,19 @@ const tambahBarangs = (daftar, metode) =>
         kondisi_sesudah: barang.kondisi,
         pemegang_sesudah_nama: barang.nama_pengguna,
         metode_pencatatan: metode,
-        catatan: 'Barang didaftarkan ke data master.',
+        catatan: usulan ? `Barang didaftarkan dari usulan ${usulan.nomor_pengajuan}.` : 'Barang didaftarkan ke data master.',
       });
       data.barangs.push(barang);
       return barang;
     });
+    if (usulan) usulan.barang_didaftarkan_ids = baru.map((b) => b.id);
+    return baru;
   });
 
-export const createBarangs = (daftar, metode = 'manual') =>
+export const createBarangs = (daftar, metode = 'manual', pengajuanId = null) =>
   jalankan(() => {
     wajibPeran(PERAN.ADMIN_BMN);
-    return tambahBarangs(daftar, metode);
+    return tambahBarangs(daftar, metode, pengajuanId);
   }, `${daftar.length} barang berhasil ditambahkan.`);
 
 export const updateBarang = (id, isi) =>
@@ -160,15 +180,10 @@ export const updateBarang = (id, isi) =>
     return ubahData((data) => {
       const barang = cariAtauGagal(data.barangs, id, 'Barang');
       if (barang.terkunci) throw new BmnError('Barang sudah dihapuskan dan terkunci.');
-      const kondisiLama = barang.kondisi;
       FIELD_UBAH.filter((f) => f in isi).forEach((f) => { barang[f] = isi[f]; });
-      tambahRiwayat(barang, {
-        jenis_aktivitas: 'kondisi_berkala',
-        kondisi_sebelum: kondisiLama,
-        kondisi_sesudah: barang.kondisi,
-        metode_pencatatan: 'manual',
-        catatan: 'Data master barang diperbarui.',
-      });
+      const riwayat = { metode_pencatatan: 'manual', catatan: 'Data master barang diperbarui.' };
+      if (isi.kondisi && isi.kondisi !== barang.kondisi) gantiKondisiAdmin(data, barang, isi.kondisi, riwayat);
+      else tambahRiwayat(barang, { jenis_aktivitas: 'data_master', ...riwayat });
       return barang;
     });
   }, 'Data barang berhasil diperbarui.');

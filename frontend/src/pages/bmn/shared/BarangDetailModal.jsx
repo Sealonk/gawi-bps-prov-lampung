@@ -7,25 +7,37 @@ import { getBarang } from '../../../services/bmn/barangService';
 import { LABEL_POSISI } from '../../../constants/bmnDemo';
 import { formatCurrencyID, formatTanggalIndo } from '../../../lib/dateUtils';
 import { KondisiBadge, SlaBadge, TerkunciBadge } from './BmnStatusBadge';
+import BerkasLink from './BerkasLink';
+import FotoBarang from './FotoBarang';
 import { Info } from './FormField';
 import RiwayatTimeline from './RiwayatTimeline';
 import SoftwarePanel from './SoftwarePanel';
 import { useBmnQuery } from './hooks/useBmn';
 
 const Ringkasan = ({ barang: b }) => (
-  <dl className="grid grid-cols-2 md:grid-cols-3 gap-4">
-    <Info label="Kode barang">{b.kode_barang}</Info>
-    <Info label="NUP">{b.nup}</Info>
-    <Info label="Kategori">{b.kategori === 'tik' ? 'TIK' : 'Non-TIK'}</Info>
-    <Info label="Merk / tipe">{b.merk} {b.tipe}</Info>
-    <Info label="Pemegang">{b.nama_pengguna ?? 'Belum Ditetapkan'}</Info>
-    <Info label="Lokasi">{b.lokasi_ruangan}</Info>
-    <Info label="Status pemakaian">{b.status_penggunaan}</Info>
-    <Info label="Tanggal perolehan">{formatTanggalIndo(b.tanggal_perolehan)}</Info>
-    <Info label="Nilai perolehan">{formatCurrencyID(b.nilai_perolehan, true)}</Info>
-    <Info label="Kode QR">{b.qr_token}</Info>
-    {b.nomor_sk_penghapusan && <Info label="SK penghapusan">{b.nomor_sk_penghapusan}</Info>}
-  </dl>
+  <div className="flex flex-col gap-5 sm:flex-row">
+    <FotoBarang berkas={b.foto} tipe={b.jenis_bmn} alt={`Foto ${b.nama_barang}`} className="size-40" />
+    <dl className="grid flex-1 grid-cols-2 md:grid-cols-3 gap-4">
+      <Info label="Kode barang">{b.kode_barang}</Info>
+      <Info label="NUP">{b.nup}</Info>
+      <Info label="Tipe / jenis">{b.jenis_bmn} ({b.kategori === 'tik' ? 'TIK' : 'Non-TIK'})</Info>
+      <Info label="Merk">{b.merk}</Info>
+      <Info label="Model / seri">{b.tipe}</Info>
+      <Info label="Nama lain">{b.nama_lain}</Info>
+      <Info label="Spesifikasi">{b.spesifikasi}</Info>
+      <Info label="Pemegang">{b.nama_pengguna ?? 'Belum Ditetapkan'}</Info>
+      <Info label="Lokasi">{b.lokasi_ruangan}</Info>
+      <Info label="Status pemakaian">{b.status_penggunaan}</Info>
+      <Info label="Tanggal perolehan">{formatTanggalIndo(b.tanggal_perolehan)}</Info>
+      <Info label="Harga perolehan">{b.nilai_perolehan ? formatCurrencyID(b.nilai_perolehan, true) : 'Belum diisi'}</Info>
+      <Info label="Nota pembelian">{b.nota_pembelian && <BerkasLink berkas={b.nota_pembelian} />}</Info>
+      {b.nomor_sk_penghapusan && <Info label="SK penghapusan">{b.nomor_sk_penghapusan}</Info>}
+    </dl>
+  </div>
+);
+
+const Pemberitahuan = ({ children }) => (
+  <p className="rounded-xl px-4 py-3 mb-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">{children}</p>
 );
 
 const TiketAktif = ({ tiket }) => (
@@ -63,6 +75,10 @@ const BarangDetailModal = ({ barangId, tabAwal = 'ringkasan', onClose, onPindah 
             )}
           </div>
           {barang.tiket_aktif && <TiketAktif tiket={barang.tiket_aktif} />}
+          {barang.perpindahan_menunggu && (
+            <Pemberitahuan>Perpindahan ke <strong>{barang.perpindahan_menunggu.tujuan}</strong> menunggu persetujuan Admin BMN.</Pemberitahuan>
+          )}
+          {barang.usulan_penghapusan && !barang.terkunci && <Pemberitahuan>Barang sudah diusulkan untuk dihapuskan.</Pemberitahuan>}
           <SummaryPillTabs items={tabs} activeKey={tab} onChange={setTab} />
           {tab === 'ringkasan' && <Ringkasan barang={barang} />}
           {tab === 'histori' && <RiwayatTimeline riwayats={barang.riwayats} />}

@@ -16,12 +16,14 @@ const FIELDS = [
 ];
 
 // TODO(konfirmasi tim BMN #4): tambah pilihan jenis rekanan bila vendor pengadaan ikut dicatat.
-const RekananFormModal = ({ rekanan, onClose }) => {
+const RekananFormModal = ({ rekanan, onClose, onTersimpan }) => {
   const [form, setForm] = useState(() => ({
     ...Object.fromEntries(FIELDS.map((f) => [f.key, rekanan.nama ? rekanan[f.key] ?? '' : ''])),
     aktif: rekanan.aktif ?? true,
   }));
-  const { jalankan, proses, errors } = useBmnAksi((data) => simpanRekanan(rekanan.id, data), { onSuccess: onClose });
+  const { jalankan, proses, errors } = useBmnAksi((data) => simpanRekanan(rekanan.id, data), {
+    onSuccess: (tersimpan) => { onTersimpan?.(tersimpan); onClose(); },
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();

@@ -30,7 +30,7 @@ export const hapusRekanan = (id) =>
   jalankan(() => {
     wajibPeran(PERAN.ADMIN_BMN);
     return ubahData((data) => {
-      if (data.pengajuans.some((p) => p.rekanan_id === id)) {
+      if (data.pengajuans.some((p) => p.riwayat_rekanan?.some((r) => r.rekanan_id === id))) {
         throw new BmnError('Rekanan pernah menangani perbaikan, jadi tidak dapat dihapus. Nonaktifkan saja.');
       }
       data.rekanans = data.rekanans.filter((r) => r.id !== id);

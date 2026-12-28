@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Eye, FileSpreadsheet, Layers, Pencil, QrCode } from 'lucide-react';
+import { Download, Eye, FileSpreadsheet, Layers, Pencil, QrCode, RefreshCw, X } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import TableToolbar from '../../../../components/ui/TableToolbar';
 import { getBarangs } from '../../../../services/bmn/barangService';
@@ -7,6 +7,7 @@ import { showAlert } from '../../../../lib/sweetalert';
 import BmnTable from '../../shared/BmnTable';
 import BarangFilter from '../../shared/BarangFilter';
 import BarangDetailModal from '../../shared/BarangDetailModal';
+import NamaBarangSel from '../../shared/NamaBarangSel';
 import { KondisiBadge, TerkunciBadge } from '../../shared/BmnStatusBadge';
 import { useBmnQuery, useTabel } from '../../shared/hooks/useBmn';
 import { unduhTemplate } from '../utils/importBarang';
@@ -25,10 +26,16 @@ const MasterBarangTab = () => {
   const togglePilih = (barang) =>
     setTerpilih((lama) => (lama.some((b) => b.id === barang.id) ? lama.filter((b) => b.id !== barang.id) : [...lama, barang]));
 
+  const handleLabel = () => {
+    if (terpilih.length === 0) showAlert.info('Centang barang yang labelnya ingin dicetak.');
+    else setModal({ jenis: 'qr', barangs: terpilih });
+  };
+
   const handleTemplate = async () => {
     try {
       await unduhTemplate();
-    } catch {
+    } catch (err) {
+      console.error('Template barang gagal dibuat:', err);
       showAlert.error('Template gagal dibuat. Silakan coba lagi.');
     }
   };
@@ -51,14 +58,13 @@ const MasterBarangTab = () => {
     {
       key: 'barang',
       label: 'Barang',
-      render: (b) => (
-        <div className="min-w-48">
-          <p className="font-medium text-gray-900 dark:text-white">{b.nama_barang}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{b.kode_barang}, NUP {b.nup}</p>
-        </div>
-      ),
+      render: (b) => <NamaBarangSel barang={b} />,
     },
-    { key: 'kategori', label: 'Kategori', render: (b) => (b.kategori === 'tik' ? 'TIK' : 'Non-TIK') },
+    {
+      key: 'tipe',
+      label: 'Tipe / Jenis',
+      render: (b) => <>{b.jenis_bmn}<span className="block text-xs text-gray-500 dark:text-gray-400">{b.kategori === 'tik' ? 'TIK' : 'Non-TIK'}</span></>,
+    },
     { key: 'kondisi', label: 'Kondisi', render: (b) => (b.terkunci ? <TerkunciBadge /> : <KondisiBadge kondisi={b.kondisi} />) },
     {
       key: 'pemegang',
@@ -73,7 +79,6 @@ const MasterBarangTab = () => {
         <div className="flex items-center gap-3">
           <Button intent="view" className="text-action-view" title="Lihat detail" aria-label="Lihat detail" leftIcon={<Eye size={18} />} onClick={() => setModal({ jenis: 'detail', barang: b })} />
           <Button intent="edit" className="text-action-edit" title="Ubah" aria-label="Ubah" leftIcon={<Pencil size={18} />} disabled={b.terkunci} onClick={() => setModal({ jenis: 'form', barang: b })} />
-          <Button intent="neutral" className="text-gray-600 dark:text-gray-300" title="Label QR" aria-label="Label QR" leftIcon={<QrCode size={18} />} disabled={b.terkunci} onClick={() => setModal({ jenis: 'qr', barangs: [b] })} />
         </div>
       ),
     },
@@ -84,22 +89,24 @@ const MasterBarangTab = () => {
       <TableToolbar
         search={tabel.search}
         onSearchChange={tabel.setSearch}
-        searchPlaceholder="Cari nama, kode, atau NUP"
+        searchPlaceholder="Cari nama, alias, atau NUP"
         extraFilters={<BarangFilter filter={tabel.filter} onChange={tabel.setFilter} />}
         onAdd={() => setModal({ jenis: 'form' })}
         addButtonLabel="Tambah Barang"
         actionDropdownItems={[
           { key: 'bulk', label: 'Tambah Unit Bulk', icon: <Layers size={16} />, onClick: () => setModal({ jenis: 'bulk' }) },
           { key: 'import', label: 'Import Excel', icon: <FileSpreadsheet size={16} />, onClick: () => setModal({ jenis: 'import' }) },
+          { key: 'kondisi', label: 'Update Kondisi', icon: <RefreshCw size={16} />, onClick: () => setModal({ jenis: 'import', mode: 'kondisi' }) },
           { key: 'template', label: 'Unduh Template Excel', icon: <Download size={16} />, onClick: handleTemplate },
+          { key: 'label', label: 'Label QR Cadangan', icon: <QrCode size={16} />, onClick: handleLabel },
         ]}
       />
 
       {terpilih.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
           <span>{terpilih.length} barang dipilih</span>
-          <Button intent="submit" leftIcon={<QrCode size={16} />} onClick={() => setModal({ jenis: 'qr', barangs: terpilih })}>Cetak Label QR</Button>
-          <Button intent="cancel" onClick={() => setTerpilih([])}>Batalkan pilihan</Button>
+          <Button intent="submit" leftIcon={<QrCode size={16} />} onClick={handleLabel}>Label QR Cadangan</Button>
+          <Button intent="cancel" leftIcon={<X size={16} />} onClick={() => setTerpilih([])}>Batalkan pilihan</Button>
         </div>
       )}
 
@@ -108,7 +115,7 @@ const MasterBarangTab = () => {
       {modal?.jenis === 'detail' && <BarangDetailModal barangId={modal.barang.id} onClose={tutup} />}
       {modal?.jenis === 'form' && <BarangFormModal barang={modal.barang} onClose={tutup} />}
       {modal?.jenis === 'bulk' && <UnitBulkModal onClose={tutup} />}
-      {modal?.jenis === 'import' && <ImportExcelModal onClose={tutup} onTemplate={handleTemplate} />}
+      {modal?.jenis === 'import' && <ImportExcelModal modeAwal={modal.mode} onClose={tutup} onTemplate={handleTemplate} />}
       {modal?.jenis === 'qr' && <QrLabelModal barangs={modal.barangs} onClose={tutup} />}
     </>
   );

@@ -10,7 +10,7 @@ import BarangFields, { FORM_AWAL, keDataBarang } from './BarangFields';
 import SoftwareEditor from './SoftwareEditor';
 
 const isiAwal = (barang) =>
-  barang ? Object.fromEntries(Object.keys(FORM_AWAL).map((k) => [k, barang[k] ?? ''])) : FORM_AWAL;
+  barang ? Object.fromEntries(Object.keys(FORM_AWAL).map((k) => [k, barang[k] ?? FORM_AWAL[k]])) : FORM_AWAL;
 
 /** Tambah satu barang atau ubah data master barang. */
 const BarangFormModal = ({ barang, onClose }) => {

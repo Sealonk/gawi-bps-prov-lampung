@@ -1,8 +1,9 @@
-import { JENIS, JENIS_BERBAST, PERAN, POSISI, STATUS_PENGGUNAAN } from '../../constants/bmnDemo.js';
+import { JENIS, JENIS_BERBAST, KONDISI_BARANG, KONDISI_KEMBALI, POSISI, STATUS_PENGGUNAAN } from '../../constants/bmnDemo.js';
 import { toIsoDate } from '../../lib/dateUtils.js';
-import { getData, getProfil, ubahData } from './bmnDemoStore.js';
+import { getData, getProfil } from './bmnDemoStore.js';
 import { BmnError, cocokTeks, jalankan, paginate } from './bmnResponse.js';
-import { cariAtauGagal, kirimNotifikasi, lengkapiPengajuan, tambahRiwayat, wajibPeran } from './bmnHelper.js';
+import { lengkapiPengajuan, tambahRiwayat, ubahKondisi } from './bmnHelper.js';
+import { aksiTiket, DI_ADMIN_BMN, pindahPosisi, wajibIsi } from './tiketHelper.js';
 
 export const getTindakLanjuts = ({ search, posisi, jenis, hanyaLewat, ...params } = {}) =>
   jalankan(() => {
@@ -23,73 +24,7 @@ export const getTindakLanjuts = ({ search, posisi, jenis, hanyaLewat, ...params 
     return { ...paginate(hasil, params), jumlah };
   });
 
-const pindahPosisi = (tiket, posisi, catatan) => {
-  const sekarang = new Date().toISOString();
-  tiket.posisi = posisi;
-  tiket.riwayat_posisi.push({ posisi, pada: sekarang, oleh: getProfil().nama, catatan });
-  if (posisi === POSISI.SELESAI) {
-    tiket.selesai_pada = sekarang;
-    if (tiket.status !== 'ditolak') tiket.status = 'selesai';
-  }
-};
-
-/** Kerangka semua aksi: cek peran, cek posisi, ubah data, lalu beri tahu pemohon bila selesai. */
-const aksi = (id, { peran, posisi, message }, kerja) =>
-  jalankan(() => {
-    wajibPeran(peran);
-    return ubahData((data) => {
-      const tiket = cariAtauGagal(data.pengajuans, id, 'Pengajuan');
-      if (!posisi.includes(tiket.posisi)) throw new BmnError('Posisi pengajuan sudah berubah. Muat ulang halaman.');
-      const barangs = tiket.daftar_barang_ids.map((b) => cariAtauGagal(data.barangs, b, 'Barang'));
-      kerja({ data, tiket, barangs });
-      const lengkap = lengkapiPengajuan(data, tiket);
-      if (tiket.posisi === POSISI.SELESAI && tiket.pemohon_nip_baru !== getProfil().nip) {
-        const hasil = tiket.status === 'ditolak' ? 'ditolak' : 'selesai';
-        kirimNotifikasi(data, PERAN.PEGAWAI, `Pengajuan ${hasil}`, `${lengkap.nama_barang} (${tiket.nomor_pengajuan}).`, `/bmn/pengajuan?detail=${tiket.id}`);
-        // Notifikasi pegawai hanya untuk pemohon yang disimulasikan
-        data.notifikasis[0].nip = tiket.pemohon_nip_baru;
-      }
-      return lengkap;
-    });
-  }, message);
-
-const DI_ADMIN_TI = { peran: PERAN.ADMIN_TI, posisi: [POSISI.ADMIN_TI] };
-const DI_ADMIN_BMN = { peran: PERAN.ADMIN_BMN, posisi: [POSISI.ADMIN_BMN] };
-const PERBAIKAN = { peran: PERAN.ADMIN_BMN, posisi: [POSISI.ADMIN_BMN, POSISI.REKANAN] };
-
-const wajibPerbaikan = (tiket) => {
-  if (tiket.jenis_pengajuan !== JENIS.PEMELIHARAAN) throw new BmnError('Aksi ini hanya untuk perbaikan.');
-};
-
-export const isiRekomendasiTi = (id, rekomendasi) =>
-  aksi(id, { ...DI_ADMIN_TI, message: 'Rekomendasi tersimpan dan diteruskan ke Admin BMN.' }, ({ data, tiket, barangs }) => {
-    if (!rekomendasi?.trim()) throw new BmnError('Rekomendasi Tim TI wajib diisi.');
-    tiket.rekomendasi_tim_ti = rekomendasi.trim();
-    pindahPosisi(tiket, POSISI.ADMIN_BMN, 'Rekomendasi diisi dan diteruskan ke Admin BMN.');
-    kirimNotifikasi(data, PERAN.ADMIN_BMN, 'Rekomendasi Tim TI tersedia', `${barangs[0].nama_barang} (${tiket.nomor_pengajuan}).`, `/bmn/tindak-lanjut/${tiket.id}`);
-  });
-
-export const teruskanKeRekanan = (id, { rekanan_id: rekananId, catatan }) =>
-  aksi(id, { ...DI_ADMIN_BMN, message: 'Pengajuan diteruskan ke rekanan.' }, ({ data, tiket, barangs: [barang] }) => {
-    wajibPerbaikan(tiket);
-    const rekanan = cariAtauGagal(data.rekanans, rekananId, 'Rekanan');
-    tiket.rekanan_id = rekanan.id;
-    tiket.status = 'disetujui';
-    barang.status_penggunaan = STATUS_PENGGUNAAN.PEMELIHARAAN;
-    pindahPosisi(tiket, POSISI.REKANAN, catatan?.trim() || `Diteruskan ke ${rekanan.nama}.`);
-    tambahRiwayat(barang, { jenis_aktivitas: 'pemeliharaan', kondisi_sesudah: barang.kondisi, catatan: `Diperbaiki ${rekanan.nama} (${tiket.nomor_pengajuan}).` });
-  });
-
-const statusSetelahServis = (barang) =>
-  barang.nama_pengguna ? STATUS_PENGGUNAAN.DIGUNAKAN : STATUS_PENGGUNAAN.TERSEDIA;
-
 const penanganan = {
-  [JENIS.PEMELIHARAAN]: ({ tiket, barangs: [barang], catatan }) => {
-    tambahRiwayat(barang, { jenis_aktivitas: 'pemeliharaan', kondisi_sebelum: barang.kondisi, kondisi_sesudah: 'Baik', catatan: `Perbaikan selesai (${tiket.nomor_pengajuan}).` });
-    barang.kondisi = 'Baik';
-    barang.status_penggunaan = statusSetelahServis(barang);
-    pindahPosisi(tiket, POSISI.SELESAI, catatan || 'Perbaikan selesai, barang kembali baik.');
-  },
   [JENIS.PEMINJAMAN]: ({ tiket, barangs, catatan }) => {
     barangs.forEach((barang) => {
       barang.status_penggunaan = `Sedang Dipinjam (${tiket.pemohon_nama})`;
@@ -103,8 +38,9 @@ const penanganan = {
   [JENIS.PENGEMBALIAN]: ({ data, tiket, barangs, catatan }) => {
     barangs.forEach((barang) => {
       const kondisi = tiket.kondisi_kembali?.[barang.id] ?? barang.kondisi;
-      tambahRiwayat(barang, { jenis_aktivitas: 'pengembalian', kondisi_sebelum: barang.kondisi, kondisi_sesudah: kondisi, pemegang_sebelum_nama: barang.nama_pengguna, catatan: `Dikembalikan (${tiket.nomor_pengajuan}).` });
-      Object.assign(barang, { kondisi, status_penggunaan: STATUS_PENGGUNAAN.TERSEDIA, nama_pengguna: null, pegawai_nip_baru: null });
+      if (!KONDISI_KEMBALI.includes(kondisi)) throw new BmnError('Kondisi pengembalian tidak valid.');
+      ubahKondisi(barang, kondisi, { jenis_aktivitas: 'pengembalian', pemegang_sebelum_nama: barang.nama_pengguna, catatan: `Dikembalikan (${tiket.nomor_pengajuan}).` });
+      Object.assign(barang, { status_penggunaan: STATUS_PENGGUNAAN.TERSEDIA, nama_pengguna: null, pegawai_nip_baru: null });
 
       const pinjaman = data.pengajuans.find((p) => p.posisi === POSISI.DIPINJAM && p.daftar_barang_ids.includes(barang.id));
       if (!pinjaman) return;
@@ -136,9 +72,10 @@ const penanganan = {
   },
 };
 
-/** Menyetujui atau menyelesaikan pengajuan sesuai jenis layanannya. */
+/** Menyetujui pengajuan selain perbaikan. Alur perbaikan ada di `perbaikanService.js`. */
 export const setujuiPengajuan = (id, catatan) =>
-  aksi(id, { ...PERBAIKAN, message: 'Pengajuan berhasil diproses.' }, ({ data, tiket, barangs }) => {
+  aksiTiket(id, { ...DI_ADMIN_BMN, message: 'Pengajuan berhasil diproses.' }, ({ data, tiket, barangs }) => {
+    if (!penanganan[tiket.jenis_pengajuan]) throw new BmnError('Perbaikan diproses lewat langkah perbaikan.');
     tiket.disetujui_oleh = getProfil().nama;
     tiket.disetujui_pada = new Date().toISOString();
     if (JENIS_BERBAST.includes(tiket.jenis_pengajuan)) {
@@ -148,24 +85,15 @@ export const setujuiPengajuan = (id, catatan) =>
     penanganan[tiket.jenis_pengajuan]({ data, tiket, barangs, catatan: catatan?.trim() });
   });
 
-/** Barang menjadi Rusak Berat. Penghapusan TIDAK otomatis; diproses di menu tersendiri. */
-export const tandaiTidakBisaDiperbaiki = (id, alasan) =>
-  aksi(id, { ...PERBAIKAN, message: 'Kondisi barang diubah menjadi Rusak Berat.' }, ({ tiket, barangs: [barang] }) => {
-    wajibPerbaikan(tiket);
-    if (!alasan?.trim()) throw new BmnError('Alasan wajib diisi.');
-    tambahRiwayat(barang, { jenis_aktivitas: 'pemeliharaan', kondisi_sebelum: barang.kondisi, kondisi_sesudah: 'Rusak Berat', catatan: `Tidak bisa diperbaiki: ${alasan.trim()}` });
-    barang.kondisi = 'Rusak Berat';
-    barang.status_penggunaan = statusSetelahServis(barang);
-    tiket.hasil = 'tidak_bisa_diperbaiki';
-    tiket.catatan_admin = alasan.trim();
-    pindahPosisi(tiket, POSISI.SELESAI, `Tidak bisa diperbaiki: ${alasan.trim()}`);
-  });
-
 // TODO(konfirmasi tim BMN #3): apakah status Ditolak diperlukan di semua alur.
 export const tolakPengajuan = (id, alasan) =>
-  aksi(id, { ...DI_ADMIN_BMN, message: 'Pengajuan ditolak.' }, ({ tiket }) => {
-    if (!alasan?.trim()) throw new BmnError('Alasan penolakan wajib diisi.');
+  aksiTiket(id, { ...DI_ADMIN_BMN, message: 'Pengajuan ditolak.' }, ({ tiket, barangs }) => {
+    const teks = wajibIsi(alasan, 'Alasan penolakan wajib diisi.');
     tiket.status = 'ditolak';
-    tiket.catatan_admin = alasan.trim();
-    pindahPosisi(tiket, POSISI.SELESAI, `Ditolak: ${alasan.trim()}`);
+    tiket.catatan_admin = teks;
+    // Kondisi yang berubah otomatis saat perbaikan diajukan dikembalikan ke semula
+    if (tiket.jenis_pengajuan === JENIS.PEMELIHARAAN && tiket.kondisi_awal === KONDISI_BARANG.BAIK && barangs[0].kondisi === KONDISI_BARANG.KENDALA) {
+      ubahKondisi(barangs[0], KONDISI_BARANG.BAIK, { catatan: `Pengajuan perbaikan ditolak (${tiket.nomor_pengajuan}).` });
+    }
+    pindahPosisi(tiket, POSISI.SELESAI, `Ditolak: ${teks}`);
   });

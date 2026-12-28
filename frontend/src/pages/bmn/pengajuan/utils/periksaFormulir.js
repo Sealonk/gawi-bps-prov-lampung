@@ -17,6 +17,10 @@ export const periksaFormulir = (form) => {
 
   if (form.daftar_barang_ids.length === 0) errors.daftar_barang_ids = 'Pilih minimal satu barang.';
   if (!layanan.banyak && form.daftar_barang_ids.length > 1) errors.daftar_barang_ids = 'Perbaikan hanya untuk satu barang per formulir.';
+  if (layanan.key === JENIS.PEMELIHARAAN) {
+    if (!form.foto_barang) errors.foto_barang = 'Foto barang / kerusakan wajib diunggah.';
+    if (!form.foto_nup) errors.foto_nup = 'Foto stiker NUP wajib diunggah.';
+  }
   if (layanan.key === JENIS.PENGEMBALIAN && form.daftar_barang_ids.some((id) => !form.kondisi_kembali?.[id])) {
     errors.kondisi_kembali = 'Isi kondisi fisik setiap barang yang dikembalikan.';
   }

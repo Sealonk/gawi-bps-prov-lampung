@@ -44,27 +44,64 @@ export const PEGAWAI_DEMO = [
   { nama: 'Yoga Pratama', nip: '900000000000000007' },
 ];
 
-export const RUANGAN_DEMO = [
-  'Lantai 1 - Ruang Pelayanan',
-  'Lantai 1 - Gudang BMN',
-  'Lantai 2 - Ruang Umum',
-  'Lantai 2 - Ruang Rapat',
-  'Lantai 2 - Ruang Distribusi',
-  'Lantai 3 - Ruang IPDS',
-  'Lantai 3 - Ruang Produksi',
-  'Lantai 3 - Aula',
+/** Ruangan contoh. `id` dipakai pada QR pintu, jadi tidak boleh berubah setelah stiker dicetak. */
+export const RUANGAN = [
+  { id: 'L1-01', lantai: 1, nama: 'Ruang Pelayanan', penanggung_jawab: 'Laras Kusumawardani' },
+  { id: 'L1-02', lantai: 1, nama: 'Gudang BMN', penanggung_jawab: 'Bima Prasetya' },
+  { id: 'L2-01', lantai: 2, nama: 'Ruang Umum', penanggung_jawab: 'Bima Prasetya' },
+  { id: 'L2-02', lantai: 2, nama: 'Ruang Rapat', penanggung_jawab: 'Yoga Pratama' },
+  { id: 'L2-03', lantai: 2, nama: 'Ruang Distribusi', penanggung_jawab: 'Dimas Anggoro' },
+  { id: 'L3-01', lantai: 3, nama: 'Ruang IPDS', penanggung_jawab: 'Sinta Mahardika' },
+  { id: 'L3-02', lantai: 3, nama: 'Ruang Produksi', penanggung_jawab: 'Nadia Puspita' },
+  { id: 'L3-03', lantai: 3, nama: 'Aula', penanggung_jawab: 'Yoga Pratama' },
 ];
+/** Nama lokasi seperti yang tersimpan pada `lokasi_ruangan`. */
+export const labelRuangan = (r) => `Lantai ${r.lantai} - ${r.nama}`;
+export const RUANGAN_DEMO = RUANGAN.map(labelRuangan);
+export const GUDANG_BMN = labelRuangan(RUANGAN[1]);
 
 export const KATEGORI = [
   { value: 'tik', label: 'TIK' },
   { value: 'non_tik', label: 'Non-TIK' },
 ];
-export const KONDISI = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+
+/** Pilihan Tipe / Jenis Barang (field `jenis_bmn`), terpisah dari kategori TIK / Non-TIK. */
+export const TIPE_BARANG = [
+  'Laptop', 'PC Unit', 'Monitor', 'Printer', 'Scanner', 'Proyektor', 'Kamera', 'Tablet',
+  'AC', 'Kursi', 'Meja', 'Lemari', 'Mobil Dinas', 'Motor Dinas', 'Lainnya',
+];
+
+export const KONDISI_BARANG = {
+  BAIK: 'Baik',
+  KENDALA: 'Baik - Ada Kendala',
+  TIDAK_BISA: 'Baik - Tidak Bisa Digunakan',
+  RUSAK_RINGAN: 'Rusak Ringan',
+  RUSAK_BERAT: 'Rusak Berat',
+};
+
+/**
+ * Lima status kondisi. `sakti` adalah padanan yang tercatat di SAKTI/SPIP: dua status
+ * "Baik - ..." tetap Baik secara administratif.
+ *
+ * TODO(konfirmasi Pak Darma #6): penamaan final kelima status.
+ */
+export const KONDISI = [
+  { value: KONDISI_BARANG.BAIK, sakti: 'Baik', warna: 'hijau', bisaDipinjam: true },
+  { value: KONDISI_BARANG.KENDALA, sakti: 'Baik', warna: 'biru', bisaDipinjam: true },
+  { value: KONDISI_BARANG.TIDAK_BISA, sakti: 'Baik', warna: 'ungu', bisaDipinjam: false },
+  { value: KONDISI_BARANG.RUSAK_RINGAN, sakti: 'Rusak Ringan', warna: 'kuning', bisaDipinjam: false },
+  { value: KONDISI_BARANG.RUSAK_BERAT, sakti: 'Rusak Berat', warna: 'merah', bisaDipinjam: false },
+];
+export const NILAI_KONDISI = KONDISI.map((k) => k.value);
+export const infoKondisi = (kondisi) => KONDISI.find((k) => k.value === kondisi);
+/** Kondisi yang boleh dilaporkan pegawai saat pengembalian. Rusak Ringan/Berat hanya lewat Admin BMN. */
+export const KONDISI_KEMBALI = KONDISI.filter((k) => k.sakti === 'Baik').map((k) => k.value);
 
 export const STATUS_PENGGUNAAN = {
   TERSEDIA: 'Tersedia / Siap Pakai',
   DIGUNAKAN: 'Digunakan Sendiri untuk Operasional',
   PEMELIHARAAN: 'Dalam Proses Pemeliharaan / Perbaikan',
+  DISIMPAN: 'Disimpan di Gudang BMN',
   DIHAPUSKAN: 'Dihapuskan / Dimusnahkan',
 };
 
@@ -73,6 +110,8 @@ export const POSISI = {
   ADMIN_TI: 'admin_ti',
   ADMIN_BMN: 'admin_bmn',
   REKANAN: 'rekanan',
+  DITUNDA: 'ditunda',
+  SERAH_KEMBALI: 'serah_kembali',
   DIPINJAM: 'dipinjam',
   SELESAI: 'selesai',
 };
@@ -81,8 +120,20 @@ export const LABEL_POSISI = {
   admin_ti: 'Masih di Admin TI',
   admin_bmn: 'Masih di Admin BMN',
   rekanan: 'Masih di Rekanan',
+  ditunda: 'Ditunda',
+  serah_kembali: 'Kembali ke Admin BMN',
   dipinjam: 'Dipinjam',
   selesai: 'Selesai',
+};
+
+/** Posisi yang tidak menambah hitungan hari kerja. TODO(konfirmasi tim BMN #10): SLA berhenti selama Ditunda. */
+export const POSISI_TANPA_SLA = [POSISI.DRAFT, POSISI.DIPINJAM, POSISI.DITUNDA];
+
+/** Hasil akhir perbaikan pada rekap dan detail. */
+export const LABEL_HASIL = {
+  selesai: 'Selesai diperbaiki',
+  tidak_bisa_diperbaiki: 'Tidak bisa diperbaiki (Rusak Berat)',
+  ditutup_belum_bisa: 'Ditutup, belum bisa diperbaiki',
 };
 
 export const LABEL_STATUS = {

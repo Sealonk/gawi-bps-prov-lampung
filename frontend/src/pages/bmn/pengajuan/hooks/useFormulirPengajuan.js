@@ -9,7 +9,7 @@ import { periksaFormulir } from '../utils/periksaFormulir';
 
 const JEDA_SIMPAN_MS = 800;
 
-const BARANG_KOSONG = { daftar_barang_ids: [], kondisi_kembali: {}, nama_barang: '', merk_tipe: '', kategori: 'tik', jumlah: 1 };
+const BARANG_KOSONG = { daftar_barang_ids: [], kondisi_kembali: {}, nama_barang: '', merk_tipe: '', kategori: 'tik', jumlah: 1, foto_barang: null, foto_nup: null };
 
 const formAwal = (profil, params) => {
   const jenis = LAYANAN.some((l) => l.key === params.get('jenis')) ? params.get('jenis') : '';
@@ -26,7 +26,6 @@ const formAwal = (profil, params) => {
     target_pemegang_nip: '',
     target_lokasi: '',
     file_lampiran: null,
-    ukuran_lampiran: null,
   };
 };
 
