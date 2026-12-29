@@ -6,7 +6,7 @@ import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
 import SummaryPillTabs from '../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../components/ui/TableToolbar';
-import { JENIS, LABEL_JENIS, LABEL_POSISI, POSISI, SLA_HARI_KERJA } from '../../constants/bmnDemo';
+import { JENIS, LABEL_JENIS, LABEL_POSISI, POSISI, SLA_HARI_KERJA } from '../../constants/bmn';
 import { getTindakLanjuts } from '../../services/bmn/tindakLanjutService';
 import BmnPage from './shared/BmnPage';
 import BmnTable from './shared/BmnTable';

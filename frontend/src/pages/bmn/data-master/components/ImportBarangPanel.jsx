@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download, Upload, Wand2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, Upload, X, XCircle } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import FileUpload from '../../../../components/ui/FileUpload';
 import SummaryPillTabs from '../../../../components/ui/SummaryPillTabs';
-import { createBarangs, kodeNupTerdaftar } from '../../../../services/bmn/barangService';
-import { useBmnAksi } from '../../shared/hooks/useBmn';
+import { pesanGalat } from '../../../../services/bmn/bmnApi';
+import { cekNupTerdaftar, createBarangs } from '../../../../services/bmn/barangService';
+import PilihSatker from '../../shared/PilihSatker';
+import { useBmnAksi, useBmnPeran } from '../../shared/hooks/useBmn';
 import { bacaFileExcel, periksaFileExcel, pesanGagalBaca } from '../../shared/utils/excel';
-import { BARIS_CONTOH, BARIS_CONTOH_SALAH, KOLOM, pisahkanBaris, WAJIB } from '../utils/importBarang';
+import { KOLOM, kunciBaris, pisahkanBaris, WAJIB } from '../utils/importBarang';
 
 const PratinjauBaris = ({ rows, gagal }) => (
   <div className="max-h-72 overflow-auto rounded-xl border border-gray-200 dark:border-gray-700">
@@ -37,19 +39,29 @@ const keDataSimpan = (baris) => Object.fromEntries(KOLOM.map((k) => [k, baris[k]
 
 /** Mendaftarkan barang baru dari Excel. Hanya baris terbaca yang disimpan. */
 const ImportBarangPanel = ({ onClose, onTemplate }) => {
+  const { profil } = useBmnPeran();
+  const [satker, setSatker] = useState(profil.satker);
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const [hasil, setHasil] = useState(null);
   const [tab, setTab] = useState('terbaca');
   const { jalankan, proses } = useBmnAksi(
-    () => createBarangs(hasil.terbaca.map(keDataSimpan), 'import'),
+    () => createBarangs(hasil.terbaca.map(keDataSimpan), { metode: 'import', satker }),
     { onSuccess: onClose }
   );
 
-  const tampilkan = (baris) => {
-    const pisah = pisahkanBaris(baris, kodeNupTerdaftar());
+  const tampilkan = async (baris) => {
+    const pisah = pisahkanBaris(baris, await cekNupTerdaftar(kunciBaris(baris), satker));
     setHasil(pisah);
     setTab(pisah.terbaca.length > 0 ? 'terbaca' : 'tidak');
+  };
+
+  // NUP yang sudah terdaftar berbeda per satker, jadi file harus diperiksa ulang
+  const gantiSatker = (kode) => {
+    setSatker(kode);
+    setFile(null);
+    setHasil(null);
+    setError('');
   };
 
   const handleFile = async (terpilih) => {
@@ -63,18 +75,18 @@ const ImportBarangPanel = ({ onClose, onTemplate }) => {
       return;
     }
     try {
-      tampilkan(await bacaFileExcel(terpilih, KOLOM, WAJIB));
+      await tampilkan(await bacaFileExcel(terpilih, KOLOM, WAJIB));
     } catch (err) {
-      setError(pesanGagalBaca(err));
+      setError(err.response ? pesanGalat(err) : pesanGagalBaca(err));
     }
   };
 
   return (
     <div className="space-y-5">
+      <PilihSatker value={satker} onChange={gantiSatker} />
       <FileUpload label="File Excel" accept=".xlsx" value={file} onChange={handleFile} error={error} helperText="Format .xlsx, maksimal 5 MB" />
       <div className="flex flex-wrap gap-2">
         <Button intent="cancel" leftIcon={<Download size={16} />} onClick={onTemplate}>Unduh Template</Button>
-        <Button intent="cancel" leftIcon={<Wand2 size={16} />} onClick={() => { setFile(null); setError(''); tampilkan([...BARIS_CONTOH, ...BARIS_CONTOH_SALAH]); }}>Pakai Contoh Data</Button>
       </div>
 
       {hasil && (

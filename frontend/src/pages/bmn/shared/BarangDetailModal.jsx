@@ -3,7 +3,7 @@ import { ArrowLeftRight, Cpu, History, Images, Info as InfoIcon, X } from 'lucid
 import Modal from '../../../components/ui/Modal';
 import Button from '../../../components/ui/Button';
 import { getBarang } from '../../../services/bmn/barangService';
-import { LABEL_POSISI } from '../../../constants/bmnDemo';
+import { LABEL_POSISI } from '../../../constants/bmn';
 import { formatCurrencyID, formatTanggalIndo } from '../../../lib/dateUtils';
 import { KondisiBadge, SlaBadge, TerkunciBadge } from './BmnStatusBadge';
 import BerkasLink from './BerkasLink';

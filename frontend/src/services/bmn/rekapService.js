@@ -1,9 +1,6 @@
-import { JENIS, LABEL_HASIL, LABEL_POSISI, PERAN, POSISI } from '../../constants/bmnDemo.js';
-import { toIsoDate } from '../../lib/dateUtils.js';
-import { tanggalJam, tanggalSetempat } from '../../pages/bmn/shared/utils/waktu.js';
-import { getData } from './bmnDemoStore.js';
-import { jalankan } from './bmnResponse.js';
-import { lengkapiPengajuan, wajibPeran } from './bmnHelper.js';
+import { LABEL_HASIL, LABEL_POSISI, POSISI } from '../../constants/bmn';
+import { tanggalJam, tanggalSetempat } from '../../pages/bmn/shared/utils/waktu';
+import { ambil } from './bmnApi';
 
 const tanggal = (iso) => (iso ? tanggalSetempat(iso) : '-');
 
@@ -13,14 +10,15 @@ const hasilAkhir = (p) => {
   return LABEL_HASIL[p.hasil] ?? 'Selesai';
 };
 
-const riwayatRekanan = (p) =>
-  p.riwayat_rekanan
-    .map((r, i) => `${i + 1}. ${r.nama} (${tanggal(r.mulai)} - ${r.selesai ? tanggal(r.selesai) : 'sekarang'})${r.hasil ? `: ${r.hasil}` : ''}${r.alasan ? `, ${r.alasan}` : ''}`)
-    .join('\n') || '-';
+const teksRekanan = (r, i) => {
+  const masa = `${tanggal(r.mulai)} - ${r.selesai ? tanggal(r.selesai) : 'sekarang'}`;
+  return `${i + 1}. ${r.nama} (${masa})${r.hasil ? `: ${r.hasil}` : ''}${r.alasan ? `, ${r.alasan}` : ''}`;
+};
 
 const statusFoto = (p) => {
-  const ada = [p.foto_barang && 'foto barang', p.foto_nup && 'foto NUP'].filter(Boolean);
-  return ada.length === 2 ? 'Lengkap (barang dan NUP)' : ada.length === 1 ? `Hanya ${ada[0]}` : 'Tidak ada';
+  const ada = [p.ada_foto_barang && 'foto barang', p.ada_foto_nup && 'foto NUP'].filter(Boolean);
+  if (ada.length === 2) return 'Lengkap (barang dan NUP)';
+  return ada.length === 1 ? `Hanya ${ada[0]}` : 'Tidak ada';
 };
 
 /** Kolom rekap, dipakai bersama oleh pratinjau, Excel, dan cetak. */
@@ -44,28 +42,19 @@ const keBaris = (p) => ({
   nomor: p.nomor_pengajuan,
   tanggal: tanggal(p.diajukan_pada),
   pengaju: p.pemohon_nama,
-  barang: `${p.nama_barang}\n${p.barang?.kode_barang}.${p.barang?.nup}`,
+  barang: p.barang ? `${p.nama_barang}\n${p.barang.kode_barang}.${p.barang.nup}` : p.nama_barang,
   keluhan: p.keperluan,
   foto: statusFoto(p),
   rekomendasi: p.rekomendasi_tim_ti ?? (p.kategori === 'tik' ? 'Belum diisi' : 'Tidak perlu (Non-TIK)'),
   penulis_rekomendasi: p.rekomendasi_ti_oleh ? `${p.rekomendasi_ti_oleh}, ${tanggalJam(p.rekomendasi_ti_pada)}` : '-',
-  rekanan: riwayatRekanan(p),
+  rekanan: p.riwayat_rekanan.map(teksRekanan).join('\n') || '-',
   eksekutor: p.eksekutor ?? '-',
   hasil: hasilAkhir(p),
-  nota: p.nota_perbaikan?.nama ?? 'Tidak ada',
+  nota: p.nama_nota ?? 'Tidak ada',
 });
 
 /** Rekap pemeliharaan menurut tanggal pengajuan, untuk kebutuhan SPIP. */
-export const getRekapPemeliharaan = ({ dari, sampai } = {}) =>
-  jalankan(() => {
-    wajibPeran(PERAN.ADMIN_TI, PERAN.ADMIN_BMN);
-    const data = getData();
-    return data.pengajuans
-      .filter((p) => {
-        if (p.jenis_pengajuan !== JENIS.PEMELIHARAAN || !p.diajukan_pada) return false;
-        const hari = toIsoDate(new Date(p.diajukan_pada));
-        return (!dari || hari >= dari) && (!sampai || hari <= sampai);
-      })
-      .sort((a, b) => a.diajukan_pada.localeCompare(b.diajukan_pada))
-      .map((p) => keBaris(lengkapiPengajuan(data, p)));
-  });
+export const getRekapPemeliharaan = async ({ dari, sampai } = {}) => {
+  const res = await ambil('/tindak-lanjut/rekap-pemeliharaan', { dari: dari || undefined, sampai: sampai || undefined });
+  return { ...res, data: res.data.map(keBaris) };
+};

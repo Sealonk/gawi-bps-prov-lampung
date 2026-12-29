@@ -1,15 +1,18 @@
 import React from 'react';
 import { Info } from 'lucide-react';
-import Select from '../../../../components/ui/Select';
-import { PEGAWAI_DEMO, RUANGAN_DEMO } from '../../../../constants/bmnDemo';
+import { getBarangByIds } from '../../../../services/bmn/barangService';
 import FormField from '../../shared/FormField';
+import PilihPegawai from '../../shared/PilihPegawai';
+import PilihRuangan from '../../shared/PilihRuangan';
+import { useBmnPeran, useBmnQuery } from '../../shared/hooks/useBmn';
 
 // TODO(konfirmasi tim BMN #2): nama final layanan "Penyerahan" atau "Pindah Kepemilikan".
 const PenyerahanSection = ({ form, ubah, errors }) => {
-  const handlePemegang = (e) => {
-    const pegawai = PEGAWAI_DEMO.find((p) => p.nip === e.target.value);
-    ubah({ target_pemegang_nip: pegawai?.nip ?? '', target_pemegang_nama: pegawai?.nama ?? '' });
-  };
+  const { profil } = useBmnPeran();
+  const ids = form.daftar_barang_ids;
+  const { data: barangs } = useBmnQuery(['barang-ids', ids], () => getBarangByIds(ids), { enabled: ids.length > 0 });
+  // Ruangan tujuan harus berada di satker barang yang diserahkan
+  const satker = barangs?.find((b) => ids.includes(b.id))?.satuan_kerja_kode ?? profil.satker;
 
   return (
     <div className="space-y-4">
@@ -19,16 +22,20 @@ const PenyerahanSection = ({ form, ubah, errors }) => {
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Pemegang baru" required htmlFor="target-pemegang" error={errors.target_pemegang_nip} hint="Bila hanya pindah lokasi, pilih pemegang yang sekarang.">
-          <Select id="target-pemegang" value={form.target_pemegang_nip} onChange={handlePemegang}>
-            <option value="">Pilih pegawai</option>
-            {PEGAWAI_DEMO.map((p) => <option key={p.nip} value={p.nip}>{p.nama}</option>)}
-          </Select>
+          <PilihPegawai
+            value={form.target_pemegang_nip}
+            nama={form.target_pemegang_nama}
+            onChange={(nip, nama) => ubah({ target_pemegang_nip: nip, target_pemegang_nama: nama })}
+          />
         </FormField>
-        <FormField label="Lokasi baru" htmlFor="target-lokasi">
-          <Select id="target-lokasi" value={form.target_lokasi} onChange={(e) => ubah({ target_lokasi: e.target.value })}>
-            <option value="">Lokasi tidak berubah</option>
-            {RUANGAN_DEMO.map((r) => <option key={r}>{r}</option>)}
-          </Select>
+        <FormField label="Lokasi baru" htmlFor="target-lokasi" error={errors.target_ruangan_id}>
+          <PilihRuangan
+            id="target-lokasi"
+            value={form.target_ruangan_id}
+            onChange={(target_ruangan_id) => ubah({ target_ruangan_id })}
+            satker={satker}
+            teksKosong="Lokasi tidak berubah"
+          />
         </FormField>
       </div>
     </div>

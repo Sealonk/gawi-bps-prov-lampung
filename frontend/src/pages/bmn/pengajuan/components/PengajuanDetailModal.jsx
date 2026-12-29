@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FileText, X } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
 import Button from '../../../../components/ui/Button';
+import { pesanGalat } from '../../../../services/bmn/bmnApi';
 import { getPengajuan } from '../../../../services/bmn/pengajuanService';
 import BastPreviewModal, { punyaBast } from '../../shared/BastPreviewModal';
 import { PengajuanInfo } from '../../shared/PengajuanRingkas';
@@ -16,7 +17,7 @@ const PengajuanDetailModal = ({ id, onClose }) => {
 
   return (
     <Modal isOpen onClose={onClose} title="Detail Pengajuan BMN">
-      {!p && <p className="py-10 text-center text-sm text-gray-500">{error ? 'Pengajuan tidak ditemukan.' : 'Memuat data...'}</p>}
+      {!p && <p className="py-10 text-center text-sm text-gray-500">{error ? pesanGalat(error, 'Pengajuan gagal dimuat. Silakan coba lagi.') : 'Memuat data...'}</p>}
       {p && (
         <div className="space-y-6">
           <PengajuanInfo pengajuan={p} />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Input from '../../../components/ui/Input';
-import { LABEL_AKTIVITAS } from '../../../constants/bmnDemo';
+import { LABEL_AKTIVITAS } from '../../../constants/bmn';
 import { formatTanggalIndo } from '../../../lib/dateUtils';
 import FormField from './FormField';
 import LampiranRiwayat from './LampiranRiwayat';

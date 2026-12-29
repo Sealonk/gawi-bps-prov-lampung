@@ -3,6 +3,23 @@
 Semua perubahan signifikan pada GAWI Apps akan dicatat di sini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Unreleased]
+
+### Added
+- **(FE & BE)** Modul **BMN** terhubung penuh ke API: data master (barang, ruangan, rekanan), monitoring, pengajuan, tindak lanjut dan perbaikan, perpindahan, penghapusan dan SK kolektif, DBR beserta snapshot, BAST PDF, rekap pemeliharaan, notifikasi, dan pencarian cepat.
+- **(FE & BE)** Halaman **Master Ruangan** dan DBR publik lewat QR pintu tanpa login (token acak per ruangan, tanpa nama pemegang).
+- **(BE)** Role `bmn-superadmin`, `bmn-admin`, dan `bmn-operator-ti`, serta 7 migrasi `2026_12_29_10000x`.
+
+### Changed
+- **(FE & BE)** Pengelolaan BMN hanya untuk role `bmn-*` dan `*superadmin`. Admin modul lain menjadi pengguna biasa di modul BMN.
+- **(BE)** Test berjalan di database `db_gawi_test`, bukan `db_gawi`. Test berhenti bila nama database tidak memuat `_test`.
+
+### Removed
+- **(FE)** Mode demo BMN beserta data contoh, simulasi scan, dan variabel `VITE_BMN_*`.
+- **(BE)** Endpoint BMN lama `approve`, `reject`, `complete`, `qr/labels`, serta import dan template Excel di server (kini diproses di browser).
+
+---
+
 ## [1.16.1] - 2026-12-15
 
 ### Added

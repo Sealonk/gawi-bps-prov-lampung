@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Bmn\BmnReferensi;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,19 +16,14 @@ class BmnBarang extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'tanggal_perolehan'   => 'date',
-        'tanggal_psp'         => 'date',
-        'bast_tanggal'        => 'date',
+        'tanggal_perolehan' => 'date',
+        'tanggal_psp' => 'date',
+        'bast_tanggal' => 'date',
         'tanggal_penghapusan' => 'date',
-        'nilai_perolehan'     => 'float',
-    ];
-
-    protected $appends = [
-        'nama_satker',
-        'nama_pemegang',
-        'bast_url',
-        'foto_url',
-        'qr_scan_url',
+        'usulan_penghapusan_pada' => 'datetime',
+        'nilai_perolehan' => 'float',
+        'software' => 'array',
+        'terkunci' => 'boolean',
     ];
 
     /**
@@ -48,7 +44,7 @@ class BmnBarang extends Model
     public static function generateUniqueQrToken(): string
     {
         do {
-            $token = 'BMN-' . strtoupper(Str::random(10));
+            $token = 'BMN-'.strtoupper(Str::random(10));
         } while (self::withTrashed()->where('qr_token', $token)->exists());
 
         return $token;
@@ -59,11 +55,13 @@ class BmnBarang extends Model
      */
     public function scopeAktif(Builder $query): Builder
     {
-        return $query->whereNull('tanggal_penghapusan')
-            ->where(function (Builder $q) {
-                $q->whereNull('status_penggunaan')
-                  ->orWhere('status_penggunaan', 'not like', '%Dihapuskan%');
-            });
+        return $query->where('terkunci', false);
+    }
+
+    /** Relasi yang dibutuhkan untuk menampilkan barang beserta larangan aksinya tanpa N+1. */
+    public function scopeDenganKonteks(Builder $query): Builder
+    {
+        return $query->with(['foto', 'nota', 'tiketAktif.logs', 'perpindahanMenunggu', 'skDraft']);
     }
 
     public function satuanKerja()
@@ -76,9 +74,45 @@ class BmnBarang extends Model
         return $this->belongsTo(Pegawai::class, 'pegawai_nip_baru', 'nip_baru');
     }
 
+    public function ruangan()
+    {
+        return $this->belongsTo(BmnRuangan::class, 'ruangan_id');
+    }
+
+    public function foto()
+    {
+        return $this->belongsTo(BmnBerkas::class, 'foto_berkas_id');
+    }
+
+    public function nota()
+    {
+        return $this->belongsTo(BmnBerkas::class, 'nota_berkas_id');
+    }
+
     public function pengajuans()
     {
-        return $this->hasMany(BmnPengajuan::class, 'bmn_barang_id');
+        return $this->belongsToMany(BmnPengajuan::class, 'bmn_pengajuan_barangs')
+            ->withPivot(['kondisi_kembali', 'dikembalikan_pada']);
+    }
+
+    /** Tiket yang sedang berjalan untuk barang ini, termasuk peminjaman yang belum dikembalikan. */
+    public function tiketAktif()
+    {
+        return $this->pengajuans()
+            ->wherePivotNull('dikembalikan_pada')
+            ->whereNotIn('bmn_pengajuans.posisi', BmnReferensi::POSISI_TIDAK_AKTIF)
+            ->orderBy('bmn_pengajuans.id');
+    }
+
+    public function perpindahanMenunggu()
+    {
+        return $this->hasOne(BmnPerpindahan::class, 'bmn_barang_id')->where('status', BmnPerpindahan::MENUNGGU);
+    }
+
+    public function skDraft()
+    {
+        return $this->belongsToMany(BmnSkPenghapusan::class, 'bmn_sk_penghapusan_barangs', 'bmn_barang_id', 'sk_penghapusan_id')
+            ->where('bmn_sk_penghapusans.status', BmnSkPenghapusan::DRAF);
     }
 
     public function riwayats()
@@ -88,24 +122,10 @@ class BmnBarang extends Model
             ->orderByDesc('id');
     }
 
-    public function getNamaSatkerAttribute(): string
+    /** Sebutan singkat pada pesan kesalahan. */
+    public function getSebutanAttribute(): string
     {
-        return $this->satuanKerja->nama ?? ($this->satuan_kerja_kode ?: '-');
-    }
-
-    public function getNamaPemegangAttribute(): ?string
-    {
-        return $this->nama_pengguna ?: ($this->pegawai->nama_lengkap ?? $this->pegawai->nama ?? null);
-    }
-
-    public function getBastUrlAttribute(): ?string
-    {
-        return $this->resolveStorageUrl($this->bast_file);
-    }
-
-    public function getFotoUrlAttribute(): ?string
-    {
-        return $this->resolveStorageUrl($this->foto_barang);
+        return "{$this->nama_barang} (NUP {$this->nup})";
     }
 
     public function getQrScanUrlAttribute(): string
@@ -113,18 +133,5 @@ class BmnBarang extends Model
         $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/');
 
         return "{$frontendUrl}/bmn/scan/{$this->qr_token}";
-    }
-
-    private function resolveStorageUrl(?string $path): ?string
-    {
-        if (! $path) {
-            return null;
-        }
-
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return $path;
-        }
-
-        return app(\App\Services\UploaderStorageService::class)->fileUrl($path);
     }
 }

@@ -4,279 +4,122 @@ namespace Database\Seeders;
 
 use App\Models\BmnBarang;
 use App\Models\BmnPengajuan;
+use App\Models\BmnRekanan;
+use App\Models\BmnRuangan;
+use App\Support\Bmn\BmnReferensi;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
+/**
+ * Data contoh BMN untuk pengujian lokal. Tidak dipanggil oleh migrasi maupun DatabaseSeeder.
+ * Jalankan manual bila perlu: `php artisan db:seed --class=BmnSeeder`.
+ */
 class BmnSeeder extends Seeder
 {
+    /** kode, nama, lantai, penanggung jawab, gudang */
+    private const RUANGAN = [
+        ['R101', 'Ruang Tata Usaha', '1', 'Penanggung Jawab TU', false],
+        ['R201', 'Ruang Rapat', '2', 'Penanggung Jawab Rapat', false],
+        ['R202', 'Ruang Pengolahan', '2', 'Penanggung Jawab Pengolahan', false],
+        ['GUDANG', BmnReferensi::NAMA_GUDANG, '1', 'Pengelola BMN', true],
+    ];
+
+    /** kategori, tipe, kode barang, NUP, nama, merk, model, kondisi, pemegang, kode ruangan, nilai */
+    private const BARANG = [
+        ['tik', 'Laptop', '3100102002', 1, 'Laptop Pengolahan', 'Merk A', 'Seri 14', BmnReferensi::BAIK, 'Pegawai Contoh 1', 'R202', 17500000],
+        ['tik', 'Laptop', '3100102002', 2, 'Laptop Cadangan', 'Merk A', 'Seri 14', BmnReferensi::BAIK, null, 'GUDANG', 17500000],
+        ['tik', 'PC Unit', '3100102001', 1, 'PC Pelayanan', 'Merk B', 'Tower 5', BmnReferensi::KENDALA, 'Pegawai Contoh 2', 'R101', 12000000],
+        ['tik', 'Printer', '3100203003', 1, 'Printer Tata Usaha', 'Merk C', 'L-300', BmnReferensi::RUSAK_RINGAN, 'Pegawai Contoh 2', 'R101', 3200000],
+        ['tik', 'Proyektor', '3050104001', 1, 'Proyektor Rapat', 'Merk D', 'X-1', BmnReferensi::TIDAK_BISA, null, 'R201', 8500000],
+        ['non_tik', 'AC', '3050204004', 1, 'AC Ruang Rapat', 'Merk E', '2 PK', BmnReferensi::BAIK, null, 'R201', 7800000],
+        ['non_tik', 'Kursi', '3050201003', 1, 'Kursi Rapat', null, null, BmnReferensi::BAIK, null, 'R201', 650000],
+        ['non_tik', 'Meja', '3050201002', 1, 'Meja Arsip Lama', null, null, BmnReferensi::RUSAK_BERAT, null, 'GUDANG', 900000],
+    ];
+
     public function run(): void
     {
-        // 1. Peralatan dan Mesin Non-TIK (Camera & Video Conference)
-        $nonTikItems = [
-            [
-                'kategori'          => 'non_tik',
-                'jenis_bmn'         => 'Camera',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.05.01.04.001',
-                'nup'               => '0001',
-                'nama_barang'       => 'Camera Mirrorless Sony Alpha 7 IV',
-                'merk'              => 'Sony',
-                'tipe'              => 'A7 IV + Lensa FE 24-70mm GM',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2023-03-15',
-                'nilai_perolehan'   => 32500000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional Humas & Publikasi',
-                'no_psp'            => 'PSP-1800/BMN/2023/004',
-                'tanggal_psp'       => '2023-04-01',
-                'nama_pengguna'     => 'Aan Andriatno',
-                'pegawai_nip_baru'  => '198712252012121002',
-                'bast_nomor'        => 'BAST/1800/2023/045',
-                'bast_tanggal'      => '2023-04-05',
-                'catatan'           => 'Digunakan untuk peliputan kegiatan dinas BPS Provinsi Lampung',
-            ],
-            [
-                'kategori'          => 'non_tik',
-                'jenis_bmn'         => 'Video Conference',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.05.02.01.002',
-                'nup'               => '0001',
-                'nama_barang'       => 'Video Conference Logitech MeetUp',
-                'merk'              => 'Logitech',
-                'tipe'              => 'MeetUp 4K Ultra HD All-in-One ConferenceCam',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2022-08-20',
-                'nilai_perolehan'   => 18250000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional (Ruang Rapat Utama)',
-                'no_psp'            => 'PSP-1800/BMN/2022/012',
-                'tanggal_psp'       => '2022-09-10',
-                'nama_pengguna'     => 'BPS Provinsi Lampung (Ruang Rapat Utama)',
-                'pegawai_nip_baru'  => null,
-                'bast_nomor'        => 'BAST/1800/2022/098',
-                'bast_tanggal'      => '2022-09-15',
-                'catatan'           => 'Terpasang permanen di Ruang Rapat Lt. 2',
-            ],
-            [
-                'kategori'          => 'non_tik',
-                'jenis_bmn'         => 'Video Conference',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.05.02.01.003',
-                'nup'               => '0002',
-                'nama_barang'       => 'Video Conference Polycom Studio USB',
-                'merk'              => 'Polycom',
-                'tipe'              => 'Studio USB Soundbar Video Meeting',
-                'kondisi'           => 'Rusak Ringan',
-                'tanggal_perolehan' => '2021-11-10',
-                'nilai_perolehan'   => 24000000,
-                'status_penggunaan' => 'Dalam Proses Perbaikan Mikrofon',
-                'no_psp'            => 'PSP-1800/BMN/2021/088',
-                'tanggal_psp'       => '2021-12-05',
-                'nama_pengguna'     => 'Ruang Rapat Pimpinan',
-                'pegawai_nip_baru'  => null,
-                'bast_nomor'        => 'BAST/1800/2021/115',
-                'bast_tanggal'      => '2021-12-10',
-                'catatan'           => 'Mikrofon terkadang berdengung saat input volume tinggi',
-            ],
-            [
-                'kategori'          => 'non_tik',
-                'jenis_bmn'         => 'Camera',
-                'satuan_kerja_kode' => '1803',
-                'kode_barang'       => '3.05.01.04.002',
-                'nup'               => '0001',
-                'nama_barang'       => 'Camera Mirrorless Canon EOS R6',
-                'merk'              => 'Canon',
-                'tipe'              => 'EOS R6 Body + 24-105mm IS STM',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2024-01-18',
-                'nilai_perolehan'   => 38000000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional',
-                'no_psp'            => 'PSP-1803/BMN/2024/002',
-                'tanggal_psp'       => '2024-02-01',
-                'nama_pengguna'     => 'A. Yoga Gumbira',
-                'pegawai_nip_baru'  => '198912032013111001',
-                'bast_nomor'        => 'BAST/1803/2024/011',
-                'bast_tanggal'      => '2024-02-05',
-                'catatan'           => 'Kondisi mulus dan lengkap dengan tas kamera',
-            ],
-        ];
+        if (app()->isProduction()) {
+            $this->command?->warn('BmnSeeder hanya untuk pengujian lokal dan tidak dijalankan di production.');
 
-        // 2. Peralatan dan Mesin Khusus TIK (Laptop, Note Book, External)
-        $tikItems = [
-            [
-                'kategori'          => 'tik',
-                'jenis_bmn'         => 'Laptop',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.10.01.02.001',
-                'nup'               => '0012',
-                'nama_barang'       => 'Laptop Lenovo ThinkPad T14 Gen 4',
-                'merk'              => 'Lenovo',
-                'tipe'              => 'ThinkPad T14 Gen 4 Intel Core i7-1355U / 32GB / 1TB SSD',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2023-05-10',
-                'nilai_perolehan'   => 24500000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional',
-                'nama_pengguna'     => 'Aatina Izzati Penta Harnowati',
-                'pegawai_nip_baru'  => '198105172006042003',
-                'bast_nomor'        => 'BAST-BMN/1800/2023/112',
-                'bast_tanggal'      => '2023-05-15',
-                'catatan'           => 'Distandarisasi untuk tim pengolahan data sensus',
-            ],
-            [
-                'kategori'          => 'tik',
-                'jenis_bmn'         => 'Note Book',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.10.01.02.002',
-                'nup'               => '0005',
-                'nama_barang'       => 'Note Book Dell Latitude 5430',
-                'merk'              => 'Dell',
-                'tipe'              => 'Latitude 5430 Core i5-1245U / 16GB / 512GB SSD',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2023-06-20',
-                'nilai_perolehan'   => 17800000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional',
-                'nama_pengguna'     => 'Aan Andriatno',
-                'pegawai_nip_baru'  => '198712252012121002',
-                'bast_nomor'        => 'BAST-BMN/1800/2023/125',
-                'bast_tanggal'      => '2023-06-25',
-                'catatan'           => 'Operasional IT & Server',
-            ],
-            [
-                'kategori'          => 'tik',
-                'jenis_bmn'         => 'Note Book',
-                'satuan_kerja_kode' => '1803',
-                'kode_barang'       => '3.10.01.02.003',
-                'nup'               => '0008',
-                'nama_barang'       => 'Note Book HP ProBook 440 G9',
-                'merk'              => 'HP',
-                'tipe'              => 'ProBook 440 G9 Core i5-1235U / 8GB / 512GB SSD',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2022-10-15',
-                'nilai_perolehan'   => 14200000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional',
-                'nama_pengguna'     => 'A. Yoga Gumbira',
-                'pegawai_nip_baru'  => '198912032013111001',
-                'bast_nomor'        => 'BAST-BMN/1803/2022/089',
-                'bast_tanggal'      => '2022-10-20',
-                'catatan'           => 'BPS Kabupaten Lampung Selatan',
-            ],
-            [
-                'kategori'          => 'tik',
-                'jenis_bmn'         => 'External',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.10.02.04.001',
-                'nup'               => '0021',
-                'nama_barang'       => 'Harddisk External Seagate One Touch 2TB',
-                'merk'              => 'Seagate',
-                'tipe'              => 'One Touch Portable HDD 2TB USB 3.0',
-                'kondisi'           => 'Baik',
-                'tanggal_perolehan' => '2023-09-05',
-                'nilai_perolehan'   => 1450000,
-                'status_penggunaan' => 'Digunakan Sendiri untuk Operasional Backup',
-                'nama_pengguna'     => 'Aan Andriatno',
-                'pegawai_nip_baru'  => '198712252012121002',
-                'bast_nomor'        => 'BAST-BMN/1800/2023/180',
-                'bast_tanggal'      => '2023-09-10',
-                'catatan'           => 'Penyimpanan cadangan file publikasi',
-            ],
-            [
-                'kategori'          => 'tik',
-                'jenis_bmn'         => 'External',
-                'satuan_kerja_kode' => '1800',
-                'kode_barang'       => '3.10.02.04.002',
-                'nup'               => '0003',
-                'nama_barang'       => 'Harddisk External WD My Passport 4TB',
-                'merk'              => 'WD',
-                'tipe'              => 'My Passport 4TB Black USB 3.2 Gen 1',
-                'kondisi'           => 'Rusak Berat',
-                'tanggal_perolehan' => '2020-04-12',
-                'nilai_perolehan'   => 2100000,
-                'status_penggunaan' => 'Tidak Digunakan (Usulan Penghapusan)',
-                'nama_pengguna'     => null,
-                'pegawai_nip_baru'  => null,
-                'bast_nomor'        => null,
-                'bast_tanggal'      => null,
-                'catatan'           => 'Bad sector parah dan disk tidak terbaca pada OS',
-            ],
-        ];
-
-        foreach (array_merge($nonTikItems, $tikItems) as $item) {
-            BmnBarang::updateOrCreate(
-                [
-                    'kode_barang' => $item['kode_barang'],
-                    'nup'         => $item['nup'],
-                ],
-                $item
-            );
+            return;
         }
 
-        // 3. Sample Pengajuan BMN
-        $firstLaptop = BmnBarang::where('kategori', 'tik')->first();
-        $polycom     = BmnBarang::where('nama_barang', 'like', '%Polycom%')->first();
-
-        $pengajuans = [
-            [
-                'nomor_pengajuan'   => 'BMN/2026/11/0001',
-                'kategori'          => 'non_tik',
-                'jenis_pengajuan'   => 'pemeliharaan',
-                'bmn_barang_id'     => $polycom?->id,
-                'satuan_kerja_kode' => '1800',
-                'nama_barang'       => 'Video Conference Polycom Studio USB',
-                'jenis_bmn'         => 'Video Conference',
-                'merk_tipe'         => 'Polycom Studio USB',
-                'jumlah'            => 1,
-                'pemohon_nama'      => 'Aan Andriatno',
-                'pemohon_nip_baru'  => '198712252012121002',
-                'pemohon_email'     => 'aan@bps.go.id',
-                'keperluan'         => 'Perbaikan mikrofon soundbar vicon ruang rapat pimpinan yang terkadang noise / berdengung.',
-                'tanggal_mulai'     => '2026-11-10',
-                'tanggal_selesai'   => '2026-11-20',
-                'status'            => 'menunggu_persetujuan',
-                'catatan_admin'     => null,
-            ],
-            [
-                'nomor_pengajuan'   => 'BMN/2026/11/0002',
-                'kategori'          => 'tik',
-                'jenis_pengajuan'   => 'penyerahan',
-                'bmn_barang_id'     => $firstLaptop?->id,
-                'satuan_kerja_kode' => '1800',
-                'nama_barang'       => $firstLaptop ? $firstLaptop->nama_barang : 'Laptop Lenovo ThinkPad T14 Gen 4',
-                'jenis_bmn'         => 'Laptop',
-                'merk_tipe'         => $firstLaptop ? $firstLaptop->tipe : 'ThinkPad T14 Gen 4',
-                'jumlah'            => 1,
-                'pemohon_nama'      => 'Aatina Izzati Penta Harnowati',
-                'pemohon_nip_baru'  => '198105172006042003',
-                'pemohon_email'     => 'aatina@bps.go.id',
-                'keperluan'         => 'Penetapan BAST pemegang laptop dinas operasional statistik sosial.',
-                'tanggal_mulai'     => '2026-11-01',
-                'tanggal_selesai'   => null,
-                'status'            => 'disetujui',
-                'catatan_admin'     => 'Disetujui. BAST resmi telah diverifikasi oleh pengelola BMN.',
-                'disetujui_oleh'    => 'admin@bps.go.id',
-                'disetujui_pada'    => now()->subDays(5),
-            ],
-            [
-                'nomor_pengajuan'   => 'BMN/2026/11/0003',
-                'kategori'          => 'tik',
-                'jenis_pengajuan'   => 'pengadaan_baru',
-                'bmn_barang_id'     => null,
-                'satuan_kerja_kode' => '1800',
-                'nama_barang'       => 'External SSD 1TB High Speed USB-C',
-                'jenis_bmn'         => 'External',
-                'merk_tipe'         => 'Samsung T7 Shield 1TB',
-                'jumlah'            => 3,
-                'pemohon_nama'      => 'A. Yoga Gumbira',
-                'pemohon_nip_baru'  => '198912032013111001',
-                'pemohon_email'     => 'yoga@bps.go.id',
-                'keperluan'         => 'Usulan kebutuhan media transfer data cepat berkapasitas besar untuk survei lapangan.',
-                'tanggal_mulai'     => '2026-11-15',
-                'tanggal_selesai'   => null,
-                'status'            => 'draf',
-            ],
-        ];
-
-        foreach ($pengajuans as $pengajuan) {
-            BmnPengajuan::updateOrCreate(
-                ['nomor_pengajuan' => $pengajuan['nomor_pengajuan']],
-                $pengajuan
+        $satker = (string) config('bmn.satker_bawaan');
+        $ruangan = [];
+        foreach (self::RUANGAN as [$kode, $nama, $lantai, $pj, $gudang]) {
+            $ruangan[$kode] = BmnRuangan::firstOrCreate(
+                ['satuan_kerja_kode' => $satker, 'kode' => $kode],
+                ['nama' => $nama, 'lantai' => $lantai, 'penanggung_jawab_nama' => $pj, 'is_gudang' => $gudang]
             );
+        }
+        foreach (['CV Contoh Komputer' => 'Perangkat TIK', 'CV Contoh Pendingin' => 'AC dan kelistrikan'] as $nama => $bidang) {
+            BmnRekanan::firstOrCreate(['satuan_kerja_kode' => $satker, 'nama' => $nama], ['bidang' => $bidang]);
+        }
+        foreach (self::BARANG as $isi) {
+            $this->buatBarang($satker, $ruangan, $isi);
+        }
+        $this->buatPerbaikan($satker);
+    }
+
+    /** @param  array<string, BmnRuangan>  $ruangan */
+    private function buatBarang(string $satker, array $ruangan, array $isi): void
+    {
+        [$kategori, $tipe, $kode, $nup, $nama, $merk, $model, $kondisi, $pemegang, $kodeRuangan, $nilai] = $isi;
+        $lokasi = $ruangan[$kodeRuangan];
+        $barang = BmnBarang::firstOrCreate(
+            ['satuan_kerja_kode' => $satker, 'kode_barang' => $kode, 'nup' => (string) $nup],
+            [
+                'qr_token' => 'BMN-'.strtoupper(Str::random(10)),
+                'kategori' => $kategori,
+                'jenis_bmn' => $tipe,
+                'nama_barang' => $nama,
+                'merk' => $merk,
+                'tipe' => $model,
+                'kondisi' => $kondisi,
+                'nama_pengguna' => $pemegang,
+                'ruangan_id' => $lokasi->id,
+                'lokasi_ruangan' => $lokasi->label,
+                'nilai_perolehan' => $nilai,
+                'tanggal_perolehan' => '2024-01-15',
+                'status_penggunaan' => $pemegang ? BmnReferensi::DIGUNAKAN : BmnReferensi::TERSEDIA,
+            ]
+        );
+        if ($barang->wasRecentlyCreated) {
+            $barang->riwayats()->create([
+                'jenis_aktivitas' => 'registrasi_awal',
+                'kondisi_sesudah' => $kondisi,
+                'pemegang_sesudah_nama' => $pemegang,
+                'lokasi_ruangan' => $lokasi->label,
+                'metode_pencatatan' => 'manual',
+                'catatan' => 'Barang didaftarkan ke data master.',
+                'tanggal_pencatatan' => now(),
+                'dicatat_oleh' => 'Data contoh',
+            ]);
+        }
+    }
+
+    /** Satu tiket perbaikan yang menunggu rekomendasi Admin TI. */
+    private function buatPerbaikan(string $satker): void
+    {
+        $printer = BmnBarang::where(['satuan_kerja_kode' => $satker, 'kode_barang' => '3100203003', 'nup' => '1'])->first();
+        $tiket = BmnPengajuan::firstOrCreate(['nomor_pengajuan' => 'BMN/CONTOH/0001'], [
+            'satuan_kerja_kode' => $satker,
+            'kategori' => 'tik',
+            'jenis_pengajuan' => BmnReferensi::PEMELIHARAAN,
+            'bmn_barang_id' => $printer->id,
+            'nama_barang' => $printer->nama_barang,
+            'jumlah' => 1,
+            'pemohon_nama' => 'Pegawai Contoh 2',
+            'keperluan' => 'Hasil cetak bergaris.',
+            'status' => 'menunggu_persetujuan',
+            'posisi' => BmnReferensi::ADMIN_TI,
+            'kondisi_awal' => $printer->kondisi,
+            'tanggal_mulai' => today(),
+            'diajukan_pada' => now(),
+        ]);
+        if ($tiket->wasRecentlyCreated) {
+            $tiket->barangs()->attach($printer->id, ['urutan' => 0]);
+            $tiket->logs()->create(['posisi' => BmnReferensi::ADMIN_TI, 'pada' => now(), 'oleh' => 'Pegawai Contoh 2', 'catatan' => 'Pengajuan dikirim.']);
         }
     }
 }

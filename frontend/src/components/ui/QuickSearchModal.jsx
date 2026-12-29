@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { ROLES } from '../../constants/roles';
+import { BMN_ADMIN_ROLES, BMN_TINDAK_LANJUT_ROLES, ROLES } from '../../constants/roles';
+import { checkRole } from '../../utils/roleHelper';
 
 // Helper to determine role access
 const getRoleContext = (user) => {
@@ -46,7 +47,9 @@ const getRoleContext = (user) => {
     isRapatOperator,
     isRapatSuperAdmin,
     hasDokumenRole,
-    hasInformasiRole
+    hasInformasiRole,
+    isBmnAdmin: checkRole(user, BMN_ADMIN_ROLES),
+    isBmnPetugas: checkRole(user, BMN_TINDAK_LANJUT_ROLES)
   };
 };
 
@@ -309,24 +312,104 @@ const ALL_SEARCH_ITEMS = [
 
   // BMN (Barang Milik Negara)
   {
+    id: 'menu-bmn-scan',
+    title: 'Scan QR BMN',
+    description: 'Scan stiker barang atau QR ruangan',
+    category: 'BMN',
+    path: '/bmn/scan',
+    icon: 'qr_code_scanner',
+    keywords: ['bmn', 'kamera', 'barcode', 'nup', 'siman', 'qr'],
+    canAccess: () => true
+  },
+  {
     id: 'menu-bmn-monitoring',
     title: 'Monitoring BMN',
-    description: 'Monitoring inventaris aset BMN (Khusus TIK dan Non-TIK)',
+    description: 'Kondisi, pemegang, dan lokasi barang',
     category: 'BMN',
     path: '/bmn/monitoring',
     icon: 'inventory_2',
-    keywords: ['bmn', 'monitoring', 'aset', 'barang', 'tik', 'laptop', 'camera', 'vicon'],
-    canAccess: (ctx) => ctx.isSuperAdmin || ctx.isAdmin
+    keywords: ['bmn', 'monitoring', 'aset', 'barang', 'ruangan', 'dbr', 'tik', 'laptop'],
+    canAccess: () => true
   },
   {
     id: 'menu-bmn-pengajuan',
     title: 'Pengajuan BMN',
-    description: 'Layanan pengajuan peminjaman, BAST, pemeliharaan, dan pengadaan BMN',
+    description: 'Daftar pengajuan dan statusnya',
     category: 'BMN',
     path: '/bmn/pengajuan',
     icon: 'assignment_turned_in',
-    keywords: ['bmn', 'pengajuan', 'peminjaman', 'bast', 'pemeliharaan', 'perbaikan', 'pengadaan'],
-    canAccess: (ctx) => ctx.isSuperAdmin || ctx.isAdmin
+    keywords: ['bmn', 'pengajuan', 'tiket', 'draft', 'bast'],
+    canAccess: () => true
+  },
+  {
+    id: 'menu-bmn-formulir',
+    title: 'Buat Pengajuan BMN',
+    description: 'Perbaikan, peminjaman, pengembalian, atau usulan',
+    category: 'BMN',
+    path: '/bmn/pengajuan/formulir',
+    icon: 'add_circle',
+    keywords: ['bmn', 'formulir', 'rusak', 'pinjam', 'servis', 'perbaikan', 'pengadaan'],
+    canAccess: () => true
+  },
+  {
+    id: 'menu-bmn-tindak-lanjut',
+    title: 'Tindak Lanjut BMN',
+    description: 'Proses pengajuan yang masuk',
+    category: 'BMN',
+    path: '/bmn/tindak-lanjut',
+    icon: 'fact_check',
+    keywords: ['bmn', 'persetujuan', 'rekanan', 'rekomendasi'],
+    canAccess: (ctx) => ctx.isBmnPetugas
+  },
+  {
+    id: 'menu-bmn-penampungan',
+    title: 'Penampungan / Usulan Penghapusan',
+    description: 'Barang Rusak Berat',
+    category: 'BMN',
+    path: '/bmn/penghapusan/usulan',
+    icon: 'inventory',
+    keywords: ['bmn', 'hapus', 'gudang', 'usulan'],
+    canAccess: (ctx) => ctx.isBmnAdmin
+  },
+  {
+    id: 'menu-bmn-sk',
+    title: 'SK Penghapusan',
+    description: 'SK kolektif dan arsipnya',
+    category: 'BMN',
+    path: '/bmn/penghapusan/sk',
+    icon: 'task',
+    keywords: ['bmn', 'hapus', 'surat', 'keputusan'],
+    canAccess: (ctx) => ctx.isBmnAdmin
+  },
+  {
+    id: 'menu-bmn-barang',
+    title: 'Master Barang BMN',
+    description: 'Data master barang',
+    category: 'BMN',
+    path: '/bmn/data-master/barang',
+    icon: 'inventory_2',
+    keywords: ['bmn', 'import', 'excel', 'nup'],
+    canAccess: (ctx) => ctx.isBmnAdmin
+  },
+  {
+    id: 'menu-bmn-ruangan',
+    title: 'Master Ruangan BMN',
+    description: 'Ruangan, penanggung jawab, dan QR pintu',
+    category: 'BMN',
+    path: '/bmn/data-master/ruangan',
+    icon: 'meeting_room',
+    keywords: ['bmn', 'lokasi', 'dbr', 'qr', 'gudang'],
+    canAccess: (ctx) => ctx.isBmnAdmin
+  },
+  {
+    id: 'menu-bmn-rekanan',
+    title: 'Master Rekanan',
+    description: 'Tempat servis dan kontaknya',
+    category: 'BMN',
+    path: '/bmn/data-master/rekanan',
+    icon: 'handyman',
+    keywords: ['bmn', 'vendor', 'servis'],
+    canAccess: (ctx) => ctx.isBmnAdmin
   },
 
   // Keuangan

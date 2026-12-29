@@ -2,319 +2,134 @@
 
 namespace App\Http\Controllers\BMN;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\BMN\StoreBmnBarangRequest;
-use App\Models\BmnBarang;
+use App\Exports\BmnBarangExport;
+use App\Http\Requests\BMN\CekNupRequest;
+use App\Http\Requests\BMN\FilterBmnRequest;
+use App\Http\Requests\BMN\SimpanBarangRequest;
+use App\Http\Requests\BMN\TambahBarangRequest;
+use App\Http\Requests\BMN\UpdateKondisiRequest;
 use App\Services\BMN\BmnBarangService;
-use App\Services\BMN\BmnExcelService;
-use App\Services\UploaderStorageService;
-use App\Traits\HasSatkerScope;
+use App\Services\BMN\BmnKelompokService;
+use App\Services\BMN\BmnKondisiService;
+use App\Services\BMN\BmnMasterBarangService;
+use App\Support\Bmn\BmnPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-class BmnBarangController extends Controller
+/** Data barang: monitoring untuk semua pegawai, data master khusus Admin BMN. */
+class BmnBarangController extends BmnController
 {
-    use HasSatkerScope;
-
     public function __construct(
-        private readonly BmnBarangService $barangService,
-        private readonly BmnExcelService $excelService
+        private readonly BmnBarangService $barang,
+        private readonly BmnMasterBarangService $master,
     ) {}
 
-    /**
-     * Tampilkan daftar data BMN (Peralatan dan Mesin TIK / Non-TIK).
-     */
-    public function index(Request $request): JsonResponse
+    public function index(FilterBmnRequest $request): JsonResponse
     {
-        $scope = $this->resolveSatkerScope($request);
-        $items = $this->barangService->paginateBarang($request->all(), $scope);
-
-        return response()->json([
-            'status' => 'success',
-            'data'   => $items,
-        ]);
+        return $this->daftar($this->barang->daftar($request->validated(), $request->akses()));
     }
 
-    /**
-     * Ringkasan statistik dan metrik kesiapan operasional BMN.
-     */
+    public function kelompok(FilterBmnRequest $request, BmnKelompokService $kelompok, string $jenis): JsonResponse
+    {
+        return $this->daftar($kelompok->daftar($jenis, $request->validated(), $request->akses()));
+    }
+
     public function summary(Request $request): JsonResponse
     {
-        $scope = $this->resolveSatkerScope($request);
-        $filters = $request->only(['satuan_kerja_kode', 'tahun', 'kategori', 'kondisi']);
-
-        return response()->json([
-            'status' => 'success',
-            'data'   => $this->barangService->getSummary($scope, $filters),
-        ]);
+        return $this->sukses($this->barang->ringkasan($this->akses($request)));
     }
 
-    /**
-     * Simpan data aset BMN baru dan hasilkan QR Code unik.
-     */
-    public function store(StoreBmnBarangRequest $request): JsonResponse
+    public function tipe(Request $request): JsonResponse
     {
-        $scope = $this->resolveSatkerScope($request);
-        $validated = $request->validated();
+        return $this->sukses($this->barang->tipe($this->akses($request)));
+    }
 
-        if (! $scope['can_filter'] && ! empty($scope['user_satker'])) {
-            $validated['satuan_kerja_kode'] = $scope['user_satker'];
-        }
+    public function show(Request $request, int $id): JsonResponse
+    {
+        return $this->sukses($this->barang->detail($id, $this->akses($request)));
+    }
 
-        $barang = $this->barangService->createBarang(
-            $validated,
-            $scope,
-            $request->file('bast_file'),
-            $request->file('foto_barang'),
-            $request->user()?->email
+    /** Beberapa barang sekaligus, untuk formulir pengajuan yang dibuka dari hasil scan. */
+    public function terpilih(Request $request): JsonResponse
+    {
+        $ids = array_slice(array_map('intval', (array) $request->query('ids', [])), 0, 100);
+
+        return $this->sukses($this->barang->menurutId($ids, $this->akses($request)));
+    }
+
+    public function scan(Request $request): JsonResponse
+    {
+        $kode = mb_substr(trim((string) $request->string('kode')), 0, 500);
+
+        return $this->sukses($this->barang->scan($kode, $this->akses($request)));
+    }
+
+    public function nupBerikutnya(CekNupRequest $request): JsonResponse
+    {
+        $satker = $request->akses()->satkerTulis($request->validated('satuan_kerja_kode'));
+
+        return $this->sukses(['nup' => $this->barang->nupBerikutnya($request->validated('kode_barang'), $satker)]);
+    }
+
+    public function cekNup(CekNupRequest $request): JsonResponse
+    {
+        $satker = $request->akses()->satkerTulis($request->validated('satuan_kerja_kode'));
+
+        return $this->sukses($this->barang->sudahTerdaftar($request->validated('kunci'), $satker));
+    }
+
+    /** Satu barang, bulk, import, dan usulan pengadaan memakai jalur yang sama. */
+    public function store(TambahBarangRequest $request): JsonResponse
+    {
+        $isi = $request->validated();
+        $jumlah = $this->master->tambah(
+            $isi['barangs'],
+            $isi['metode'] ?? 'manual',
+            $isi['pengajuan_id'] ?? null,
+            $isi['satuan_kerja_kode'] ?? null,
+            $request->akses()
         );
 
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Data BMN berhasil ditambahkan',
-            'data'    => $barang,
-        ], 201);
+        return $this->sukses(['jumlah' => $jumlah], "{$jumlah} barang berhasil ditambahkan.", status: 201);
     }
 
-    /**
-     * Tampilkan detail satu aset BMN beserta riwayat kondisi dan pengajuannya.
-     */
-    public function show(Request $request, int|string $id): JsonResponse
+    public function update(SimpanBarangRequest $request, int $id): JsonResponse
     {
-        $barang = BmnBarang::with([
-            'satuanKerja',
-            'pegawai',
-            'riwayats' => fn ($q) => $q->orderByDesc('tanggal_pencatatan')->orderByDesc('id'),
-            'pengajuans' => fn ($q) => $q->latest(),
-        ])->find($id);
+        $barang = $this->master->ubah($id, $request->validated(), $request->akses());
 
-        if (! $barang) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data BMN tidak ditemukan',
-            ], 404);
-        }
-
-        if ($denied = $this->denyIfOutOfSatkerScope($request, $barang)) {
-            return $denied;
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'data'   => $barang,
-        ]);
+        return $this->sukses(BmnPresenter::barangRingkas($barang), 'Data barang berhasil diperbarui.');
     }
 
-    /**
-     * Perbarui data aset BMN.
-     */
-    public function update(StoreBmnBarangRequest $request, int|string $id): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
-        $barang = BmnBarang::find($id);
+        $this->master->hapus($id, $this->aksesAdmin($request));
 
-        if (! $barang) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data BMN tidak ditemukan',
-            ], 404);
-        }
+        return $this->sukses(message: 'Barang berhasil dihapus dari data master.');
+    }
 
-        $scope = $this->resolveSatkerScope($request);
-        if (! $scope['can_filter'] && ! empty($scope['user_satker']) && $barang->satuan_kerja_kode !== $scope['user_satker']) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Anda tidak memiliki akses untuk memperbarui data BMN satuan kerja lain.',
-            ], 403);
-        }
+    public function kondisi(Request $request, BmnKondisiService $kondisi): JsonResponse
+    {
+        $akses = $this->aksesAdmin($request);
 
-        $validated = $request->validated();
-        if (! $scope['can_filter'] && ! empty($scope['user_satker'])) {
-            $validated['satuan_kerja_kode'] = $scope['user_satker'];
-        }
+        return $this->sukses($kondisi->sekarang($akses->satkerTulis($request->query('satuan_kerja_kode'))));
+    }
 
-        $updated = $this->barangService->updateBarang(
-            $barang,
-            $validated,
-            $request->file('bast_file'),
-            $request->file('foto_barang'),
-            $request->user()?->email
+    public function updateKondisi(UpdateKondisiRequest $request, BmnKondisiService $kondisi): JsonResponse
+    {
+        $jumlah = $kondisi->terapkan($request->validated('perubahan'), $request->akses());
+
+        return $this->sukses(['jumlah' => $jumlah], "Kondisi {$jumlah} barang berhasil diperbarui.");
+    }
+
+    public function export(FilterBmnRequest $request): BinaryFileResponse
+    {
+        $request->akses()->wajibAdminBmn();
+
+        return Excel::download(
+            new BmnBarangExport($this->barang->kueri($request->validated(), $request->akses())),
+            'master-barang-bmn-'.now()->format('Y-m-d').'.xlsx'
         );
-
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Data BMN berhasil diperbarui',
-            'data'    => $updated,
-        ]);
-    }
-
-    /**
-     * Hapus data BMN beserta berkas terkait.
-     */
-    public function destroy(Request $request, int|string $id, UploaderStorageService $uploader): JsonResponse
-    {
-        $barang = BmnBarang::with('riwayats')->find($id);
-
-        if (! $barang) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Data BMN tidak ditemukan',
-            ], 404);
-        }
-
-        if ($denied = $this->denyIfOutOfSatkerScope($request, $barang)) {
-            return $denied;
-        }
-
-        $filesToDelete = array_values(array_unique(array_filter(array_merge(
-            [$barang->bast_file, $barang->foto_barang],
-            $barang->riwayats->pluck('foto_bukti')->all()
-        ))));
-
-        try {
-            $barang->forceDelete();
-        } catch (\Throwable $e) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Gagal menghapus data BMN (kemungkinan masih terkait data lain): ' . $e->getMessage(),
-            ], 409);
-        }
-
-        foreach ($filesToDelete as $path) {
-            try {
-                $uploader->delete($path);
-            } catch (\Throwable) {
-                // Abaikan error hapus berkas fisik agar penghapusan DB tetap sukses
-            }
-        }
-
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Data BMN berhasil dihapus',
-        ]);
-    }
-
-    /**
-     * Cek tanggungan BMN pegawai untuk bebas tanggungan mutasi / pensiun.
-     */
-    public function clearance(Request $request): JsonResponse
-    {
-        $search = trim((string) $request->query('nip', $request->query('search', '')));
-        if ($search === '') {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Parameter NIP atau Nama pegawai wajib diisi.',
-            ], 422);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'data'   => $this->barangService->checkClearance($search),
-        ]);
-    }
-
-    /**
-     * Unduh template Excel untuk import massal Master Data BMN.
-     */
-    public function downloadTemplate()
-    {
-        try {
-            $tempFile = $this->excelService->buildMasterTemplateFile();
-
-            return response()
-                ->download($tempFile, 'Template_Import_Master_BMN.xlsx')
-                ->deleteFileAfterSend(true);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Gagal membuat template Excel Master BMN: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    /**
-     * Import data Master BMN dari file Excel (.xlsx, .xls, .csv).
-     */
-    public function import(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
-        ], [
-            'file.required' => 'File Excel Master BMN wajib diunggah.',
-            'file.mimes'    => 'Format file harus berupa .xlsx, .xls, atau .csv.',
-            'file.max'      => 'Ukuran file maksimal adalah 10 MB.',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Validasi file import gagal',
-                'errors'  => $validator->errors(),
-            ], 422);
-        }
-
-        $scope = $this->resolveSatkerScope($request);
-        $forcedSatker = ! $scope['can_filter'] ? $scope['user_satker'] : null;
-
-        try {
-            $result = $this->excelService->importMasterBarang(
-                $request->file('file'),
-                $request->user()?->email,
-                $forcedSatker
-            );
-
-            if (! $result['success']) {
-                return response()->json([
-                    'status'  => 'error',
-                    'message' => 'Gagal mengimpor master data BMN. Terdapat kesalahan validasi.',
-                    'errors'  => $result['errors'],
-                ], 422);
-            }
-
-            return response()->json([
-                'status'  => 'success',
-                'message' => "Import berhasil: {$result['inserted']} aset baru ditambahkan dan {$result['updated']} aset diperbarui.",
-                'data'    => $result,
-            ]);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Terjadi kesalahan saat memproses file Excel: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    /**
-     * Ekspor data BMN ke file Excel (.xlsx).
-     */
-    public function export(Request $request)
-    {
-        try {
-            $scope = $this->resolveSatkerScope($request);
-            $tempFile = $this->excelService->exportMasterToExcel($request->all(), $scope);
-
-            return response()
-                ->download($tempFile, 'Data_Inventaris_BMN_' . date('Ymd_His') . '.xlsx')
-                ->deleteFileAfterSend(true);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Gagal mengekspor data BMN ke Excel: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    private function denyIfOutOfSatkerScope(Request $request, BmnBarang $barang): ?JsonResponse
-    {
-        $scope = $this->resolveSatkerScope($request);
-
-        if (! $scope['can_filter'] && ! empty($scope['user_satker']) && $barang->satuan_kerja_kode !== $scope['user_satker']) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Anda tidak memiliki akses ke data BMN satuan kerja lain.',
-            ], 403);
-        }
-
-        return null;
     }
 }

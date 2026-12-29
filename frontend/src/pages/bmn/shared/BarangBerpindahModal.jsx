@@ -2,20 +2,19 @@ import React, { useState } from 'react';
 import { ArrowLeftRight, X } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
 import Button from '../../../components/ui/Button';
-import Select from '../../../components/ui/Select';
-import { PERAN, RUANGAN_DEMO } from '../../../constants/bmnDemo';
 import { laporkanPerpindahan } from '../../../services/bmn/perpindahanService';
 import FormField, { Info, TextArea } from './FormField';
+import PilihRuangan from './PilihRuangan';
 import { useBmnAksi, useBmnPeran } from './hooks/useBmn';
 
 /** Laporan perpindahan permanen. Lokasi berubah setelah disetujui, atau langsung bila dicatat Admin BMN. */
 const BarangBerpindahModal = ({ barang, metode = 'manual', onClose, onSelesai }) => {
   const [tujuan, setTujuan] = useState('');
   const [catatan, setCatatan] = useState('');
-  const olehAdmin = useBmnPeran().peran === PERAN.ADMIN_BMN;
+  const olehAdmin = useBmnPeran().bisa('data_master');
   const [setuju, setSetuju] = useState(false);
   const { jalankan, proses, errors } = useBmnAksi(
-    () => laporkanPerpindahan(barang.id, { lokasi_ruangan: tujuan, catatan, metode }),
+    () => laporkanPerpindahan(barang.id, { ruangan_id: tujuan, catatan, metode }),
     { onSuccess: (data) => { onClose(); onSelesai?.(data); } }
   );
 
@@ -34,14 +33,19 @@ const BarangBerpindahModal = ({ barang, metode = 'manual', onClose, onSelesai })
           <Info label="Pemegang">{barang.nama_pengguna ?? 'Belum Ditetapkan'}</Info>
         </dl>
 
-        <FormField label="Ruangan tujuan" required htmlFor="ruangan-tujuan" error={errors.lokasi_ruangan}>
-          <Select id="ruangan-tujuan" required value={tujuan} onChange={(e) => setTujuan(e.target.value)}>
-            <option value="">Pilih ruangan</option>
-            {RUANGAN_DEMO.filter((r) => r !== barang.lokasi_ruangan).map((r) => <option key={r} value={r}>{r}</option>)}
-          </Select>
+        <FormField label="Ruangan tujuan" required htmlFor="ruangan-tujuan" error={errors.ruangan_id}>
+          <PilihRuangan
+            id="ruangan-tujuan"
+            required
+            value={tujuan}
+            onChange={setTujuan}
+            satker={barang.satuan_kerja_kode}
+            teksKosong="Pilih ruangan"
+            kecuali={barang.lokasi_ruangan}
+          />
         </FormField>
 
-        <FormField label="Catatan" htmlFor="catatan-pindah">
+        <FormField label="Catatan" htmlFor="catatan-pindah" error={errors.catatan}>
           <TextArea id="catatan-pindah" rows={2} value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Misalnya: penataan ulang ruangan" />
         </FormField>
 

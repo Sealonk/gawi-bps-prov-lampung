@@ -1,7 +1,6 @@
 import React from 'react';
 import Layout from '../../../components/layout/Layout';
 import PageHeader from '../../../components/ui/PageHeader';
-import BmnRoleSwitcher from './BmnRoleSwitcher';
 import BmnRoleGate from './BmnRoleGate';
 import NavHalaman from './NavHalaman';
 import { useBmnPeran } from './hooks/useBmn';
@@ -11,9 +10,9 @@ const JALUR_BMN = [{ label: 'BMN', to: '/bmn/monitoring' }];
 export const JALUR_MASTER = [{ label: 'Master Data', to: '/bmn/data-master/barang' }];
 
 /**
- * Kerangka semua halaman BMN: layout, header, pemilih peran, dan pembatas akses simulasi.
+ * Kerangka semua halaman BMN: layout, header, dan pembatas akses.
  *
- * @param {string} [izin] - Izin simulasi yang wajib dimiliki peran aktif
+ * @param {string} [izin] - Izin yang wajib dimiliki pengguna
  * @param {Array<{label: string, to?: string}>} [jalur] - Breadcrumb setelah Home
  * @param {Array<{label: string, to?: string}>} [jejak] - Breadcrumb setelah `jalur`
  * @param {React.ReactNode} [actions] - Tombol di kanan atas PageHeader
@@ -34,7 +33,6 @@ const BmnPage = ({ title, subtitle, icon, izin, jalur = JALUR_BMN, jejak, action
           breadcrumbItems={[{ label: 'Home', to: '/', icon: 'home' }, ...jalur, ...(jejak ?? [{ label: title }])]}
           actions={actions && bisa(izin) && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         />
-        <BmnRoleSwitcher />
         <BmnRoleGate izin={izin}>
           <div>
             {nav && <NavHalaman besar items={nav.items} label={nav.label} />}

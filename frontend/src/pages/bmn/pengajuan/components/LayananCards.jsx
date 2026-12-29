@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, HandHelping, PackagePlus, Undo2, UserRoundCheck, Wrench } from 'lucide-react';
-import { JENIS, LAYANAN } from '../../../../constants/bmnDemo';
+import { JENIS, LAYANAN } from '../../../../constants/bmn';
 
 const IKON = {
   [JENIS.PEMELIHARAAN]: Wrench,

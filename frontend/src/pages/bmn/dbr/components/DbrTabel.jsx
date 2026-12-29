@@ -37,7 +37,7 @@ const DbrTabel = ({ barangs, denganPemegang, denganTerkini = false }) => {
           { key: 'keberadaan', label: 'Keberadaan terkini', render: (b) => <KeberadaanTerkini barang={b} /> },
         ]
       : []),
-    ...(denganPemegang ? [{ key: 'pemegang', label: denganTerkini ? 'Pemegang' : 'Pemegang', render: (b) => b.nama_pengguna ?? 'Belum Ditetapkan' }] : []),
+    ...(denganPemegang ? [{ key: 'pemegang', label: 'Pemegang', render: (b) => b.nama_pengguna ?? 'Belum Ditetapkan' }] : []),
   ];
   return <BmnTable columns={columns} hasil={{ data: barangs }} kosong="Belum ada barang di ruangan ini." />;
 };

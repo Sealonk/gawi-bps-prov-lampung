@@ -116,3 +116,5 @@ docs/output/*.csv
 
 # Arsip ZIP (backup / export)
 *.zip
+
+_local/

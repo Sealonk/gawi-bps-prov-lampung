@@ -6,7 +6,7 @@ import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
 import SummaryPillTabs from '../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../components/ui/TableToolbar';
-import { LABEL_JENIS } from '../../constants/bmnDemo';
+import { LABEL_JENIS } from '../../constants/bmn';
 import { getPengajuans, hapusDraft } from '../../services/bmn/pengajuanService';
 import { formatTanggalIndo } from '../../lib/dateUtils';
 import { showAlert } from '../../lib/sweetalert';

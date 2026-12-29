@@ -9,7 +9,7 @@ import BerkasUpload from '../../shared/BerkasUpload';
 import FormField from '../../shared/FormField';
 import { useBmnAksi, useBmnQuery } from '../../shared/hooks/useBmn';
 
-const PilihBarang = ({ kandidat, ids, onChange }) => {
+const PilihBarang = ({ kandidat, memuat, ids, onChange }) => {
   const semua = kandidat.length > 0 && kandidat.every((b) => ids.includes(b.id));
   const toggle = (id) => onChange(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
   return (
@@ -31,7 +31,7 @@ const PilihBarang = ({ kandidat, ids, onChange }) => {
             </span>
           </label>
         ))}
-        {kandidat.length === 0 && <p className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">Belum ada barang Diusulkan. Tandai dulu di halaman Penampungan / Usulan.</p>}
+        {kandidat.length === 0 && <p className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">{memuat ? 'Memuat data...' : 'Belum ada barang Diusulkan. Tandai dulu di halaman Penampungan / Usulan.'}</p>}
       </div>
     </fieldset>
   );
@@ -45,7 +45,7 @@ const SkFormModal = ({ sk, onClose }) => {
     dokumen: sk.dokumen ?? null,
     barang_ids: sk.barang_ids ?? [],
   }));
-  const { data: kandidat = [] } = useBmnQuery(['kandidat-sk', sk.id ?? null], () => getKandidatSk(sk.id), { placeholderData: undefined });
+  const { data: kandidat = [], isPending } = useBmnQuery(['kandidat-sk', sk.id ?? null], () => getKandidatSk(sk.id), { placeholderData: undefined });
   const { jalankan, proses, errors } = useBmnAksi((data) => simpanSk(sk.id, data), { onSuccess: onClose });
   const ubah = (ubahan) => setForm((lama) => ({ ...lama, ...ubahan }));
 
@@ -60,7 +60,7 @@ const SkFormModal = ({ sk, onClose }) => {
             <Input id="sk-tanggal" type="date" required max={toIsoDate()} value={form.tanggal_sk} onChange={(e) => ubah({ tanggal_sk: e.target.value })} />
           </FormField>
         </div>
-        <PilihBarang kandidat={kandidat} ids={form.barang_ids} onChange={(barang_ids) => ubah({ barang_ids })} />
+        <PilihBarang kandidat={kandidat} memuat={isPending} ids={form.barang_ids} onChange={(barang_ids) => ubah({ barang_ids })} />
         <BerkasUpload label="Dokumen SK (opsional)" jenis="dokumen" value={form.dokumen} onChange={(dokumen) => ubah({ dokumen })} />
         <div className="flex justify-end gap-2">
           <Button type="button" intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Batal</Button>

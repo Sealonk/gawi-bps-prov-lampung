@@ -7,7 +7,7 @@ const KELAS = 'inline-flex max-w-full items-center gap-1.5 text-left text-sm fon
 
 /** Tautan untuk membuka foto atau dokumen di tab baru. */
 const BerkasLink = ({ berkas, label }) => {
-  const { url, kosong } = useBerkas(berkas);
+  const { url, gagal } = useBerkas(berkas);
   if (!berkas) return null;
 
   const isi = (
@@ -18,12 +18,8 @@ const BerkasLink = ({ berkas, label }) => {
   );
   if (url) return <a href={url} target="_blank" rel="noreferrer" className={KELAS}>{isi}</a>;
 
-  const jelaskan = () =>
-    showAlert.info(
-      berkas.contoh ? 'Ini berkas contoh, hanya namanya yang tersedia.' : 'Isi berkas tidak ada di perangkat ini.',
-      berkas.contoh ? null : 'Pada demo, berkas hanya tersimpan di browser yang mengunggahnya.'
-    );
-  return <button type="button" className={KELAS} disabled={!kosong} onClick={jelaskan}>{isi}</button>;
+  const jelaskan = () => showAlert.info('Berkas tidak dapat dibuka.', 'Berkas sudah tidak tersedia atau Anda tidak memiliki akses.');
+  return <button type="button" className={KELAS} disabled={!gagal} onClick={jelaskan}>{isi}</button>;
 };
 
 export default BerkasLink;

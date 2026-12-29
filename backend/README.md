@@ -5,6 +5,7 @@ Aplikasi ini adalah backend berbasis Laravel untuk:
 - Manajemen Perjalanan Dinas (Permohonan, Surat Tugas, Laporan, Monitoring).
 - Modul Rapat (Booking multi-hari, Tindak Lanjut, Kalender, Monitoring).
 - Modul Arsip (Pengelolaan 11 jenis dokumen: Surat Masuk, Surat Keluar, Sertifikat, Penghargaan, Laporan, Nota Dinas, Memo, SOP, Koperasi, DWP, FP BOS, serta Monitoring).
+- Modul BMN (Data master, Pengajuan, Tindak Lanjut, Penghapusan, DBR).
 - Modul Dokumentasi (Panduan, Diskusi).
 - Modul Pengaturan (Role, Permission, Backup/Restore).
 - Modul Master Data (Pegawai, Satuan Kerja, Tim Kerja, Mitra, Pengguna, Zoom Account, POK, Informasi).

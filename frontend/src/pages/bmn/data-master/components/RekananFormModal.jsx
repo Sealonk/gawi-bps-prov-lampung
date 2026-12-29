@@ -5,11 +5,12 @@ import Button from '../../../../components/ui/Button';
 import Input from '../../../../components/ui/Input';
 import { simpanRekanan } from '../../../../services/bmn/rekananService';
 import FormField from '../../shared/FormField';
-import { useBmnAksi } from '../../shared/hooks/useBmn';
+import PilihSatker from '../../shared/PilihSatker';
+import { useBmnAksi, useBmnPeran } from '../../shared/hooks/useBmn';
 
 const FIELDS = [
   { key: 'nama', label: 'Nama rekanan', required: true },
-  { key: 'bidang', label: 'Bidang', required: true, placeholder: 'Misalnya: Servis TIK' },
+  { key: 'bidang', label: 'Bidang', placeholder: 'Misalnya: Servis TIK' },
   { key: 'kontak', label: 'Nama kontak' },
   { key: 'telepon', label: 'Telepon', type: 'tel' },
   { key: 'alamat', label: 'Alamat' },
@@ -17,7 +18,9 @@ const FIELDS = [
 
 // TODO(konfirmasi tim BMN #4): tambah pilihan jenis rekanan bila vendor pengadaan ikut dicatat.
 const RekananFormModal = ({ rekanan, onClose, onTersimpan }) => {
+  const { profil } = useBmnPeran();
   const [form, setForm] = useState(() => ({
+    satuan_kerja_kode: rekanan.satuan_kerja_kode ?? profil.satker,
     ...Object.fromEntries(FIELDS.map((f) => [f.key, rekanan.nama ? rekanan[f.key] ?? '' : ''])),
     aktif: rekanan.aktif ?? true,
   }));
@@ -33,6 +36,9 @@ const RekananFormModal = ({ rekanan, onClose, onTersimpan }) => {
   return (
     <Modal isOpen onClose={onClose} title={rekanan.id ? 'Ubah Rekanan' : 'Tambah Rekanan'} size="md">
       <form onSubmit={handleSubmit} className="space-y-4">
+        {!rekanan.id && (
+          <PilihSatker value={form.satuan_kerja_kode} onChange={(kode) => setForm({ ...form, satuan_kerja_kode: kode })} error={errors.satuan_kerja_kode} />
+        )}
         {FIELDS.map(({ key, label, ...props }) => (
           <FormField key={key} label={label} required={props.required} htmlFor={`rekanan-${key}`} error={errors[key]}>
             <Input id={`rekanan-${key}`} {...props} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />

@@ -10,7 +10,7 @@ const LABEL = { lisensi: 'Lisensi menempel di perangkat', subscription: 'Softwar
 const KOSONG = { nama: '', jenis: 'lisensi', berlaku_sampai: '' };
 
 /** Menambah atau menghapus software pada perangkat TIK. */
-const SoftwareEditor = ({ software, onChange }) => {
+const SoftwareEditor = ({ software, onChange, error }) => {
   const [baru, setBaru] = useState(KOSONG);
   const langganan = baru.jenis === 'subscription';
   const lengkap = baru.nama.trim() && (!langganan || baru.berlaku_sampai);
@@ -61,6 +61,7 @@ const SoftwareEditor = ({ software, onChange }) => {
         )}
       </div>
       <Button type="button" intent="cancel" className="mt-3" leftIcon={<Plus size={16} />} disabled={!lengkap} onClick={tambah}>Tambah software</Button>
+      {error && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">{Array.isArray(error) ? error[0] : error}</p>}
     </fieldset>
   );
 };

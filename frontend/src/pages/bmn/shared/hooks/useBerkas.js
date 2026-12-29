@@ -1,39 +1,35 @@
 import { useEffect, useState } from 'react';
-import { alamatStatis, ambilBerkas } from '../../../../services/bmn/berkasService';
+import { useQuery } from '@tanstack/react-query';
+import { ambilBerkas } from '../../../../services/bmn/berkasService';
 
 /**
- * Alamat berkas yang siap ditampilkan atau dibuka.
+ * Alamat berkas yang siap ditampilkan atau dibuka. Isi berkas tidak pernah berubah untuk ID yang sama,
+ * jadi cukup diunduh sekali selama masih di cache. Kuncinya di luar `['bmn']` agar tidak ikut
+ * diunduh ulang setiap kali data BMN disegarkan.
  *
- * @param {{id?: string, url?: string, contoh?: boolean}|null} berkas
- * @returns {{url: string|null, kosong: boolean}} `kosong` berarti isinya tidak ada di perangkat ini
+ * @param {{id?: string, url?: string}|null} berkas - `url` hanya untuk PDF DBR publik
+ * @returns {{url: string|null, gagal: boolean}}
  */
 const useBerkas = (berkas) => {
-  const id = berkas?.id ?? null;
-  const [hasil, setHasil] = useState({ id: null, url: null, kosong: false });
-
+  const id = berkas?.url ? null : berkas?.id ?? null;
+  const { data: blob, isError } = useQuery({
+    queryKey: ['bmn-berkas', id],
+    queryFn: () => ambilBerkas(id),
+    enabled: Boolean(id),
+    staleTime: Infinity,
+    gcTime: 10 * 60 * 1000,
+    retry: 1,
+  });
+  const [objek, setObjek] = useState({ blob: null, url: null });
   useEffect(() => {
-    if (!id) return undefined;
-    let batal = false;
-    let url = null;
-    ambilBerkas(id)
-      .then((blob) => {
-        if (batal) return;
-        url = blob ? URL.createObjectURL(blob) : null;
-        setHasil({ id, url, kosong: !blob });
-      })
-      .catch((error) => {
-        console.error('Berkas BMN gagal dibaca:', error);
-        if (!batal) setHasil({ id, url: null, kosong: true });
-      });
-    return () => {
-      batal = true;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [id]);
+    if (!blob) return undefined;
+    const url = URL.createObjectURL(blob);
+    setObjek({ blob, url });
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
 
-  if (berkas?.url) return { url: alamatStatis(berkas.url), kosong: false };
-  if (!id) return { url: null, kosong: true };
-  return hasil.id === id ? hasil : { url: null, kosong: false };
+  const url = blob && objek.blob === blob ? objek.url : null;
+  return { url: berkas?.url ?? url, gagal: isError };
 };
 
 export default useBerkas;

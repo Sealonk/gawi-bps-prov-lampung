@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { LAYANAN } from '../../../../constants/bmnDemo';
-import { getDraft, kirimPengajuan, nomorBerikutnya, simpanDraft } from '../../../../services/bmn/pengajuanService';
+import { LAYANAN } from '../../../../constants/bmn';
+import { pesanGalat } from '../../../../services/bmn/bmnApi';
+import { getDraft, kirimPengajuan, simpanDraft } from '../../../../services/bmn/pengajuanService';
 import { showAlert } from '../../../../lib/sweetalert';
 import { useBmnAksi, useBmnPeran } from '../../shared/hooks/useBmn';
-import { periksaFormulir } from '../utils/periksaFormulir';
+import { galatDariServer, keKiriman, periksaFormulir } from '../utils/periksaFormulir';
 
 const JEDA_SIMPAN_MS = 800;
 
@@ -18,13 +19,13 @@ const formAwal = (profil, params) => {
     ...BARANG_KOSONG,
     jenis_pengajuan: jenis,
     daftar_barang_ids: jenis && barang ? [barang] : [],
-    dibuat_oleh_nip: profil.nip,
+    satuan_kerja_kode: profil.satker,
     pemohon_nama: profil.nama,
     pemohon_nip_baru: profil.nip,
     keperluan: '',
     target_pemegang_nama: '',
     target_pemegang_nip: '',
-    target_lokasi: '',
+    target_ruangan_id: '',
     file_lampiran: null,
   };
 };
@@ -37,12 +38,15 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [form, setForm] = useState(() => formAwal(profil, searchParams));
-  const [nomor, setNomor] = useState(nomorBerikutnya);
+  const [nomor, setNomor] = useState('');
   const [errors, setErrors] = useState({});
+  const [abaikanServer, setAbaikanServer] = useState(true);
   // status: null (belum ada perubahan), 'menyimpan', 'gagal', atau waktu tersimpan
   const [statusDraft, setStatusDraft] = useState(null);
   const [memuat, setMemuat] = useState(Boolean(searchParams.get('draft')));
 
+  // Isian terbaru. Unggahan berkas dapat selesai bersamaan dengan ketikan, jadi `form` hasil render bisa tertinggal
+  const isian = useRef(form);
   const draftId = useRef(null);
   const menunggu = useRef(null);
   const timer = useRef(null);
@@ -56,12 +60,13 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
     menunggu.current = null;
     antrean.current = antrean.current.then(async () => {
       try {
-        const { data: draft } = await simpanDraft(draftId.current, data);
+        const { data: draft } = await simpanDraft(draftId.current, keKiriman(data));
         draftId.current = draft.id;
         setNomor(draft.nomor_pengajuan);
         // Bila ada ketikan baru selama menyimpan, statusnya tetap 'menyimpan'
         if (!menunggu.current) setStatusDraft(new Date());
-        queryClient.invalidateQueries({ queryKey: ['bmn'] });
+        // Cukup daftar pengajuan; data barang tidak berubah karena draft
+        queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] === 'bmn' && queryKey[2] === 'pengajuan' });
       } catch (error) {
         console.error('Draft pengajuan gagal disimpan:', error);
         setStatusDraft('gagal');
@@ -71,8 +76,10 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
   }, [queryClient]);
 
   const ubah = (ubahan) => {
-    const baru = { ...form, ...ubahan };
+    const baru = { ...isian.current, ...ubahan };
+    isian.current = baru;
     setForm(baru);
+    setAbaikanServer(true);
     setErrors((lama) => Object.fromEntries(Object.entries(lama).filter(([key]) => !(key in ubahan))));
     if (!baru.jenis_pengajuan) return;
     menunggu.current = baru;
@@ -98,13 +105,13 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
         if (batal) return;
         draftId.current = data.id;
         setNomor(data.nomor_pengajuan);
-        setForm((awal) =>
-          Object.fromEntries(Object.keys(awal).map((key) => [key, data[key] ?? awal[key]]))
-        );
+        const awal = isian.current;
+        isian.current = Object.fromEntries(Object.keys(awal).map((key) => [key, data[key] ?? awal[key]]));
+        setForm(isian.current);
       })
       .catch((error) => {
         if (batal) return;
-        showAlert.warning(`${error.message} Formulir baru dibuka.`);
+        showAlert.warning(`${pesanGalat(error, 'Draft gagal dimuat.')} Formulir baru dibuka.`);
         setSearchParams({}, { replace: true });
       })
       .finally(() => {
@@ -117,7 +124,7 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
   // Perubahan terakhir tetap disimpan bila halaman ditinggalkan sebelum jeda selesai
   useEffect(() => () => { simpan(); }, [simpan]);
 
-  const { jalankan, proses } = useBmnAksi(() => kirimPengajuan(draftId.current, form), { onSuccess: onTerkirim });
+  const { jalankan, proses, errors: galatServer } = useBmnAksi(() => kirimPengajuan(draftId.current, keKiriman(form)), { onSuccess: onTerkirim });
 
   const kirim = async () => {
     const temuan = periksaFormulir(form);
@@ -129,10 +136,12 @@ const useFormulirPengajuan = ({ onTerkirim }) => {
     clearTimeout(timer.current);
     menunggu.current = null;
     await antrean.current;
+    setAbaikanServer(false);
     await jalankan();
   };
+  const semuaGalat = abaikanServer ? errors : { ...galatDariServer(galatServer), ...errors };
 
-  return { form, ubah, pilihLayanan, nomor, errors, statusDraft, memuat, kirim, proses };
+  return { form, ubah, pilihLayanan, nomor, errors: semuaGalat, statusDraft, memuat, kirim, proses };
 };
 
 export default useFormulirPengajuan;

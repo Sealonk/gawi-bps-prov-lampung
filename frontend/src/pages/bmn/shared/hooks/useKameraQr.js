@@ -4,10 +4,10 @@ const JEDA_BACA_MS = 200;
 
 const alasanTidakDidukung = () => {
   if (!navigator.mediaDevices?.getUserMedia) {
-    return 'Kamera hanya bisa dipakai lewat HTTPS atau localhost. Ketik kode atau gunakan simulasi.';
+    return 'Kamera hanya bisa dipakai lewat HTTPS atau localhost. Ketik kodenya secara manual.';
   }
   if (!('BarcodeDetector' in window)) {
-    return 'Browser ini belum bisa membaca QR dari kamera. Ketik kode atau gunakan simulasi.';
+    return 'Browser ini belum bisa membaca QR dari kamera. Ketik kodenya secara manual.';
   }
   return null;
 };

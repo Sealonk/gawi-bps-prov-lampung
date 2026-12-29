@@ -18,15 +18,15 @@ const TeruskanRekananModal = ({ pengajuan: p, ganti = false, onClose }) => {
   const [rekananId, setRekananId] = useState('');
   const [catatan, setCatatan] = useState('');
   const [tambah, setTambah] = useState(false);
-  const { data } = useBmnQuery(['rekanan', 'aktif'], () => getRekanans({ status: 'aktif', per_page: 100 }));
+  const { data } = useBmnQuery(['rekanan', 'aktif'], () => getRekanans({ status: 'aktif', per_page: 500 }));
   const { jalankan, proses } = useBmnAksi(
     (teks) => (ganti ? gantiRekanan(p.id, { rekanan_id: rekananId, alasan: teks }) : teruskanKeRekanan(p.id, { rekanan_id: rekananId, catatan: teks })),
     { onSuccess: onClose }
   );
-  const pilihan = (data?.data ?? []).filter((r) => !ganti || r.id !== p.rekanan_id);
+  const pilihan = (data?.data ?? []).filter((r) => r.satuan_kerja_kode === p.satuan_kerja_kode && (!ganti || r.id !== p.rekanan_id));
 
   // Bergantian, bukan bertumpuk, agar form rekanan tidak bersarang di form ini
-  if (tambah) return <RekananFormModal rekanan={{}} onClose={() => setTambah(false)} onTersimpan={(r) => setRekananId(String(r.id))} />;
+  if (tambah) return <RekananFormModal rekanan={{ satuan_kerja_kode: p.satuan_kerja_kode }} onClose={() => setTambah(false)} onTersimpan={(r) => setRekananId(String(r.id))} />;
 
   return (
     <CatatanModal
@@ -47,7 +47,7 @@ const TeruskanRekananModal = ({ pengajuan: p, ganti = false, onClose }) => {
       <FormField label={ganti ? 'Rekanan baru' : 'Rekanan'} required htmlFor="rekanan">
         <Select id="rekanan" value={rekananId} onChange={(e) => setRekananId(e.target.value)}>
           <option value="">Pilih rekanan</option>
-          {pilihan.map((r) => <option key={r.id} value={r.id}>{r.nama} ({r.bidang})</option>)}
+          {pilihan.map((r) => <option key={r.id} value={r.id}>{r.bidang ? `${r.nama} (${r.bidang})` : r.nama}</option>)}
         </Select>
       </FormField>
       <Button type="button" intent="cancel" leftIcon={<Plus size={16} />} onClick={() => setTambah(true)}>Tambah Rekanan Baru</Button>

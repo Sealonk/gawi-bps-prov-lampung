@@ -1,5 +1,5 @@
 import React from 'react';
-import { JENIS, LABEL_HASIL, LABEL_JENIS } from '../../../constants/bmnDemo';
+import { JENIS, LABEL_HASIL, LABEL_JENIS } from '../../../constants/bmn';
 import { formatTanggalIndo } from '../../../lib/dateUtils';
 import { KondisiBadge, PosisiBadge, SlaBadge } from './BmnStatusBadge';
 import BerkasLink from './BerkasLink';

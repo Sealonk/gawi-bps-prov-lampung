@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCheck, Download, RefreshCw, Wand2, X } from 'lucide-react';
+import { CheckCheck, Download, RefreshCw, X } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import FileUpload from '../../../../components/ui/FileUpload';
 import { getKondisiSekarang, terapkanKondisi } from '../../../../services/bmn/kondisiService';
 import { showAlert } from '../../../../lib/sweetalert';
 import { Badge, KondisiBadge } from '../../shared/BmnStatusBadge';
-import { useBmnAksi, useBmnQuery } from '../../shared/hooks/useBmn';
+import PilihSatker from '../../shared/PilihSatker';
+import { useBmnAksi, useBmnPeran, useBmnQuery } from '../../shared/hooks/useBmn';
 import { bacaFileExcel, periksaFileExcel, pesanGagalBaca } from '../../shared/utils/excel';
-import { bandingkanKondisi, contohKondisi, KOLOM_KONDISI, STATUS_BANDING, unduhTemplateKondisi, WAJIB_KONDISI } from '../utils/bandingkanKondisi';
+import { bandingkanKondisi, KOLOM_KONDISI, STATUS_BANDING, unduhTemplateKondisi, WAJIB_KONDISI } from '../utils/bandingkanKondisi';
 
 const JUDUL = ['Pilih', 'Kode / NUP', 'Nama Barang', 'Kondisi di GAWI', 'Kondisi di File Import', 'Status Perubahan'];
 
@@ -44,7 +45,9 @@ const TabelBanding = ({ hasil, dipilih, onToggle }) => (
 
 /** Menyamakan kondisi barang dengan file dari SAKTI. Hanya kolom kondisi yang berubah. */
 const UpdateKondisiPanel = ({ onClose }) => {
-  const { data: sekarang } = useBmnQuery(['kondisi-sekarang'], getKondisiSekarang);
+  const { profil } = useBmnPeran();
+  const [satker, setSatker] = useState(profil.satker);
+  const { data: sekarang, isError } = useBmnQuery(['kondisi-sekarang', satker], () => getKondisiSekarang(satker), { placeholderData: undefined });
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const [hasil, setHasil] = useState(null);
@@ -55,6 +58,13 @@ const UpdateKondisiPanel = ({ onClose }) => {
   const tampilkan = (baris) => {
     setHasil(bandingkanKondisi(baris, sekarang));
     setDipilih([]);
+  };
+
+  const gantiSatker = (kode) => {
+    setSatker(kode);
+    setFile(null);
+    setHasil(null);
+    setError('');
   };
 
   const handleFile = async (terpilih) => {
@@ -87,10 +97,12 @@ const UpdateKondisiPanel = ({ onClose }) => {
       <p className="text-sm text-gray-600 dark:text-gray-300">
         File berisi kolom Kode Barang, NUP, dan Kondisi. Hanya kondisi yang berubah; pemegang dan lokasi tetap.
       </p>
-      <FileUpload label="File Excel" accept=".xlsx" value={file} onChange={handleFile} error={error} helperText="Format .xlsx, maksimal 5 MB" />
+      <PilihSatker value={satker} onChange={gantiSatker} />
+      {isError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">Data barang gagal dimuat. Tutup lalu buka lagi jendela ini.</p>}
+      {sekarang?.length === 0 && <p className="text-sm text-gray-600 dark:text-gray-300">Belum ada barang di satker ini, jadi belum ada kondisi yang dapat diperbarui.</p>}
+      {sekarang?.length > 0 && <FileUpload label="File Excel" accept=".xlsx" value={file} onChange={handleFile} error={error} helperText="Format .xlsx, maksimal 5 MB" />}
       <div className="flex flex-wrap gap-2">
-        <Button intent="cancel" leftIcon={<Download size={16} />} disabled={!sekarang} onClick={handleTemplate}>Unduh Kondisi Sekarang</Button>
-        <Button intent="cancel" leftIcon={<Wand2 size={16} />} disabled={!sekarang} onClick={() => { setFile(null); setError(''); tampilkan(contohKondisi(sekarang)); }}>Pakai Contoh Data</Button>
+        <Button intent="cancel" leftIcon={<Download size={16} />} disabled={!sekarang?.length} onClick={handleTemplate}>Unduh Kondisi Sekarang</Button>
       </div>
 
       {hasil && <TabelBanding hasil={hasil} dipilih={dipilih} onToggle={toggle} />}

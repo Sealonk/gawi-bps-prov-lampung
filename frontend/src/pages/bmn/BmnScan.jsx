@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Card from '../../components/ui/Card';
+import { pesanGalat } from '../../services/bmn/bmnApi';
 import { scanBarang } from '../../services/bmn/barangService';
 import BmnPage from './shared/BmnPage';
 import { parseBmnQr, parseQrRuangan } from './shared/utils/parseBmnQr';
@@ -25,9 +26,9 @@ const BmnScan = () => {
   });
 
   const bukaKode = (kode) => {
-    const ruanganId = parseQrRuangan(kode);
-    if (ruanganId) {
-      navigate(`/bmn/monitoring/dbr/${ruanganId}`);
+    const tokenRuangan = parseQrRuangan(kode);
+    if (tokenRuangan) {
+      navigate(`/bmn/dbr/${tokenRuangan}`);
       return;
     }
     setDipilih(null);
@@ -58,7 +59,7 @@ const BmnScan = () => {
           <Card className="p-4 sm:p-6">
             {error && (
               <p role="alert" className="mb-4 rounded-xl bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-900 dark:text-red-100">
-                {error.message} Kode yang dibaca: <strong className="break-all">{qrToken}</strong>
+                {pesanGalat(error, 'Kode gagal diperiksa. Silakan coba lagi.')} Kode yang dibaca: <strong className="break-all">{qrToken}</strong>
               </p>
             )}
             <QrScanner onKode={bukaKode} proses={isFetching} />

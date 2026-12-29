@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Ban, CheckCircle2, Clock, PackageCheck, Truck, Wrench, XCircle } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
-import { POSISI } from '../../../../constants/bmnDemo';
+import { POSISI } from '../../../../constants/bmn';
 import BelumBisaModal, { TundaModal } from './BelumBisaModal';
 import PerbaikanSelesaiModal, { NotaPerbaikan } from './PerbaikanSelesaiModal';
 import SelesaikanLangsungModal from './SelesaikanLangsungModal';

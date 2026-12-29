@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Lock } from 'lucide-react';
-import { infoKondisi, LABEL_POSISI, LABEL_STATUS } from '../../../constants/bmnDemo';
+import { infoKondisi, LABEL_POSISI, LABEL_STATUS } from '../../../constants/bmn';
 
 const WARNA = {
   hijau: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\PerjadinPermohonan;
+use App\Services\BMN\BmnNotifikasiService;
 use App\Services\Dashboard\DashboardService;
 use App\Support\RoleGroups;
 use Carbon\Carbon;
@@ -92,7 +93,7 @@ class HomeController extends Controller
         return response()->json(['status' => 'success', 'data' => $result['data'], 'meta' => $result['meta']]);
     }
 
-    public function notifications(Request $request): JsonResponse
+    public function notifications(Request $request, BmnNotifikasiService $bmnNotifikasi): JsonResponse
     {
         $user = $request->user();
         if (!$user) return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
@@ -133,7 +134,10 @@ class HomeController extends Controller
         });
 
         $readSet = array_flip(Cache::get('notifications:read:v1:user:' . $userId, []));
-        $notifications = array_values(array_filter($result['data'], fn($n) => !isset($readSet[(string) ($n['id'] ?? '')])));
+        // Notifikasi BMN di luar cache supaya antrean yang baru diproses langsung hilang
+        $semua = [...$result['data'], ...$bmnNotifikasi->untuk($request)];
+        usort($semua, fn($a, $b) => strcmp((string) ($b['createdAt'] ?? ''), (string) ($a['createdAt'] ?? '')));
+        $notifications = array_values(array_filter($semua, fn($n) => !isset($readSet[(string) ($n['id'] ?? '')])));
 
         return response()->json([
             'status' => 'success',

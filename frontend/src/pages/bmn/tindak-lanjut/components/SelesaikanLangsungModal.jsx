@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { PENYELESAIAN, POSISI } from '../../../../constants/bmnDemo';
+import { PENYELESAIAN, POSISI } from '../../../../constants/bmn';
 import { kondisiPenyelesaian, selesaikanLangsung } from '../../../../services/bmn/perbaikanService';
 import BerkasUpload from '../../shared/BerkasUpload';
 import { KondisiBadge } from '../../shared/BmnStatusBadge';

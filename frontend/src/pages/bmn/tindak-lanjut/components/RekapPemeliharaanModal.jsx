@@ -18,7 +18,7 @@ const TOTAL_LEBAR = KOLOM_REKAP.reduce((n, k) => n + k.lebar, 0);
 const DokumenRekap = ({ baris, periode }) => (
   <article style={{ background: '#fff', color: '#111', fontFamily: 'Arial, sans-serif', fontSize: 8.5, lineHeight: 1.35 }}>
     <h1 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Rekap Pemeliharaan BMN</h1>
-    <p style={{ margin: '2px 0 10px', fontSize: 10 }}>Tanggal pengajuan {periode}. Data contoh untuk presentasi.</p>
+    <p style={{ margin: '2px 0 10px', fontSize: 10 }}>Tanggal pengajuan {periode}.</p>
     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
       <thead>
         <tr>{KOLOM_REKAP.map((k) => <th key={k.key} style={{ ...SEL, width: `${(k.lebar / TOTAL_LEBAR) * 100}%`, background: '#eee' }}>{k.label}</th>)}</tr>
@@ -30,7 +30,7 @@ const DokumenRekap = ({ baris, periode }) => (
   </article>
 );
 
-const Pratinjau = ({ baris }) => (
+const Pratinjau = ({ baris, kosong }) => (
   <div className="max-h-96 overflow-auto rounded-xl border border-gray-200 dark:border-gray-700">
     <table className="text-sm text-left">
       <thead className="sticky top-0 bg-gray-50 dark:bg-gray-900 text-xs text-gray-600 dark:text-gray-300">
@@ -42,7 +42,7 @@ const Pratinjau = ({ baris }) => (
             {KOLOM_REKAP.map((k) => <td key={k.key} className="px-3 py-2 align-top whitespace-pre-line" style={{ minWidth: `${k.lebar * 6}px` }}>{b[k.key]}</td>)}
           </tr>
         ))}
-        {baris.length === 0 && <tr><td colSpan={KOLOM_REKAP.length} className="px-3 py-10 text-center text-gray-500">Tidak ada perbaikan pada rentang tanggal ini.</td></tr>}
+        {baris.length === 0 && <tr><td colSpan={KOLOM_REKAP.length} className="px-3 py-10 text-center text-gray-500">{kosong}</td></tr>}
       </tbody>
     </table>
   </div>
@@ -52,8 +52,10 @@ const Pratinjau = ({ baris }) => (
 const RekapPemeliharaanModal = ({ onClose }) => {
   const [dari, setDari] = useState(() => `${toIsoDate().slice(0, 4)}-01-01`);
   const [sampai, setSampai] = useState(() => toIsoDate());
-  const { data: baris = [] } = useBmnQuery(['rekap-pemeliharaan', dari, sampai], () => getRekapPemeliharaan({ dari, sampai }));
+  const { data: baris = [], isPending, isError } = useBmnQuery(['rekap-pemeliharaan', dari, sampai], () => getRekapPemeliharaan({ dari, sampai }));
   const periode = `${dari ? formatTanggalIndo(dari) : 'awal'} sampai ${sampai ? formatTanggalIndo(sampai) : 'sekarang'}`;
+
+  const ringkasan = isError ? 'Rekap gagal dimuat. Periksa rentang tanggalnya.' : `${baris.length} perbaikan`;
 
   const handleExcel = async () => {
     try {
@@ -74,8 +76,8 @@ const RekapPemeliharaanModal = ({ onClose }) => {
           <Input id="rekap-sampai" type="date" value={sampai} min={dari || undefined} onChange={(e) => setSampai(e.target.value)} />
         </FormField>
       </div>
-      <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">{baris.length} perbaikan</p>
-      <Pratinjau baris={baris} />
+      <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">{isPending ? 'Memuat data...' : ringkasan}</p>
+      <Pratinjau baris={baris} kosong={isPending ? 'Memuat data...' : 'Tidak ada perbaikan pada rentang tanggal ini.'} />
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <Button intent="cancel" leftIcon={<X size={16} />} onClick={onClose}>Tutup</Button>
         <Button intent="edit" leftIcon={<Printer size={16} />} disabled={baris.length === 0} onClick={() => window.print()}>Cetak</Button>

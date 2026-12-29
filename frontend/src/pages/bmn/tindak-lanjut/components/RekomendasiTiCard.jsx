@@ -1,6 +1,6 @@
 import React from 'react';
 import { Clock, SendHorizontal, UserCheck } from 'lucide-react';
-import { POSISI } from '../../../../constants/bmnDemo';
+import { POSISI } from '../../../../constants/bmn';
 import { Badge } from '../../shared/BmnStatusBadge';
 import { tanggalJam } from '../../shared/utils/waktu';
 

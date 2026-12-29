@@ -29,8 +29,8 @@ const MasterRekananTab = () => {
 
   const columns = [
     { key: 'nama', label: 'Nama rekanan', render: (r) => <span className="font-medium">{r.nama}</span> },
-    { key: 'bidang', label: 'Bidang', render: (r) => r.bidang },
-    { key: 'kontak', label: 'Kontak', render: (r) => <>{r.kontak}<span className="block text-xs text-gray-500 dark:text-gray-400">{r.telepon}</span></> },
+    { key: 'bidang', label: 'Bidang', render: (r) => r.bidang || '-' },
+    { key: 'kontak', label: 'Kontak', render: (r) => <>{r.kontak || '-'}<span className="block text-xs text-gray-500 dark:text-gray-400">{r.telepon}</span></> },
     { key: 'alamat', label: 'Alamat', render: (r) => r.alamat || '-' },
     { key: 'aktif', label: 'Status', render: (r) => <Badge warna={r.aktif ? 'hijau' : 'abu'}>{r.aktif ? 'Aktif' : 'Nonaktif'}</Badge> },
     {
@@ -53,7 +53,7 @@ const MasterRekananTab = () => {
         onChange={(status) => tabel.setFilter({ status })}
       />
       <TableToolbar search={tabel.search} onSearchChange={tabel.setSearch} searchPlaceholder="Cari nama atau bidang" onAdd={() => setForm({})} addButtonLabel="Tambah Rekanan" />
-      <BmnTable columns={columns} hasil={data} loading={isPending} error={error} onPageChange={tabel.setPage} kosong="Belum ada rekanan." />
+      <BmnTable columns={columns} hasil={data} loading={isPending} error={error} onPageChange={tabel.setPage} kosong={tabel.search ? 'Tidak ada rekanan yang cocok.' : 'Belum ada rekanan.'} />
       {form && <RekananFormModal rekanan={form} onClose={() => setForm(null)} />}
     </>
   );

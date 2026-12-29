@@ -5,7 +5,6 @@ import { queryClient } from './lib/queryClient';
 import { ThemeProvider } from './contexts/ThemeContext';
 import AuthProvider from './contexts/AuthProvider';
 import ProtectedRoute from './components/layout/ProtectedRoute';
-import { IS_BMN_DEMO } from './lib/demoMode';
 import RoleRoute from './components/layout/RoleRoute';
 import Loading from './components/ui/Loading';
 import {
@@ -17,6 +16,7 @@ import {
   MASTER_PERJADIN_ROLES,
   INFORMASI_ROLES,
   BMN_ADMIN_ROLES,
+  BMN_TINDAK_LANJUT_ROLES,
   KEUANGAN_NOTIFIKASI_ROLES,
 } from './constants/roles';
 import {
@@ -106,6 +106,7 @@ const BmnPengajuan = lazy(() => import('./pages/bmn/BmnPengajuan'));
 const BmnPengajuanFormulir = lazy(() => import('./pages/bmn/BmnPengajuanFormulir'));
 const BmnMasterBarang = lazy(() => import('./pages/bmn/BmnMasterBarang'));
 const BmnMasterRekanan = lazy(() => import('./pages/bmn/BmnMasterRekanan'));
+const BmnMasterRuangan = lazy(() => import('./pages/bmn/BmnMasterRuangan'));
 const BmnTindakLanjut = lazy(() => import('./pages/bmn/BmnTindakLanjut'));
 const BmnTindakLanjutDetail = lazy(() => import('./pages/bmn/BmnTindakLanjutDetail'));
 const BmnUsulanPenghapusan = lazy(() => import('./pages/bmn/BmnUsulanPenghapusan'));
@@ -148,14 +149,14 @@ function App() {
             <Suspense fallback={<Loading />}>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/login" element={IS_BMN_DEMO ? <Navigate to="/bmn/monitoring" replace /> : <Login />} />
+                <Route path="/login" element={<Login />} />
                 <Route path="/auth/sso/callback" element={<SsoCallback />} />
                 <Route path="/sso/callback" element={<SsoCallback />} />
                 <Route path="/laporan-public/:token" element={<LaporanPublic />} />
                 <Route path="/aktivitas-public/:token" element={<AktivitasPublic />} />
-                {/* QR pintu ruangan; di luar mode demo belum ada datanya, jadi tetap meminta login */}
-                <Route path="/bmn/dbr/:ruanganId" element={IS_BMN_DEMO ? <BmnDbrPublik /> : <Navigate to="/login" replace />} />
-                <Route path="/bmn/dbr/snapshot/:snapshotId" element={IS_BMN_DEMO ? <BmnDbrPublik /> : <Navigate to="/login" replace />} />
+                {/* QR pintu ruangan BMN, dibuka dengan token acak tanpa login */}
+                <Route path="/bmn/dbr/:token" element={<BmnDbrPublik />} />
+                <Route path="/bmn/dbr/:token/snapshot/:snapshotId" element={<BmnDbrPublik />} />
 
                 {/* Protected Routes */}
                 <Route element={<ProtectedRoute />}>
@@ -280,24 +281,31 @@ function App() {
                   <Route path="/dokumen/pengajuan/fp-bos" element={<FPBOS />} />
                   <Route path="/dokumen/monitoring" element={<DokumenMonitoring />} />
 
-                  {/* BMN (Barang Milik Negara) - Superadmin & Admin */}
-                  <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
-                    <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
-                    <Route path="/bmn/monitoring/dbr/:ruanganId" element={<BmnDbr />} />
-                    <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
-                    <Route path="/bmn/pengajuan/formulir" element={<BmnPengajuanFormulir />} />
-                    <Route path="/bmn/data-master" element={<BmnTabLama utama="/bmn/data-master/barang" lain="/bmn/data-master/rekanan" tabLain="rekanan" />} />
-                    <Route path="/bmn/data-master/barang" element={<BmnMasterBarang />} />
-                    <Route path="/bmn/data-master/rekanan" element={<BmnMasterRekanan />} />
+                  {/* BMN (Barang Milik Negara) - Semua pegawai */}
+                  <Route path="/bmn" element={<Navigate to="/bmn/monitoring" replace />} />
+                  <Route path="/bmn/monitoring" element={<BmnMonitoring />} />
+                  <Route path="/bmn/monitoring/dbr/:ruanganId" element={<BmnDbr />} />
+                  <Route path="/bmn/pengajuan" element={<BmnPengajuan />} />
+                  <Route path="/bmn/pengajuan/formulir" element={<BmnPengajuanFormulir />} />
+                  <Route path="/bmn/scan" element={<BmnScan />} />
+                  <Route path="/bmn/scan/:qrToken" element={<BmnScan />} />
+                  <Route path="/bmn/qr/:qrToken" element={<BmnQrRedirect />} />
+
+                  {/* BMN - Admin TI & Admin BMN */}
+                  <Route element={<RoleRoute allowed={BMN_TINDAK_LANJUT_ROLES} />}>
                     <Route path="/bmn/tindak-lanjut" element={<BmnTindakLanjut />} />
                     <Route path="/bmn/tindak-lanjut/:id" element={<BmnTindakLanjutDetail />} />
+                  </Route>
+
+                  {/* BMN - Admin BMN */}
+                  <Route element={<RoleRoute allowed={BMN_ADMIN_ROLES} />}>
+                    <Route path="/bmn/data-master" element={<BmnTabLama utama="/bmn/data-master/barang" lain="/bmn/data-master/rekanan" tabLain="rekanan" />} />
+                    <Route path="/bmn/data-master/barang" element={<BmnMasterBarang />} />
+                    <Route path="/bmn/data-master/ruangan" element={<BmnMasterRuangan />} />
+                    <Route path="/bmn/data-master/rekanan" element={<BmnMasterRekanan />} />
                     <Route path="/bmn/penghapusan" element={<BmnTabLama utama="/bmn/penghapusan/usulan" lain="/bmn/penghapusan/sk" tabLain="sk" />} />
                     <Route path="/bmn/penghapusan/usulan" element={<BmnUsulanPenghapusan />} />
                     <Route path="/bmn/penghapusan/sk" element={<BmnSkPenghapusan />} />
-                    <Route path="/bmn/scan" element={<BmnScan />} />
-                    <Route path="/bmn/scan/:qrToken" element={<BmnScan />} />
-                    <Route path="/bmn/qr/:qrToken" element={<BmnQrRedirect />} />
-                    <Route path="/bmn" element={<Navigate to="/bmn/monitoring" replace />} />
                   </Route>
 
                   {/* Keuangan - Superadmin, Admin, Keuangan Roles */}

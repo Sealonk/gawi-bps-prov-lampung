@@ -1,5 +1,5 @@
-import { KATEGORI, NILAI_KONDISI } from '../../../../constants/bmnDemo.js';
-import { isValidIsoDate, toIsoDate } from '../../../../lib/dateUtils.js';
+import { KATEGORI, NILAI_KONDISI } from '../../../../constants/bmn';
+import { isValidIsoDate } from '../../../../lib/dateUtils.js';
 import { teksSel, unduhExcel } from '../../shared/utils/excel.js';
 
 export const KOLOM = [
@@ -8,24 +8,27 @@ export const KOLOM = [
 ];
 export const WAJIB = ['kategori', 'jenis_bmn', 'kode_barang', 'nup', 'nama_barang'];
 
-/** Contoh isian untuk template dan tombol "Pakai Contoh Data"; sebagian sengaja salah. */
-export const BARIS_CONTOH = [
-  ['tik', 'Tablet', '3100102009', 1, 'Tablet Samsung Galaxy Tab S9', 'Samsung', 'Galaxy Tab S9', 'Baik', '2025-03-10', 9800000, 'Lantai 1 - Gudang BMN'],
-  ['tik', 'Tablet', '3100102009', 2, 'Tablet Samsung Galaxy Tab S9', 'Samsung', 'Galaxy Tab S9', 'Baik', '2025-03-10', 9800000, 'Lantai 1 - Gudang BMN'],
-  ['non_tik', 'Lemari', '3050104002', 7, 'Lemari Arsip Lion 4 Laci', 'Lion', 'L-44', 'Baik', '2024-08-01', 2650000, 'Lantai 2 - Ruang Umum'],
-];
-export const BARIS_CONTOH_SALAH = [
-  ['tik', 'Laptop', '3100102002', 14, 'Laptop Dell Latitude 5430', 'Dell', 'Latitude 5430', 'Baik', '2024-01-05', 17250000, 'Lantai 1 - Gudang BMN'],
-  ['tik', 'Tablet', '31001', 3, 'Tablet tanpa kode lengkap', 'Samsung', 'Tab A9', 'Baik', '2025-03-10', 3500000, 'Lantai 1 - Gudang BMN'],
-  ['non_tik', 'Kursi', '3050201003', 113, '', 'Chitose', 'Yamato', 'Hilang', '2024-08-01', 950000, 'Lantai 2 - Ruang Umum'],
-];
+const TANDA_CONTOH = 'CONTOH, HAPUS BARIS INI';
+/** Satu baris contoh pada template. Baris ini tidak akan tersimpan walaupun lupa dihapus. */
+const BARIS_CONTOH = ['tik', 'Laptop', '3100102002', 1, `${TANDA_CONTOH} - Laptop Lenovo ThinkPad T14`, 'Lenovo', 'ThinkPad T14', 'Baik', '2025-03-10', 17500000, 'Lantai 1 - Gudang BMN', 'RAM 16 GB, SSD 512 GB', 'notebook'];
 
 const normalKategori = (teks) => {
   const kunci = teks.toLowerCase().replace(/[\s-]+/g, '_');
   return KATEGORI.find((k) => k.value === kunci)?.value;
 };
 
+/** Semua `kode.nup` pada file, untuk ditanyakan ke server sebelum barisnya dipisahkan. */
+export const kunciBaris = (baris) => [
+  ...new Set(
+    baris
+      .map((sel) => [teksSel(sel[KOLOM.indexOf('kode_barang')]), teksSel(sel[KOLOM.indexOf('nup')])])
+      .filter(([kode, nup]) => /^\d{10}$/.test(kode) && /^[1-9]\d*$/.test(nup))
+      .map(([kode, nup]) => `${kode}.${nup}`)
+  ),
+];
+
 const periksaBaris = (b, terdaftar) => {
+  if (b.nama_barang.startsWith(TANDA_CONTOH)) return ['baris contoh dari template'];
   const masalah = WAJIB.filter((k) => !b[k]).map((k) => `${k} kosong`);
   if (b.kategori && !normalKategori(b.kategori)) masalah.push('kategori harus tik atau non_tik');
   if (b.kode_barang && !/^\d{10}$/.test(b.kode_barang)) masalah.push('kode_barang harus 10 digit');
@@ -64,7 +67,7 @@ export const pisahkanBaris = (baris, kodeTerdaftar, nomorAwal = 2) => {
       kategori: normalKategori(b.kategori),
       nup: Number(b.nup),
       kondisi: b.kondisi || 'Baik',
-      tanggal_perolehan: b.tanggal_perolehan || toIsoDate(),
+      tanggal_perolehan: b.tanggal_perolehan || null,
       nilai_perolehan: Number(b.nilai_perolehan) || 0,
       lokasi_ruangan: b.lokasi_ruangan || null,
     });
@@ -77,5 +80,5 @@ export const unduhTemplate = () =>
     namaFile: 'Template_Import_Barang_BMN.xlsx',
     sheet: 'Barang BMN',
     kolom: KOLOM.map((k) => ({ key: k, label: k })),
-    baris: [Object.fromEntries(KOLOM.map((k, i) => [k, BARIS_CONTOH[0][i] ?? '']))],
+    baris: [Object.fromEntries(KOLOM.map((k, i) => [k, BARIS_CONTOH[i] ?? '']))],
   });

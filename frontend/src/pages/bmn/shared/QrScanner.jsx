@@ -1,20 +1,12 @@
 import React, { useState } from 'react';
-import { Camera, CameraOff, Search, Wand2 } from 'lucide-react';
+import { Camera, CameraOff, Search } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
-import { getData } from '../../../services/bmn/bmnDemoStore';
 import FormField from './FormField';
 import useKameraQr from './hooks/useKameraQr';
 
-/** Memilih barang contoh secara acak; bergantian antara QR baru dan QR lama. */
-const kodeSimulasi = () => {
-  const barangs = getData().barangs.filter((b) => !b.terkunci);
-  const barang = barangs[Math.floor(Math.random() * barangs.length)];
-  return Math.random() < 0.5 ? barang.qr_token : barang.qr_lama;
-};
-
 /**
- * Pembaca QR: kamera, input manual, dan tombol simulasi untuk presentasi.
+ * Pembaca QR: kamera atau input manual.
  *
  * @param {(kode: string) => void} onKode - Dipanggil saat kode terbaca atau diketik
  */
@@ -42,16 +34,11 @@ const QrScanner = ({ onKode, proses }) => {
         {aktif && <div className="absolute inset-0 m-auto size-48 rounded-2xl border-4 border-white/80 pointer-events-none" />}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        {aktif ? (
-          <Button intent="cancel" className="h-12" leftIcon={<CameraOff size={18} />} onClick={matikan}>Matikan Kamera</Button>
-        ) : (
-          <Button intent="submit" className="h-12" leftIcon={<Camera size={18} />} onClick={nyalakan}>Buka Kamera</Button>
-        )}
-        <Button intent="cancel" className="h-12" leftIcon={<Wand2 size={18} />} disabled={proses} onClick={() => onKode(kodeSimulasi())}>
-          Simulasikan Scan
-        </Button>
-      </div>
+      {aktif ? (
+        <Button intent="cancel" className="h-12 w-full" leftIcon={<CameraOff size={18} />} onClick={matikan}>Matikan Kamera</Button>
+      ) : (
+        <Button intent="submit" className="h-12 w-full" leftIcon={<Camera size={18} />} onClick={nyalakan}>Buka Kamera</Button>
+      )}
 
       <form onSubmit={handleSubmit}>
         <FormField label="Atau ketik kode" htmlFor="kode-manual" hint="Contoh: 3100102002.14, NUP saja, atau kode BMN-...">

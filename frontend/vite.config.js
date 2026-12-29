@@ -6,11 +6,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, new URL('.', import.meta.url).pathname, '')
 
-  // Mode ini mematikan login, jadi tidak boleh ikut terpasang di produksi
-  if (env.VITE_BMN_PREVIEW_DEPLOY === 'true' && env.VERCEL_GIT_COMMIT_REF === 'main') {
-    throw new Error('VITE_BMN_PREVIEW_DEPLOY tidak boleh aktif pada branch main. Hapus variabel ini dari pengaturan deploy.')
-  }
-
   const rawBase = env.VITE_BASE_PATH || '/'
   let normalizedBase = rawBase
 

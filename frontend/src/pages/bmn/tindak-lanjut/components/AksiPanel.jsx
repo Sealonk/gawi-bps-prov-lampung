@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Ban, CheckCircle2, PackagePlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../../../../components/ui/Button';
-import { JENIS, PERAN, POSISI } from '../../../../constants/bmnDemo';
+import { JENIS, POSISI } from '../../../../constants/bmn';
 import { useBmnPeran } from '../../shared/hooks/useBmn';
 import { bisaDidaftarkan } from '../../../../services/bmn/barangService';
 import UnitBulkModal from '../../data-master/components/UnitBulkModal';
@@ -20,22 +20,22 @@ const LABEL_SETUJU = {
 
 const Pesan = ({ children }) => <p className="text-sm text-gray-600 dark:text-gray-300">{children}</p>;
 
-/** Pesan bila tidak ada aksi untuk peran aktif, atau null bila ada aksi. */
-const pesanTanpaAksi = (p, peran) => {
+/** Pesan bila tidak ada aksi untuk pengguna ini, atau null bila ada aksi. */
+const pesanTanpaAksi = (p, bisa) => {
   if (p.posisi === POSISI.SELESAI) return p.status === 'ditolak' ? 'Pengajuan ini ditolak.' : 'Pengajuan ini sudah selesai.';
   if (p.posisi === POSISI.DRAFT) return 'Pengajuan belum dikirim pemohon.';
   if (p.posisi === POSISI.DIPINJAM) return `Barang sedang dipinjam ${p.pemohon_nama}. Pengajuan selesai setelah barang dikembalikan lewat layanan Pengembalian.`;
-  if (p.posisi === POSISI.ADMIN_TI && peran !== PERAN.ADMIN_TI) return 'Menunggu rekomendasi dari Admin TI.';
-  if (p.posisi !== POSISI.ADMIN_TI && peran !== PERAN.ADMIN_BMN) return 'Menunggu tindak lanjut Admin BMN.';
+  if (p.posisi === POSISI.ADMIN_TI && !bisa('rekomendasi_ti')) return 'Menunggu rekomendasi dari Admin TI.';
+  if (p.posisi !== POSISI.ADMIN_TI && !bisa('kelola_tiket')) return 'Menunggu tindak lanjut Admin BMN.';
   return null;
 };
 
-/** Aksi yang tersedia sesuai posisi pengajuan dan peran simulasi. */
+/** Aksi yang tersedia sesuai posisi pengajuan dan izin pengguna. */
 const AksiPanel = ({ pengajuan: p }) => {
-  const { peran } = useBmnPeran();
+  const { bisa } = useBmnPeran();
   const [modal, setModal] = useState(null);
   const tutup = () => setModal(null);
-  const pesan = pesanTanpaAksi(p, peran);
+  const pesan = pesanTanpaAksi(p, bisa);
 
   if (pesan) {
     return (
@@ -44,11 +44,11 @@ const AksiPanel = ({ pengajuan: p }) => {
         {p.hasil === 'tidak_bisa_diperbaiki' && (
           <Pesan>
             Barang Rusak Berat dan masuk Penampungan penghapusan.{' '}
-            {peran === PERAN.ADMIN_BMN && <Link to="/bmn/penghapusan/usulan" className="font-medium text-primary hover:underline">Buka Penampungan</Link>}
+            {bisa('penghapusan') && <Link to="/bmn/penghapusan/usulan" className="font-medium text-primary hover:underline">Buka Penampungan</Link>}
           </Pesan>
         )}
         {p.barang_didaftarkan_ids?.length > 0 && <Pesan>{p.barang_didaftarkan_ids.length} barang sudah didaftarkan ke Data Master.</Pesan>}
-        {peran === PERAN.ADMIN_BMN && bisaDidaftarkan(p) && (
+        {bisa('data_master') && bisaDidaftarkan(p) && (
           <>
             <Pesan>Bila barang sudah datang, daftarkan beserta nota dan fotonya.</Pesan>
             <Button intent="submit" className="w-full" leftIcon={<PackagePlus size={18} />} onClick={() => setModal('daftarkan')}>Daftarkan Barang</Button>

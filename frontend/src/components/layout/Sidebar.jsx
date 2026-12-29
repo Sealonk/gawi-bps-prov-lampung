@@ -5,9 +5,7 @@ import { ROLES, RINCIAN_BIAYA_ROLES, KEUANGAN_NOTIFIKASI_SIDEBAR_ROLES, AKTIVITA
 import { checkRole } from '../../utils/roleHelper';
 import logo from '../../assets/img/gawi.png';
 import Button from '../ui/Button';
-import { IS_BMN_DEMO } from '../../lib/demoMode';
 import useBmnMenu from '../../hooks/useBmnMenu';
-import { MenuNonaktif, menuNonaktif, SubMenuNonaktif, USER_MENU_DEMO } from './sidebar/menuDemo';
 
 const hasActiveDescendant = (nodes, pathname) => {
   return React.Children.toArray(nodes).some((child) => {
@@ -29,7 +27,7 @@ const hasActiveDescendant = (nodes, pathname) => {
 
 const SidebarContext = React.createContext({ isCollapsed: false, onToggle: () => {} });
 
-const SidebarLink = ({ to, icon, label, active, children, bukaAwal = false, tetapAktif = false }) => {
+const SidebarLink = ({ to, icon, label, active, children }) => {
   const location = useLocation();
   const isActive = active || location.pathname === to;
   const [isOpen, setIsOpen] = React.useState(false);
@@ -38,13 +36,9 @@ const SidebarLink = ({ to, icon, label, active, children, bukaAwal = false, teta
   React.useEffect(() => {
     if (children) {
       const hasActiveChild = hasActiveDescendant(children, location.pathname);
-      setIsOpen(hasActiveChild || bukaAwal);
+      setIsOpen(hasActiveChild);
     }
-  }, [location.pathname, children, bukaAwal]);
-
-  if (!tetapAktif && menuNonaktif({ to, children })) {
-    return <MenuNonaktif icon={icon} label={label} isCollapsed={isCollapsed} grup={Boolean(children)} />;
-  }
+  }, [location.pathname, children]);
 
   if (children) {
     const hasActiveChild = hasActiveDescendant(children, location.pathname);
@@ -144,8 +138,6 @@ const SubLink = ({ to, label, activePrefix }) => {
   const location = useLocation();
   const isActive = location.pathname === to || Boolean(activePrefix && location.pathname.startsWith(activePrefix));
 
-  if (menuNonaktif({ to })) return <SubMenuNonaktif label={label} />;
-
   return (
     <Link
       to={to}
@@ -173,9 +165,7 @@ const SectionTitle = ({ title }) => {
 };
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
-  const { user: userLogin } = useAuth();
-  // Demo BMN menampilkan semua menu; menu di luar BMN menjadi abu-abu lewat `menuNonaktif`
-  const user = IS_BMN_DEMO ? USER_MENU_DEMO : userLogin;
+  const { user } = useAuth();
   const { submenu: submenuBmn, dataMaster: dataMasterBmn } = useBmnMenu();
   const location = useLocation();
 
@@ -289,12 +279,8 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
 
   const showAktivitas = checkRole(user, AKTIVITAS_ACCESS_ROLES);
 
-  // BMN (Barang Milik Negara) – Sementara hanya untuk Superadmin dan Admin
-  const showBMN =
-    isSuperAdmin ||
-    isAdmin ||
-    roleNames.includes(ROLES.ADMIN) ||
-    roleNames.some((r) => typeof r === 'string' && (r.endsWith(ROLES.ADMIN) || r.endsWith(ROLES.SUPERADMIN) || r.includes(ROLES.ADMIN)));
+  // BMN (Barang Milik Negara) – Untuk semua pegawai; submenunya disaring di useBmnMenu
+  const showBMN = true;
 
   // Keuangan – Untuk Superadmin, Admin, dan Role Keuangan (Superadmin, Admin, Operator Notifikasi, Supervisor)
   const showKeuangan =
@@ -349,8 +335,6 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
   }, []);
 
   const isCollapsed = !isOpen && isDesktop;
-  // Pada demo, grup MASTER > Data langsung terbuka untuk Admin BMN agar Data Master BMN terlihat
-  const bukaMasterAwal = IS_BMN_DEMO && Boolean(dataMasterBmn);
 
   return (
     <>
@@ -520,15 +504,8 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
               {showAktivitas && <SidebarLink to="/aktivitas" icon="event_note" label="Aktivitas" />}
 
               {showBMN && (
-                <SidebarLink icon="inventory_2" label="BMN" bukaAwal={IS_BMN_DEMO}>
-                  {IS_BMN_DEMO ? (
-                    submenuBmn.map((m) => <SubLink key={m.to} to={m.to} label={m.label} activePrefix={m.aktif} />)
-                  ) : (
-                    <>
-                      <SubLink to="/bmn/monitoring" label="Monitoring" />
-                      <SubLink to="/bmn/pengajuan" label="Pengajuan" />
-                    </>
-                  )}
+                <SidebarLink icon="inventory_2" label="BMN">
+                  {submenuBmn.map((m) => <SubLink key={m.to} to={m.to} label={m.label} activePrefix={m.aktif} />)}
                 </SidebarLink>
               )}
 
@@ -544,14 +521,14 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 <>
                   <SectionTitle title="MASTER" />
                   {showMaster && (
-                    <SidebarLink icon="database" label="Data" tetapAktif={IS_BMN_DEMO} bukaAwal={bukaMasterAwal}>
+                    <SidebarLink icon="database" label="Data">
                       {showSatuanKerja && <SubLink to="/master/satuan-kerja" label="Satuan Kerja" />}
                       {showTimKerja && <SubLink to="/master/tim-kerja" label="Tim Kerja" />}
                       {showPOK && <SubLink to="/master/pok" label="POK" />}
                       {showPegawai && <SubLink to="/master/pegawai" label="Pegawai" />}
                       {showMitra && <SubLink to="/master/mitra" label="Mitra" />}
                       {showStakeholder && <SubLink to="/master/stakeholder" label="Stakeholder" />}
-                      {IS_BMN_DEMO && dataMasterBmn && <SubLink to={dataMasterBmn.to} label={dataMasterBmn.label} activePrefix={dataMasterBmn.aktif} />}
+                      {dataMasterBmn && <SubLink to={dataMasterBmn.to} label={dataMasterBmn.label} activePrefix={dataMasterBmn.aktif} />}
                       {showRapatRuangan && <SubLink to="/master/ruangan" label="Ruangan" />}
                       {showZoomAccount && <SubLink to="/master/akun-zoom" label="Akun Zoom" />}
                       {showBankAccount && <SubLink to="/master/akun-bank" label="Akun Bank" />}
@@ -559,7 +536,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                       {showPengguna && <SubLink to="/master/pengguna" label="Pengguna" />}
                       {showPengguna && <SubLink to="/master/configs" label="Configs" />}
                       {showOtorisasi && (
-                        <details className="group/sub" open={isOtorisasiOpen || bukaMasterAwal}>
+                        <details className="group/sub" open={isOtorisasiOpen}>
                           <summary className={`flex cursor-pointer items-center justify-between px-3 py-2 text-sm rounded-md transition-colors list-none ${
                             isOtorisasiOpen ? 'text-white font-medium' : 'text-slate-400 hover:text-white hover:bg-white/5'
                           }`}>

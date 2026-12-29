@@ -1,6 +1,5 @@
 import React from 'react';
 import { PackageCheck } from 'lucide-react';
-import { GUDANG_BMN } from '../../../../constants/bmnDemo';
 import { serahkanKembali } from '../../../../services/bmn/perbaikanService';
 import { useBmnAksi } from '../../shared/hooks/useBmn';
 import CatatanModal from './CatatanModal';
@@ -13,7 +12,7 @@ const SerahKembaliModal = ({ pengajuan: p, onClose }) => {
   return (
     <CatatanModal title={labelSerahKembali(p)} label="Catatan (opsional)" tombol={penerima ? 'Serahkan' : 'Simpan'} icon={<PackageCheck size={16} />} proses={proses} onKirim={jalankan} onClose={onClose}>
       <p className="text-sm text-gray-700 dark:text-gray-300">
-        {penerima ? <>Barang diserahkan kembali ke <strong>{penerima}</strong>.</> : <>Barang belum punya pemegang, jadi disimpan di {GUDANG_BMN}.</>}{' '}
+        {penerima ? <>Barang diserahkan kembali ke <strong>{penerima}</strong>.</> : <>Barang belum punya pemegang, jadi disimpan di Gudang BMN.</>}{' '}
         Kondisi menjadi Baik. Tidak perlu BAST baru; catatan ini cukup.
       </p>
     </CatatanModal>

@@ -9,11 +9,11 @@ import BmnPage from './shared/BmnPage';
 import BarangFilter from './shared/BarangFilter';
 import BarangDetailModal from './shared/BarangDetailModal';
 import BarangBerpindahModal from './shared/BarangBerpindahModal';
-import { PERAN, RUANGAN } from '../../constants/bmnDemo';
 import QrRuanganModal from './dbr/components/QrRuanganModal';
 import NavHalaman from './shared/NavHalaman';
 import TombolScanQr from './shared/TombolScanQr';
 import { getBarangs } from '../../services/bmn/barangService';
+import { getRuangans } from '../../services/bmn/ruanganService';
 import { useBmnPeran, useBmnQuery, useTabel } from './shared/hooks/useBmn';
 import MonitoringStats from './monitoring/components/MonitoringStats';
 import PersetujuanPerpindahanPanel from './monitoring/components/PersetujuanPerpindahanPanel';
@@ -33,13 +33,17 @@ const PILL = [
 
 const BmnMonitoring = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { peran } = useBmnPeran();
+  const { bisa } = useBmnPeran();
+  const admin = bisa('data_master');
   const [tab, setTab] = useState(() => (searchParams.get('kelompok') === 'ruangan' ? 'ruangan' : 'barang'));
   const [qrRuangan, setQrRuangan] = useState(null);
   const [pindah, setPindah] = useState(null);
   const tabel = useTabel({ kategori: '' });
   const { search, kondisi, tipe } = tabel.params;
   const { data: ringkasan } = useBmnQuery(['barang-jumlah', { search, kondisi, tipe }], () => getBarangs({ search, kondisi, tipe, per_page: 1 }));
+  // Alamat QR pintu hanya dikirim server kepada Admin BMN
+  const { data: ruangan } = useBmnQuery(['ruangan', 'qr'], () => getRuangans({ status: 'aktif', per_page: 500 }), { enabled: admin && tab === 'ruangan' });
+  const ruangans = ruangan?.data ?? [];
   const barangId = searchParams.get('barang');
 
   const bukaDetail = (barang) => setSearchParams({ barang: barang.id });
@@ -60,7 +64,7 @@ const BmnMonitoring = () => {
       icon="monitoring"
       actions={<TombolScanQr />}
     >
-      {peran === PERAN.ADMIN_BMN && <PersetujuanPerpindahanPanel sorotId={searchParams.get('perpindahan')} />}
+      {admin && <PersetujuanPerpindahanPanel sorotId={searchParams.get('perpindahan')} />}
       <MonitoringStats kondisi={tabel.filter.kondisi} onKondisi={(kondisi) => tabel.setFilter({ kondisi })} />
       <Card>
         <NavHalaman items={TABS} aktif={tab} onChange={gantiTab} label="Tampilan monitoring" />
@@ -74,12 +78,12 @@ const BmnMonitoring = () => {
           onSearchChange={tabel.setSearch}
           searchPlaceholder="Cari barang, orang, ruangan"
           extraFilters={<BarangFilter filter={tabel.filter} onChange={tabel.setFilter} />}
-          actions={tab === 'ruangan' && <Button intent="submit" className="whitespace-nowrap" leftIcon={<QrCode size={18} />} onClick={() => setQrRuangan(RUANGAN)}>Cetak Semua QR</Button>}
+          actions={ruangans.length > 0 && tab === 'ruangan' && <Button intent="submit" className="whitespace-nowrap" leftIcon={<QrCode size={18} />} onClick={() => setQrRuangan(ruangans)}>Cetak Semua QR</Button>}
         />
         {tab === 'barang' ? (
           <PerBarangTable tabel={tabel} onDetail={bukaDetail} onPindah={setPindah} />
         ) : (
-          <PerKelompokTable key={tab} kelompok={tab} tabel={tabel} onDetail={bukaDetail} onQr={setQrRuangan} />
+          <PerKelompokTable key={tab} kelompok={tab} tabel={tabel} ruangans={ruangans} onDetail={bukaDetail} onQr={setQrRuangan} />
         )}
       </Card>
 

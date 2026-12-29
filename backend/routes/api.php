@@ -9,8 +9,15 @@ use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\SsoController;
 // BMN Controllers
 use App\Http\Controllers\BMN\BmnBarangController;
+use App\Http\Controllers\BMN\BmnBerkasController;
+use App\Http\Controllers\BMN\BmnDbrController;
+use App\Http\Controllers\BMN\BmnDbrPublikController;
 use App\Http\Controllers\BMN\BmnPengajuanController;
-use App\Http\Controllers\BMN\BmnQrTrackingController;
+use App\Http\Controllers\BMN\BmnPenghapusanController;
+use App\Http\Controllers\BMN\BmnPerpindahanController;
+use App\Http\Controllers\BMN\BmnRekananController;
+use App\Http\Controllers\BMN\BmnRuanganController;
+use App\Http\Controllers\BMN\BmnTindakLanjutController;
 use App\Http\Controllers\Dashboard\HomeController;
 use App\Http\Controllers\Dokumentasi\DiskusiController;
 use App\Http\Controllers\Dokumentasi\DiskusiVoteController;
@@ -210,6 +217,13 @@ Route::get('aktivitas/publik/{token}/direktori', [AktivitasPublicController::cla
 Route::get('aktivitas/publik/{token}/foto', [AktivitasPublicController::class, 'foto'])->middleware('throttle:600,1');
 Route::get('aktivitas/publik/{token}', [AktivitasPublicController::class, 'show'])->middleware('throttle:60,1');
 
+// BMN: Daftar Barang Ruangan hasil scan QR pintu (tanpa auth, hanya baca)
+Route::prefix('publik/dbr/{token}')->middleware('throttle:60,1')->group(function () {
+    Route::get('/', [BmnDbrPublikController::class, 'show']);
+    Route::get('snapshots/{id}', [BmnDbrPublikController::class, 'snapshot'])->whereNumber('id');
+    Route::get('snapshots/{id}/pdf', [BmnDbrPublikController::class, 'pdf'])->whereNumber('id');
+});
+
 // Aktivitas pegawai: admin
 Route::middleware('auth:sanctum')->prefix('aktivitas')->group(function () {
     Route::get('/', [AktivitasController::class, 'index']);
@@ -363,32 +377,92 @@ Route::middleware('auth:sanctum')->prefix('rapat')->group(function () {
     Route::apiResource('tindak-lanjut', RapatTindakLanjutController::class);
 });
 
-// BMN (Barang Milik Negara) Routes
+// BMN (Barang Milik Negara) Routes. Izin per aksi diperiksa di FormRequest dan controller.
 Route::middleware('auth:sanctum')->prefix('bmn')->group(function () {
-    // Master Data Inventaris BMN (custom routes sebelum apiResource)
-    Route::get('barangs/summary', [BmnBarangController::class, 'summary']);
-    Route::get('barangs/clearance', [BmnBarangController::class, 'clearance']);
-    Route::get('barangs/template', [BmnBarangController::class, 'downloadTemplate']);
-    Route::post('barangs/import', [BmnBarangController::class, 'import']);
-    Route::match(['get', 'post'], 'barangs/export', [BmnBarangController::class, 'export']);
-    Route::post('barangs/{id}/tracking', [BmnQrTrackingController::class, 'storeTracking'])->whereNumber('id');
-    Route::post('barangs/{id}', [BmnBarangController::class, 'update'])->whereNumber('id'); // fallback multipart POST update
-    Route::apiResource('barangs', BmnBarangController::class);
+    // Berkas foto dan dokumen
+    Route::post('berkas', [BmnBerkasController::class, 'store']);
+    Route::get('berkas/{id}', [BmnBerkasController::class, 'show'])->whereUuid('id');
 
-    // QR Code Scan, Cetak Label Batch (terpilih / semua) & Generate Dokumen BAST/BHST/BA Pemusnahan
-    Route::get('scan/{qrToken}', [BmnQrTrackingController::class, 'scan']);
-    Route::match(['get', 'post'], 'qr/labels', [BmnQrTrackingController::class, 'batchLabels']);
-    Route::post('bast/generate', [BmnQrTrackingController::class, 'generateBast']);
+    // Barang: monitoring, scan, dan data master
+    Route::get('scan', [BmnBarangController::class, 'scan']);
+    Route::prefix('barangs')->controller(BmnBarangController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('summary', 'summary');
+        Route::get('tipe', 'tipe');
+        Route::get('terpilih', 'terpilih');
+        Route::get('kelompok/{jenis}', 'kelompok')->whereIn('jenis', ['orang', 'ruangan']);
+        Route::get('export', 'export');
+        Route::get('nup-berikutnya', 'nupBerikutnya');
+        Route::post('cek-nup', 'cekNup');
+        Route::get('kondisi', 'kondisi');
+        Route::post('kondisi', 'updateKondisi');
+        Route::post('bulk', 'store');
+        Route::get('{id}', 'show')->whereNumber('id');
+        Route::put('{id}', 'update')->whereNumber('id');
+        Route::delete('{id}', 'destroy')->whereNumber('id');
+    });
 
-    // Pengajuan BMN (Peminjaman, Penyerahan, Pemeliharaan, Pengadaan Baru, Penghapusan Rusak Berat)
-    Route::get('pengajuans/summary', [BmnPengajuanController::class, 'summary']);
-    Route::get('pengajuans/template', [BmnPengajuanController::class, 'downloadTemplate']);
-    Route::post('pengajuans/import', [BmnPengajuanController::class, 'import']);
-    Route::post('pengajuans/{id}/approve', [BmnPengajuanController::class, 'approve'])->whereNumber('id');
-    Route::post('pengajuans/{id}/reject', [BmnPengajuanController::class, 'reject'])->whereNumber('id');
-    Route::post('pengajuans/{id}/complete', [BmnPengajuanController::class, 'complete'])->whereNumber('id');
-    Route::post('pengajuans/{id}', [BmnPengajuanController::class, 'update'])->whereNumber('id'); // fallback multipart POST update
-    Route::apiResource('pengajuans', BmnPengajuanController::class);
+    // Master ruangan, master rekanan, dan Daftar Barang Ruangan (DBR)
+    Route::get('ruangans/pilihan', [BmnRuanganController::class, 'pilihan']);
+    Route::post('ruangans/{id}/ganti-token', [BmnRuanganController::class, 'gantiToken'])->whereNumber('id');
+    Route::apiResource('ruangans', BmnRuanganController::class)->except('show')->parameters(['ruangans' => 'id'])->whereNumber('id');
+    Route::apiResource('rekanans', BmnRekananController::class)->except('show')->parameters(['rekanans' => 'id'])->whereNumber('id');
+    Route::get('ruangans/{ruanganId}/dbr', [BmnDbrController::class, 'show'])->whereNumber('ruanganId');
+    Route::post('ruangans/{ruanganId}/snapshots', [BmnDbrController::class, 'buatSnapshot'])->whereNumber('ruanganId');
+    Route::get('snapshots/{id}', [BmnDbrController::class, 'snapshot'])->whereNumber('id');
+    Route::put('snapshots/{id}/pdf', [BmnDbrController::class, 'simpanPdf'])->whereNumber('id');
+
+    // Pengajuan pegawai
+    Route::prefix('pengajuans')->controller(BmnPengajuanController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'simpanDraft');
+        Route::post('kirim', 'kirim');
+        Route::get('pinjaman-aktif', 'pinjamanAktif');
+        Route::get('{id}', 'show')->whereNumber('id');
+        Route::put('{id}', 'simpanDraft')->whereNumber('id');
+        Route::delete('{id}', 'destroy')->whereNumber('id');
+        Route::get('{id}/draft', 'draft')->whereNumber('id');
+        Route::post('{id}/kirim', 'kirim')->whereNumber('id');
+        Route::get('{id}/bast', 'bast')->whereNumber('id');
+    });
+
+    // Tindak lanjut petugas
+    Route::prefix('tindak-lanjut')->controller(BmnTindakLanjutController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('rekap-pemeliharaan', 'rekap');
+        Route::prefix('{id}')->whereNumber('id')->group(function () {
+            Route::post('setujui', 'setujui');
+            Route::post('tolak', 'tolak');
+            Route::post('rekomendasi-ti', 'rekomendasi');
+            Route::post('teruskan-rekanan', 'teruskan');
+            Route::post('ganti-rekanan', 'gantiRekanan');
+            Route::post('tunda', 'tunda');
+            Route::post('selesaikan-langsung', 'selesaiLangsung');
+            Route::post('selesaikan-perbaikan', 'selesai');
+            Route::post('nota', 'nota');
+            Route::post('serah-kembali', 'serahKembali');
+            Route::post('tidak-bisa-diperbaiki', 'tidakBisa');
+        });
+    });
+
+    // Barang Berpindah
+    Route::get('perpindahans', [BmnPerpindahanController::class, 'index']);
+    Route::post('barangs/{barangId}/perpindahan', [BmnPerpindahanController::class, 'store'])->whereNumber('barangId');
+    Route::post('perpindahans/{id}/setujui', [BmnPerpindahanController::class, 'setujui'])->whereNumber('id');
+    Route::post('perpindahans/{id}/tolak', [BmnPerpindahanController::class, 'tolak'])->whereNumber('id');
+
+    // Penghapusan kolektif
+    Route::prefix('penghapusan')->controller(BmnPenghapusanController::class)->group(function () {
+        Route::get('penampungan', 'penampungan');
+        Route::post('usulkan', 'usulkan');
+        Route::post('batalkan', 'batalkan');
+        Route::get('sk', 'daftarSk');
+        Route::get('sk/kandidat', 'kandidatSk');
+        Route::post('sk', 'simpanSk');
+        Route::put('sk/{id}', 'simpanSk')->whereNumber('id');
+        Route::delete('sk/{id}', 'hapusSk')->whereNumber('id');
+        Route::post('sk/{id}/selesaikan', 'selesaikanSk')->whereNumber('id');
+    });
 });
 
 // Keuangan Routes

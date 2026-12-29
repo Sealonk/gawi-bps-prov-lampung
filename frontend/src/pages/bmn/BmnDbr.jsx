@@ -3,8 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Lock, Printer, QrCode } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import { labelRuangan, PERAN } from '../../constants/bmnDemo';
 import { formatTanggalIndo } from '../../lib/dateUtils';
+import { pesanGalat } from '../../services/bmn/bmnApi';
 import { getDbr, getSnapshot, simpanPdfSnapshot } from '../../services/bmn/dbrService';
 import BuatSnapshotModal from './dbr/components/BuatSnapshotModal';
 import CetakDbrModal from './dbr/components/CetakDbrModal';
@@ -37,10 +37,10 @@ const BmnDbr = () => {
   const { ruanganId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { peran } = useBmnPeran();
+  const { bisa } = useBmnPeran();
   const [modal, setModal] = useState(null);
   const snapshotId = searchParams.get('snapshot');
-  const admin = peran === PERAN.ADMIN_BMN;
+  const admin = bisa('data_master');
 
   const { data: dbr, error } = useBmnQuery(['dbr', ruanganId], () => getDbr(ruanganId), { placeholderData: undefined, retry: false });
   const { data: snapshot, error: errorSnapshot } = useBmnQuery(['dbr-snapshot', snapshotId], () => getSnapshot(snapshotId), {
@@ -53,20 +53,20 @@ const BmnDbr = () => {
   return (
     <BmnPage
       title={dbr ? `DBR ${dbr.ruangan.nama}` : 'Daftar Barang Ruangan'}
-      subtitle={dbr ? `${labelRuangan(dbr.ruangan)}. Penanggung jawab: ${dbr.ruangan.penanggung_jawab}` : 'Daftar Barang Ruangan'}
+      subtitle={dbr ? `${dbr.ruangan.label}. Penanggung jawab: ${dbr.ruangan.penanggung_jawab_nama ?? 'belum diisi'}` : 'Daftar Barang Ruangan'}
       icon="meeting_room"
       bertumpuk
       jejak={[{ label: 'Monitoring BMN', to: '/bmn/monitoring?kelompok=ruangan' }, { label: 'DBR' }]}
       actions={
         <>
           <Button intent="back" leftIcon={<ArrowLeft size={16} />} onClick={() => navigate(snapshotId ? alamat : '/bmn/monitoring?kelompok=ruangan')}>Kembali</Button>
-          {dbr && <Button intent="cancel" leftIcon={<QrCode size={16} />} onClick={() => setModal('qr')}>QR Ruangan</Button>}
+          {dbr?.ruangan.token_publik && dbr.ruangan.aktif && <Button intent="cancel" leftIcon={<QrCode size={16} />} onClick={() => setModal('qr')}>QR Ruangan</Button>}
           {tampil && <Button intent="edit" leftIcon={<Printer size={16} />} onClick={() => setModal('cetak')}>Cetak DBR</Button>}
           {admin && dbr && !snapshotId && <Button intent="submit" leftIcon={<Lock size={16} />} onClick={() => setModal('snapshot')}>Buat Snapshot</Button>}
         </>
       }
     >
-      {!tampil && <Card className="py-14 text-center text-sm text-gray-500">{gagal ? gagal.message : 'Memuat data...'}</Card>}
+      {!tampil && <Card className="py-14 text-center text-sm text-gray-500">{gagal ? pesanGalat(gagal, 'DBR gagal dimuat. Silakan coba lagi.') : 'Memuat data...'}</Card>}
       {tampil && dbr && (
         <div className="grid items-start gap-5 xl:grid-cols-4">
           <Card className="min-w-0 xl:col-span-3">

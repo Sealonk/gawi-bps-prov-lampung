@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, CloudCheck, Send } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import Card from '../../../../components/ui/Card';
-import { JENIS, LAYANAN } from '../../../../constants/bmnDemo';
+import { JENIS, LAYANAN } from '../../../../constants/bmn';
 import BerkasUpload from '../../shared/BerkasUpload';
 import FormField, { TextArea } from '../../shared/FormField';
 import useFormulirPengajuan from '../hooks/useFormulirPengajuan';
@@ -75,7 +75,7 @@ const FormulirPengajuan = ({ onTerkirim, onKembali }) => {
                 <TextArea id="keperluan" value={form.keperluan} onChange={(e) => ubah({ keperluan: e.target.value })} placeholder={contohKeperluan} />
               </FormField>
               {layanan.key === JENIS.PEMELIHARAAN && <FotoPerbaikanSection form={form} ubah={ubah} errors={errors} />}
-              <BerkasUpload label="Lampiran (opsional)" jenis="dokumen" value={form.file_lampiran} onChange={(file_lampiran) => ubah({ file_lampiran })} />
+              <BerkasUpload label="Lampiran (opsional)" jenis="dokumen" value={form.file_lampiran} error={errors.file_lampiran} onChange={(file_lampiran) => ubah({ file_lampiran })} />
             </div>
           </Bagian>
         </>

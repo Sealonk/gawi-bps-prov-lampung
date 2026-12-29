@@ -1,4 +1,4 @@
-import { infoKondisi, KONDISI_BARANG, NILAI_KONDISI } from '../../../../constants/bmnDemo.js';
+import { infoKondisi, KONDISI_BARANG, NILAI_KONDISI } from '../../../../constants/bmn';
 import { teksSel, unduhExcel } from '../../shared/utils/excel.js';
 
 // TODO(konfirmasi tim BMN #7): nama kolom pada file export kondisi dari SAKTI.
@@ -76,12 +76,3 @@ export const unduhTemplateKondisi = (sekarang) =>
       .filter((b) => !b.terkunci)
       .map((b) => ({ kode_barang: b.kunci.split('.')[0], nup: Number(b.kunci.split('.')[1]), nama_barang: b.nama_barang, kondisi: b.kondisi })),
   });
-
-/** Contoh isi file untuk presentasi: sebagian berubah, sebagian sama, sebagian bermasalah. */
-export const contohKondisi = (sekarang) => {
-  const ubahan = { 4: 'Rusak Ringan', 11: 'Rusak Ringan', 13: 'Rusak Berat', 1: 'Baik', 7: 'Baik', 20: 'Rusak Ringan' };
-  const baris = sekarang
-    .filter((b) => ubahan[b.id])
-    .map((b) => [...b.kunci.split('.'), b.nama_barang, ubahan[b.id]]);
-  return [...baris, ['3100102002', '999', 'Laptop tidak terdaftar', 'Baik'], ['3100102002', '15', 'Laptop HP ProBook 440 G9', 'Hilang']];
-};

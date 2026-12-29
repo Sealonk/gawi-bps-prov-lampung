@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeftRight, HandHelping, History, MapPin, ScanLine, User, Wrench } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 import Card from '../../../../components/ui/Card';
-import { JENIS } from '../../../../constants/bmnDemo';
+import { JENIS } from '../../../../constants/bmn';
 import { KondisiBadge, PosisiBadge, SlaBadge, TerkunciBadge } from '../../shared/BmnStatusBadge';
 
 const TombolAksi = ({ ikon, label, alasan, onClick }) => (

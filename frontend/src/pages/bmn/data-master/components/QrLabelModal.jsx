@@ -5,8 +5,9 @@ import { Info, Printer, X } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
 import Button from '../../../../components/ui/Button';
 import PrintArea from '../../shared/PrintArea';
+import { alamatAplikasi } from '../../shared/utils/alamat';
 
-const alamatScan = (token) => `${window.location.origin}/bmn/scan/${token}`;
+const alamatScan = (token) => alamatAplikasi(`bmn/scan/${token}`);
 
 // Label memakai gaya inline agar hasil cetak tidak terpengaruh tema gelap aplikasi
 const DaftarLabel = ({ barangs }) => (

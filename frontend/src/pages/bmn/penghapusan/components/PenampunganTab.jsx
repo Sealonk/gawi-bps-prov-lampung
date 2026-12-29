@@ -5,6 +5,7 @@ import SummaryPillTabs from '../../../../components/ui/SummaryPillTabs';
 import TableToolbar from '../../../../components/ui/TableToolbar';
 import { formatTanggalIndo, toIsoDate } from '../../../../lib/dateUtils';
 import { showAlert } from '../../../../lib/sweetalert';
+import { muatSemua } from '../../../../services/bmn/barangService';
 import { batalkanUsulan, getPenampungan, tandaiDiusulkan } from '../../../../services/bmn/penghapusanService';
 import BarangDetailModal from '../../shared/BarangDetailModal';
 import BmnTable from '../../shared/BmnTable';
@@ -90,12 +91,12 @@ const PenampunganTab = () => {
 
   const handleExport = async () => {
     try {
-      const { data: semua } = await getPenampungan({ ...tabel.params, page: 1, per_page: 10000 });
+      const semua = await muatSemua(getPenampungan, tabel.params);
       await unduhExcel({
         namaFile: `Usulan_Penghapusan_BMN_${toIsoDate()}.xlsx`,
         sheet: 'Usulan Penghapusan',
         kolom: KOLOM_EXCEL,
-        baris: semua.data.map((b) => ({ ...b, status: teksStatus(b) })),
+        baris: semua.map((b) => ({ ...b, status: teksStatus(b) })),
       });
     } catch (err) {
       console.error('Daftar usulan gagal diunduh:', err);

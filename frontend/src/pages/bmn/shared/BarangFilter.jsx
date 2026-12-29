@@ -1,7 +1,7 @@
 import React from 'react';
 import SearchableSelect from '../../../components/ui/SearchableSelect';
 import Select from '../../../components/ui/Select';
-import { NILAI_KONDISI, TIPE_BARANG } from '../../../constants/bmnDemo';
+import { NILAI_KONDISI, TIPE_BARANG } from '../../../constants/bmn';
 import { getTipeBarang } from '../../../services/bmn/barangService';
 import { useBmnQuery } from './hooks/useBmn';
 

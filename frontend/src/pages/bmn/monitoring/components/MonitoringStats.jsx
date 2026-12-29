@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle, Package } from 'lucide-react';
 import StatCard from '../../../../components/ui/StatCard';
 import { getBarangSummary } from '../../../../services/bmn/barangService';
-import { SLA_HARI_KERJA } from '../../../../constants/bmnDemo';
+import { SLA_HARI_KERJA } from '../../../../constants/bmn';
 import { useBmnQuery } from '../../shared/hooks/useBmn';
 import KondisiCard from './KondisiCard';
 

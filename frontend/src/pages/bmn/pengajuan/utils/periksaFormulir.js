@@ -1,4 +1,4 @@
-import { JENIS, LAYANAN } from '../../../../constants/bmnDemo.js';
+import { JENIS, LAYANAN } from '../../../../constants/bmn';
 
 /** Memeriksa isian wajib per layanan. Mengembalikan pesan kesalahan per field. */
 export const periksaFormulir = (form) => {
@@ -6,7 +6,8 @@ export const periksaFormulir = (form) => {
   const layanan = LAYANAN.find((l) => l.key === form.jenis_pengajuan);
   if (!layanan) return { jenis_pengajuan: 'Pilih jenis layanan.' };
 
-  if (!form.pemohon_nip_baru) errors.pemohon_nip_baru = 'Pemohon wajib dipilih.';
+  // Akun tanpa data pegawai tidak punya NIP, tetapi tetap dapat mengajukan atas namanya sendiri
+  if (!form.pemohon_nama) errors.pemohon_nip_baru = 'Pemohon wajib dipilih.';
   if (!form.keperluan?.trim()) errors.keperluan = 'Keperluan wajib diisi.';
 
   if (layanan.key === JENIS.PENGADAAN) {
@@ -29,3 +30,26 @@ export const periksaFormulir = (form) => {
   }
   return errors;
 };
+
+/** Berkas yang dipilih di formulir dan nama isiannya di server. */
+const BERKAS = { file_lampiran: 'file_lampiran_id', foto_barang: 'foto_barang_id', foto_nup: 'foto_nup_id' };
+const FIELD_KIRIM = [
+  'jenis_pengajuan', 'satuan_kerja_kode', 'pemohon_nip_baru', 'keperluan', 'daftar_barang_ids', 'kondisi_kembali',
+  'target_pemegang_nip', 'target_ruangan_id', 'nama_barang', 'kategori', 'merk_tipe', 'jumlah',
+];
+
+/** Isi formulir dalam bentuk yang diterima server. Berkas cukup dikirim ID-nya. */
+export const keKiriman = (form) => ({
+  ...Object.fromEntries(FIELD_KIRIM.map((key) => [key, form[key]])),
+  ...Object.fromEntries(Object.entries(BERKAS).map(([key, field]) => [field, form[key]?.id ?? null])),
+});
+
+/** Kebalikannya: pesan kesalahan server dipasangkan ke isian di formulir. */
+export const galatDariServer = (errors) =>
+  Object.fromEntries(
+    Object.entries(errors).map(([kunci, pesan]) => {
+      const field = kunci.split('.')[0];
+      const berkas = Object.keys(BERKAS).find((key) => BERKAS[key] === field);
+      return [berkas ?? field, pesan];
+    })
+  );

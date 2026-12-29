@@ -1,6 +1,6 @@
 import React from 'react';
 import Select from '../../../../components/ui/Select';
-import { KONDISI_KEMBALI } from '../../../../constants/bmnDemo';
+import { KONDISI_KEMBALI } from '../../../../constants/bmn';
 import { getPinjamanAktif } from '../../../../services/bmn/pengajuanService';
 import { formatTanggalIndo } from '../../../../lib/dateUtils';
 import { useBmnQuery } from '../../shared/hooks/useBmn';

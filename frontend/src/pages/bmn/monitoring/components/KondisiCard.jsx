@@ -1,5 +1,5 @@
 import React from 'react';
-import { KONDISI } from '../../../../constants/bmnDemo';
+import { KONDISI } from '../../../../constants/bmn';
 
 const TITIK = { hijau: 'bg-emerald-500', biru: 'bg-blue-500', ungu: 'bg-violet-500', kuning: 'bg-amber-500', merah: 'bg-red-500' };
 

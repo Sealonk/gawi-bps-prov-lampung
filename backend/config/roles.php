@@ -131,6 +131,9 @@ return [
             'keuangan-supervisor',
             '*-supervisor',
         ],
-        'bmn_admin' => ['*superadmin', '*admin', 'superadmin', 'admin'],
+
+        // Modul BMN: sengaja tanpa '*admin' agar admin modul lain tidak ikut mengelola aset
+        'bmn_admin' => ['bmn-superadmin', 'bmn-admin', '*superadmin', 'superadmin', 'Super Admin'],
+        'bmn_ti' => ['bmn-superadmin', 'bmn-operator-ti', '*superadmin', 'superadmin', 'Super Admin'],
     ],
 ];

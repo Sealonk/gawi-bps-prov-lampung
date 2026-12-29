@@ -1,20 +1,48 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getPeran, subscribe } from '../../../../services/bmn/bmnDemoStore';
-import { PROFIL_PERAN, punyaIzin } from '../../../../constants/bmnDemo';
+import { PERAN, punyaIzin } from '../../../../constants/bmn';
+import { BMN_ADMIN_ROLES, BMN_TI_ROLES, SUPERADMIN_ROLES } from '../../../../constants/roles';
+import { useAuth } from '../../../../contexts/AuthContext';
 import { showAlert } from '../../../../lib/sweetalert';
+import { pesanGalat } from '../../../../services/bmn/bmnApi';
+import { checkRole } from '../../../../utils/roleHelper';
 
-/** Peran simulasi yang sedang aktif beserta profil dan pengecek izinnya. */
+const SATKER_PROVINSI = '1800';
+
+/**
+ * Identitas dan izin pengguna pada modul BMN, diturunkan dari role login.
+ * Superadmin merangkap Admin TI dan Admin BMN; tampilan utamanya mengikuti Admin BMN.
+ *
+ * @returns {{peran: string, profil: {nama: string, nip: string, satker: string}, lintasSatker: boolean, bisa: (izin: string) => boolean}}
+ */
 export const useBmnPeran = () => {
-  const peran = useSyncExternalStore(subscribe, getPeran);
-  return { peran, profil: PROFIL_PERAN[peran], bisa: (izin) => punyaIzin(peran, izin) };
+  const user = useAuth()?.user ?? null;
+  return useMemo(() => {
+    const daftarPeran = [
+      ...(checkRole(user, BMN_ADMIN_ROLES) ? [PERAN.ADMIN_BMN] : []),
+      ...(checkRole(user, BMN_TI_ROLES) ? [PERAN.ADMIN_TI] : []),
+      PERAN.PEGAWAI,
+    ];
+    const satker = user?.pegawai?.satuan_kerja_kode ?? user?.satuan_kerja_kode ?? '';
+    return {
+      peran: daftarPeran[0],
+      profil: {
+        nama: user?.pegawai?.nama || user?.username || user?.email || '',
+        nip: user?.pegawai?.nip_baru ?? '',
+        satker: satker || SATKER_PROVINSI,
+      },
+      // Sama dengan `HasSatkerScope` di backend: superadmin dan BPS Provinsi melihat semua satker
+      lintasSatker: checkRole(user, SUPERADMIN_ROLES) || satker === SATKER_PROVINSI,
+      bisa: (izin) => punyaIzin(daftarPeran, izin),
+    };
+  }, [user]);
 };
 
-/** `useQuery` dengan kunci `['bmn', peran, ...]` dan aturan cache modul BMN. */
+/** `useQuery` dengan aturan cache modul BMN. Kunci per pengguna, jadi data tidak terbawa saat berganti akun. */
 export const useBmnQuery = (key, queryFn, options = {}) => {
-  const { peran } = useBmnPeran();
+  const pengguna = useAuth()?.user?.id ?? 'publik';
   return useQuery({
-    queryKey: ['bmn', peran, ...key],
+    queryKey: ['bmn', pengguna, ...key],
     queryFn: async () => (await queryFn()).data,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
@@ -34,12 +62,14 @@ export const useBmnAksi = (mutationFn, { onSuccess, pesan = true } = {}) => {
   const jalankan = async (variables) => {
     try {
       const res = await mutation.mutateAsync(variables);
+      // Aksi BMN juga mengubah notifikasi di header
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'notifications'] });
       await queryClient.invalidateQueries({ queryKey: ['bmn'] });
       onSuccess?.(res.data);
       if (pesan) showAlert.success(res.message);
       return true;
     } catch (error) {
-      showAlert.error(error.response?.data?.message ?? 'Terjadi kesalahan. Silakan coba lagi.');
+      showAlert.error(pesanGalat(error));
       return false;
     }
   };

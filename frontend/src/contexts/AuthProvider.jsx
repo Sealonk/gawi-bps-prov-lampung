@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import api from '../lib/axios';
 import { AuthContext } from './AuthContext';
 import { ROLES, SUPERADMIN_EXACT_ROLES } from '../constants/roles';
-import { BMN_DEMO_USER, IS_BMN_DEMO } from '../lib/demoMode';
 
 const SessionQueryProvider = ({ children }) => {
   const [queryClient] = useState(() => new QueryClient({
@@ -18,19 +17,16 @@ const SessionQueryProvider = ({ children }) => {
 };
 
 const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(IS_BMN_DEMO ? BMN_DEMO_USER : null);
-  const [loading, setLoading] = useState(!IS_BMN_DEMO);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Mode demo BMN memakai pengguna simulasi, jadi sesi tidak diperiksa ke backend
-    if (IS_BMN_DEMO) return;
-
     const checkAuth = async () => {
       const token = localStorage.getItem('token');
 
       // Halaman publik (scan QR) tidak butuh sesi: lewati pemeriksaan agar tidak
       // memicu peringatan "sesi berakhir" jika browser punya token lama.
-      if (/\/(aktivitas-public|laporan-public)\//.test(window.location.pathname)) {
+      if (/\/(aktivitas-public|laporan-public|bmn\/dbr)\//.test(window.location.pathname)) {
         setLoading(false);
         return;
       }
@@ -81,7 +77,6 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    if (IS_BMN_DEMO) return;
     try {
       await api.post('/auth/logout');
     } catch (error) {

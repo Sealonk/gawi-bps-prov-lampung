@@ -56,6 +56,11 @@ export const ROLES = {
     INFORMASI_ADMIN: 'informasi-admin',
     INFORMASI_OPERATOR: 'informasi-operator',
 
+    // BMN (Barang Milik Negara)
+    BMN_SUPERADMIN: 'bmn-superadmin',
+    BMN_ADMIN: 'bmn-admin',
+    BMN_OPERATOR_TI: 'bmn-operator-ti',
+
     // Aktivitas Pegawai
     AKTIVITAS_SUPERADMIN: 'aktivitas-superadmin',
     AKTIVITAS_ADMIN: 'aktivitas-admin',
@@ -224,11 +229,26 @@ export const RAPAT_OPERATOR_UMUM_ROLES = [
 
 // --- Modul BMN, Keuangan, & Dokumentasi ---
 
-/** Role untuk modul BMN (Monitoring & Pengajuan). */
+/** Admin BMN: data master, persetujuan, DBR, dan penghapusan. Sama dengan grup `bmn_admin` di backend. */
 export const BMN_ADMIN_ROLES = [
-    ...ALL_ADMIN_ROLES,
-    ROLES.GENERAL_SUPERADMIN,
+    ROLES.BMN_SUPERADMIN,
+    ROLES.BMN_ADMIN,
+    ROLES.ANY_SUPERADMIN,
+    ROLES.SUPERADMIN,
+    ROLES.SUPER_ADMIN_LABEL,
 ];
+
+/** Admin TI pada BMN: mengisi rekomendasi perbaikan TIK. Sama dengan grup `bmn_ti` di backend. */
+export const BMN_TI_ROLES = [
+    ROLES.BMN_SUPERADMIN,
+    ROLES.BMN_OPERATOR_TI,
+    ROLES.ANY_SUPERADMIN,
+    ROLES.SUPERADMIN,
+    ROLES.SUPER_ADMIN_LABEL,
+];
+
+/** Petugas yang membuka halaman Tindak Lanjut BMN. */
+export const BMN_TINDAK_LANJUT_ROLES = [...BMN_ADMIN_ROLES, ROLES.BMN_OPERATOR_TI];
 
 /** Role untuk modul Notifikasi Keuangan. */
 export const KEUANGAN_NOTIFIKASI_ROLES = [
@@ -355,12 +375,4 @@ export const INFORMASI_ADMIN_ROLES = [
     ROLES.INFORMASI_ADMIN,
     ROLES.ANY_SUPERADMIN,
     ROLES.ANY_ADMIN,
-];
-
-/** Role superadmin/admin pada monitoring BMN. */
-export const BMN_SUPERADMIN_ROLES = [
-    ROLES.ANY_SUPERADMIN,
-    ROLES.SUPERADMIN,
-    ROLES.GENERAL_SUPERADMIN,
-    ROLES.ADMIN,
 ];

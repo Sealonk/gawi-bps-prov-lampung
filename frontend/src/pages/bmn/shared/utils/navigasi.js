@@ -1,10 +1,11 @@
-import { Archive, Boxes, FileCheck, Wrench } from 'lucide-react';
+import { Archive, Boxes, DoorOpen, FileCheck, Wrench } from 'lucide-react';
 
-/** Dua halaman dalam menu Data Master BMN. */
+/** Halaman dalam menu Data Master BMN. */
 export const NAV_DATA_MASTER = {
   label: 'Halaman Data Master BMN',
   items: [
     { key: 'barang', label: 'Master Barang', Ikon: Boxes, to: '/bmn/data-master/barang' },
+    { key: 'ruangan', label: 'Master Ruangan', Ikon: DoorOpen, to: '/bmn/data-master/ruangan' },
     { key: 'rekanan', label: 'Master Rekanan', Ikon: Wrench, to: '/bmn/data-master/rekanan' },
   ],
 };

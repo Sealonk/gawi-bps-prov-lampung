@@ -1,8 +1,6 @@
-import { useSyncExternalStore } from 'react';
-import { getPeran, subscribe } from '../services/bmn/bmnDemoStore';
-import { punyaIzin } from '../constants/bmnDemo';
+import { useBmnPeran } from '../pages/bmn/shared/hooks/useBmn';
 
-/** Submenu BMN pada sidebar demo. `aktif` adalah awalan alamat yang ikut menandai menu. */
+/** Submenu BMN pada sidebar. `aktif` adalah awalan alamat yang ikut menandai menu. */
 const SUBMENU = [
   { to: '/bmn/monitoring', label: 'Monitoring BMN', aktif: '/bmn/monitoring/' },
   { to: '/bmn/pengajuan', label: 'Pengajuan BMN', aktif: '/bmn/pengajuan/' },
@@ -13,12 +11,12 @@ const SUBMENU = [
 /** Data Master BMN berada di grup MASTER > Data, bukan di grup BMN. */
 const DATA_MASTER = { to: '/bmn/data-master/barang', label: 'Data Master BMN', aktif: '/bmn/data-master/', izin: 'data_master' };
 
-/** Menu BMN pada sidebar demo sesuai peran simulasi yang sedang aktif. */
+/** Menu BMN pada sidebar sesuai izin pengguna. */
 const useBmnMenu = () => {
-  const peran = useSyncExternalStore(subscribe, getPeran);
+  const { bisa } = useBmnPeran();
   return {
-    submenu: SUBMENU.filter((menu) => punyaIzin(peran, menu.izin)),
-    dataMaster: punyaIzin(peran, DATA_MASTER.izin) ? DATA_MASTER : null,
+    submenu: SUBMENU.filter((menu) => bisa(menu.izin)),
+    dataMaster: bisa(DATA_MASTER.izin) ? DATA_MASTER : null,
   };
 };
 

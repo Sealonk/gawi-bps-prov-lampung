@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import FileUpload from '../../../components/ui/FileUpload';
+import { pesanGalat } from '../../../services/bmn/bmnApi';
 import { keteranganBerkas, simpanBerkas, terimaBerkas } from '../../../services/bmn/berkasService';
 import BerkasLink from './BerkasLink';
 import { FotoPerbesar } from './FotoLightbox';
 import { adalahFoto } from './utils/galeri';
 
 /**
- * Unggah satu berkas ke penyimpanan demo, dengan pratinjau foto.
+ * Unggah satu berkas ke server, dengan pratinjau foto.
  *
  * @param {'foto'|'pdf'|'dokumen'} jenis
  * @param {Object|null} value - Keterangan berkas dari `simpanBerkas`
@@ -16,7 +17,7 @@ import { adalahFoto } from './utils/galeri';
 const BerkasUpload = ({ label, required, jenis = 'dokumen', value, onChange, error, hint }) => {
   const [masalah, setMasalah] = useState('');
   const [proses, setProses] = useState(false);
-  // Penyimpanan berjalan sebentar, jadi hasilnya harus memakai onChange terbaru
+  // Unggahan berjalan sebentar, jadi hasilnya harus memakai onChange terbaru
   const onChangeTerbaru = useRef(onChange);
   useEffect(() => { onChangeTerbaru.current = onChange; });
 
@@ -29,8 +30,9 @@ const BerkasUpload = ({ label, required, jenis = 'dokumen', value, onChange, err
     try {
       onChangeTerbaru.current(await simpanBerkas(file, jenis));
     } catch (err) {
-      const penuh = err.name === 'QuotaExceededError';
-      setMasalah(penuh ? 'Penyimpanan browser penuh. Kosongkan lewat Reset Data Demo.' : err.message || 'File gagal disimpan. Coba lagi.');
+      // Galat dari pemeriksaan di browser tidak punya `response`; sisanya berasal dari server atau jaringan
+      const dariBrowser = !err.response && !err.request;
+      setMasalah(dariBrowser ? err.message : pesanGalat(err, 'File gagal diunggah. Periksa koneksi lalu coba lagi.'));
     } finally {
       setProses(false);
     }
@@ -54,7 +56,7 @@ const BerkasUpload = ({ label, required, jenis = 'dokumen', value, onChange, err
     <FileUpload
       label={judul}
       accept={terimaBerkas(jenis)}
-      helperText={proses ? 'Menyimpan file...' : [hint, keteranganBerkas(jenis)].filter(Boolean).join('. ')}
+      helperText={proses ? 'Mengunggah file...' : [hint, keteranganBerkas(jenis)].filter(Boolean).join('. ')}
       value={null}
       onChange={handleFile}
       error={pesan}

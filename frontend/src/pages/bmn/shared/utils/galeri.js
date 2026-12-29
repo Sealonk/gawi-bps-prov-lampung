@@ -1,4 +1,4 @@
-import { LABEL_AKTIVITAS } from '../../../../constants/bmnDemo.js';
+import { LABEL_AKTIVITAS } from '../../../../constants/bmn';
 
 export const adalahFoto = (berkas) => Boolean(berkas?.tipe?.startsWith('image/'));
 

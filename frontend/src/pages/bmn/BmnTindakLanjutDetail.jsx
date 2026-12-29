@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, FileText } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import { SLA_HARI_KERJA } from '../../constants/bmnDemo';
+import { SLA_HARI_KERJA } from '../../constants/bmn';
+import { pesanGalat } from '../../services/bmn/bmnApi';
 import { getPengajuan } from '../../services/bmn/pengajuanService';
 import BmnPage from './shared/BmnPage';
 import BastPreviewModal, { punyaBast } from './shared/BastPreviewModal';
@@ -34,7 +35,7 @@ const BmnTindakLanjutDetail = () => {
         </>
       }
     >
-      {!p && <Card className="py-14 text-center text-sm text-gray-500">{error ? 'Pengajuan tidak ditemukan.' : 'Memuat data...'}</Card>}
+      {!p && <Card className="py-14 text-center text-sm text-gray-500">{error ? pesanGalat(error, 'Pengajuan gagal dimuat. Silakan coba lagi.') : 'Memuat data...'}</Card>}
       {p && (
         <>
           {p.sla.lewat && (

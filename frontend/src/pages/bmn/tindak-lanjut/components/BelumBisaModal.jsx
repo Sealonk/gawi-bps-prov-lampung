@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, Truck } from 'lucide-react';
 import Modal from '../../../../components/ui/Modal';
-import { KONDISI_BARANG, POSISI } from '../../../../constants/bmnDemo';
+import { KONDISI_BARANG, POSISI } from '../../../../constants/bmn';
 import { kondisiTanpaPerbaikan, tundaPerbaikan } from '../../../../services/bmn/perbaikanService';
 import { useBmnAksi } from '../../shared/hooks/useBmn';
 import CatatanModal from './CatatanModal';
